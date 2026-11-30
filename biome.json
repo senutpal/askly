@@ -18,7 +18,25 @@
 		"enabled": true,
 		"rules": {
 			"recommended": true,
-			"style": { "noNonNullAssertion": "error" }
+			"complexity": {
+				"noForEach": "error",
+				"noUselessCatch": "error"
+			},
+			"correctness": {
+				"noUnusedVariables": "error",
+				"useExhaustiveDependencies": "error"
+			},
+			"style": {
+				"noNonNullAssertion": "error",
+				"useConst": "error",
+				"useImportType": "error"
+			},
+			"suspicious": {
+				"noArrayIndexKey": "error",
+				"noEmptyBlockStatements": "error",
+				"noExplicitAny": "error",
+				"useAwait": "error"
+			}
 		}
 	},
 	"javascript": {
@@ -60,8 +78,7 @@
 						"useKeyWithClickEvents": "off",
 						"noStaticElementInteractions": "off",
 						"noSvgWithoutTitle": "off"
-					},
-					"suspicious": { "noArrayIndexKey": "off" }
+					}
 				}
 			}
 		}
