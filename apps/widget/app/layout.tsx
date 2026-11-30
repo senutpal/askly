@@ -1,4 +1,4 @@
-import { DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "@workspace/ui/styles/globals.css";
 import {
 	POSITIONING_KEYWORDS,
@@ -7,9 +7,8 @@ import {
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
 
-const dmSans = DM_Sans({
-	subsets: ["latin"],
-	weight: ["400", "500", "600", "700"],
+const dmSans = localFont({
+	src: "./fonts/dm-sans-latin.woff2",
 	variable: "--font-sans",
 	display: "swap",
 });
