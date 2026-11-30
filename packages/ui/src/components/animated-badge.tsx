@@ -62,6 +62,7 @@ export const AnimatedBadge = ({
 			{!isMobile && (
 				<div className="pointer-events-none absolute inset-x-0 bottom-full h-20 w-[165px]">
 					<svg
+						aria-hidden="true"
 						className="h-full w-full"
 						width="100%"
 						height="100%"
