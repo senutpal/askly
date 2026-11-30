@@ -19,6 +19,10 @@
 		"./config": {
 			"types": "./src/config/index.ts",
 			"default": "./src/config/index.ts"
+		},
+		"./config/*": {
+			"types": "./src/config/*.ts",
+			"default": "./src/config/*.ts"
 		}
 	},
 	"scripts": {

@@ -4,7 +4,7 @@ export async function register() {
 	}
 
 	const { webEnvSchema, validateEnv } = await import(
-		"@workspace/shared/config"
+		"@workspace/shared/config/env"
 	);
 	validateEnv(webEnvSchema, process.env);
 }
