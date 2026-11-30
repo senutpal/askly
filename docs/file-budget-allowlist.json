@@ -14,11 +14,6 @@
 			"reason": "Crawler dialog with multi-step form state and result handling."
 		},
 		{
-			"path": "apps/web/features/plugins/components/ai-provider-form.tsx",
-			"lines": 466,
-			"reason": "Provider form with per-provider and per-embedding fields."
-		},
-		{
 			"path": "apps/web/features/dashboard/components/views/overview-view.tsx",
 			"lines": 456,
 			"reason": "Dashboard overview assembling several query-driven sections."
