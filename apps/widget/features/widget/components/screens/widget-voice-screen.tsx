@@ -10,7 +10,7 @@ import { useSetAtom } from "jotai";
 import { ArrowLeftIcon, Mic, MicOff } from "lucide-react";
 import { screenAtom } from "../../atoms/widget-atoms";
 import { useVapi } from "../../hooks/use-vapi";
-import { WidgetHeader } from "../components/widget-header";
+import { WidgetHeader } from "../widget-header";
 
 export const WidgetVoiceScreen = () => {
 	const setScreen = useSetAtom(screenAtom);

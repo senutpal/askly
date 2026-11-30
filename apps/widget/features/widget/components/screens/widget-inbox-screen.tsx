@@ -17,8 +17,8 @@ import {
 	organizationIdAtom,
 	screenAtom,
 } from "../../atoms/widget-atoms";
-import { WidgetFooter } from "../components/widget-footer";
-import { WidgetHeader } from "../components/widget-header";
+import { WidgetFooter } from "../widget-footer";
+import { WidgetHeader } from "../widget-header";
 
 export const WidgetInboxScreen = () => {
 	const setScreen = useSetAtom(screenAtom);

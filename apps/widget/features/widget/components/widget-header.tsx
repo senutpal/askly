@@ -1,7 +1,7 @@
 import { Button, cn } from "@workspace/ui";
 import { XIcon } from "lucide-react";
 import type React from "react";
-import { postToParent } from "../../lib/widget-post-message";
+import { postToParent } from "../lib/widget-post-message";
 
 interface WidgetHeaderProps {
 	title?: string;
