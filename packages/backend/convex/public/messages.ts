@@ -2,7 +2,9 @@ import { saveMessage } from "@convex-dev/agent";
 import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components, internal } from "../_generated/api";
+import type { ActionCtx } from "../_generated/server";
 import { action, query } from "../_generated/server";
+import { chatFailureError, providerFailure } from "../lib/aiErrors";
 import { RATE_LIMITS } from "../lib/rateLimit";
 import { messagePaginationValidator } from "../lib/validators";
 import {
@@ -13,11 +15,46 @@ import { escalateConversation } from "../system/ai/tools/escalateConversation";
 import { resolveConversation } from "../system/ai/tools/resolveConversation";
 import { search } from "../system/ai/tools/search";
 
+const recordFailure = async (
+	ctx: ActionCtx,
+	threadId: string,
+	idempotencyKey: string | undefined,
+	error: unknown,
+) => {
+	if (!idempotencyKey) return;
+	try {
+		await ctx.runMutation(internal.system.conversations.failMessageRequest, {
+			threadId,
+			key: idempotencyKey,
+			failure: providerFailure(error),
+		});
+	} catch (cleanupError) {
+		console.error("Failed to record chat failure", cleanupError);
+	}
+};
+
+const markComplete = async (
+	ctx: ActionCtx,
+	threadId: string,
+	idempotencyKey: string | undefined,
+) => {
+	if (!idempotencyKey) return;
+	try {
+		await ctx.runMutation(
+			internal.system.conversations.completeMessageRequest,
+			{ threadId, key: idempotencyKey },
+		);
+	} catch (error) {
+		console.error("Failed to complete chat request", error);
+	}
+};
+
 export const create = action({
 	args: {
 		prompt: v.string(),
 		threadId: v.string(),
 		contactSessionId: v.id("contactSessions"),
+		idempotencyKey: v.optional(v.string()),
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
@@ -69,66 +106,135 @@ export const create = action({
 				message: "Message is too long",
 			});
 		}
-		await ctx.runMutation(internal.system.rateLimit.consumeMany, {
-			buckets: [
-				{
-					key: `message:session:${contactSession._id}`,
-					...RATE_LIMITS.messagePerSession,
-				},
-				{
-					key: `message:org:${conversation.organizationId}`,
-					...RATE_LIMITS.messagePerOrganization,
-				},
-			],
-		});
+
+		const previousLastMessage = conversation.lastMessage;
 		const agent =
 			conversation.status === "unresolved"
 				? await createSupportAgent(ctx, conversation.organizationId)
 				: null;
+		const idempotencyKey = args.idempotencyKey;
 
-		const { messageId: promptMessageId, message: promptMessage } =
-			await saveMessage(ctx, components.agent, {
+		if (idempotencyKey) {
+			const claim = await ctx.runMutation(
+				internal.system.conversations.claimMessageRequest,
+				{
+					threadId: args.threadId,
+					key: idempotencyKey,
+					contactSessionId: contactSession._id,
+				},
+			);
+			if (claim.status === "duplicate") return null;
+			if (claim.staleOrder !== undefined) {
+				await supportAgent.deleteMessageRange(ctx, {
+					threadId: args.threadId,
+					startOrder: claim.staleOrder,
+					endOrder: claim.staleOrder + 1,
+				});
+			}
+		}
+
+		try {
+			await ctx.runMutation(internal.system.rateLimit.consumeMany, {
+				buckets: [
+					{
+						key: `message:session:${contactSession._id}`,
+						...RATE_LIMITS.messagePerSession,
+					},
+					{
+						key: `message:org:${conversation.organizationId}`,
+						...RATE_LIMITS.messagePerOrganization,
+					},
+				],
+			});
+		} catch (error) {
+			await recordFailure(ctx, args.threadId, idempotencyKey, error);
+			throw error;
+		}
+
+		let promptOrder: number | undefined;
+		let promptCreatedAt: number | undefined;
+
+		try {
+			const { messageId, message } = await saveMessage(ctx, components.agent, {
 				threadId: args.threadId,
 				message: { role: "user", content: args.prompt },
 			});
+			promptOrder = message.order;
+			promptCreatedAt = message._creationTime;
 
-		await ctx.runMutation(internal.system.conversations.updateLastMessage, {
-			conversationId: conversation._id,
-			text: args.prompt,
-			role: "user",
-			at: promptMessage._creationTime,
-		});
+			if (idempotencyKey) {
+				await ctx.runMutation(
+					internal.system.conversations.attachMessageRequestOrder,
+					{
+						threadId: args.threadId,
+						key: idempotencyKey,
+						order: message.order,
+					},
+				);
+			}
 
-		if (!agent) return null;
-
-		const result = await agent.generateText(
-			ctx,
-			{
-				threadId: args.threadId,
-			},
-			{
-				promptMessageId,
-				tools: {
-					escalateConversationTool: escalateConversation,
-					resolveConversationTool: resolveConversation,
-					searchTool: search,
-				},
-			},
-		);
-
-		const lastOutput = result.savedMessages
-			?.filter((message) => (message.text ?? "").trim().length > 0)
-			.at(-1);
-
-		if (lastOutput) {
 			await ctx.runMutation(internal.system.conversations.updateLastMessage, {
 				conversationId: conversation._id,
-				text: lastOutput.text ?? "",
-				role: lastOutput.message?.role ?? "assistant",
-				at: lastOutput._creationTime,
-				agentName: lastOutput.agentName,
+				text: args.prompt,
+				role: "user",
+				at: promptCreatedAt,
 			});
+
+			if (!agent) return null;
+
+			const result = await agent.generateText(
+				ctx,
+				{
+					threadId: args.threadId,
+				},
+				{
+					promptMessageId: messageId,
+					tools: {
+						escalateConversationTool: escalateConversation,
+						resolveConversationTool: resolveConversation,
+						searchTool: search,
+					},
+				},
+			);
+
+			const lastOutput = result.savedMessages
+				?.filter((message) => (message.text ?? "").trim().length > 0)
+				.at(-1);
+
+			if (lastOutput) {
+				await ctx.runMutation(internal.system.conversations.updateLastMessage, {
+					conversationId: conversation._id,
+					text: lastOutput.text ?? "",
+					role: lastOutput.message?.role ?? "assistant",
+					at: lastOutput._creationTime,
+					agentName: lastOutput.agentName,
+				});
+			}
+		} catch (error) {
+			try {
+				if (promptOrder !== undefined) {
+					await supportAgent.deleteMessageRange(ctx, {
+						threadId: args.threadId,
+						startOrder: promptOrder,
+						endOrder: promptOrder + 1,
+					});
+				}
+				await ctx.runMutation(
+					internal.system.conversations.restoreLastMessage,
+					{
+						conversationId: conversation._id,
+						at: promptCreatedAt ?? 0,
+						previous: previousLastMessage,
+					},
+				);
+			} catch (cleanupError) {
+				console.error("Failed to roll back chat request", cleanupError);
+			}
+			await recordFailure(ctx, args.threadId, idempotencyKey, error);
+			throw chatFailureError(error);
 		}
+
+		await markComplete(ctx, args.threadId, idempotencyKey);
 
 		return null;
 	},
