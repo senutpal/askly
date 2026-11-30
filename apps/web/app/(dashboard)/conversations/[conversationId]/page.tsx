@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { ConversationIdView } from "@/features/dashboard/components/views/conversation-id-view";
 
-const conversationIdSchema = z.string().regex(/^[A-Za-z0-9_-]{22,}$/);
+const conversationIdSchema = z
+	.string()
+	.regex(/^[A-Za-z0-9][A-Za-z0-9_-]{20,}[A-Za-z0-9]$/);
 
 const Page = async ({
 	params,
