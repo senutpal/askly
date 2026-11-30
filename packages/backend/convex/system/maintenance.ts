@@ -12,6 +12,7 @@ const STOPPED_JOB_SCAN_LIMIT = 50;
 const TERMINAL_JOB_BATCH = 20;
 const CRAWL_RETENTION_MS = 14 * 24 * 60 * 60 * 1000;
 const CRAWL_STALE_MS = 20 * 60 * 1000;
+const PENDING_JOB_STALE_MS = 10 * 60 * 1000;
 const RATE_LIMIT_RETENTION_MS = 24 * 60 * 60 * 1000;
 const RATE_LIMIT_BATCH = 500;
 const RESULT_DELETE_BATCH = 10;
@@ -56,22 +57,29 @@ export const failStaleCrawlJobs = internalMutation({
 	args: {},
 	returns: v.object({ failed: v.number() }),
 	handler: async (ctx) => {
-		const cutoff = Date.now() - CRAWL_STALE_MS;
-		const crawling = await ctx.db
-			.query("crawlJobs")
-			.withIndex("by_status", (q) => q.eq("status", "crawling"))
-			.take(STOPPED_JOB_SCAN_LIMIT);
+		const now = Date.now();
+		const crawlingCutoff = now - CRAWL_STALE_MS;
+		const pendingCutoff = now - PENDING_JOB_STALE_MS;
 
 		let failed = 0;
-		for (const job of crawling) {
-			if (job.startedAt > cutoff) continue;
+		for (const status of ["crawling", "pending"] as const) {
+			const jobs = await ctx.db
+				.query("crawlJobs")
+				.withIndex("by_status", (q) => q.eq("status", status))
+				.take(STOPPED_JOB_SCAN_LIMIT);
+			const cutoff = status === "crawling" ? crawlingCutoff : pendingCutoff;
 
-			await ctx.db.patch(job._id, {
-				status: "failed",
-				error: "Crawl timed out",
-				completedAt: Date.now(),
-			});
-			failed += 1;
+			for (const job of jobs) {
+				if (job.startedAt > cutoff) continue;
+
+				await ctx.db.patch(job._id, {
+					status: "failed",
+					error:
+						status === "crawling" ? "Crawl timed out" : "Crawl failed to start",
+					completedAt: now,
+				});
+				failed += 1;
+			}
 		}
 
 		return { failed };
