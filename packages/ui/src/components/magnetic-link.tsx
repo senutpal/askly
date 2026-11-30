@@ -18,8 +18,10 @@ export const MagneticLink = React.memo<MagneticLinkProps>(
 		const [position, setPosition] = useState({ x: 0, y: 0 });
 
 		const handleMouse = useCallback((e: React.MouseEvent) => {
+			const rect = ref.current?.getBoundingClientRect();
+			if (!rect) return;
 			const { clientX, clientY } = e;
-			const { height, width, left, top } = ref.current!.getBoundingClientRect();
+			const { height, width, left, top } = rect;
 			const middleX = clientX - (left + width / 2);
 			const middleY = clientY - (top + height / 2);
 			setPosition({ x: middleX * 0.1, y: middleY * 0.1 });
