@@ -31,7 +31,7 @@
 		"@convex-dev/rag": "^0.5.3",
 		"@vapi-ai/server-sdk": "^0.10.2",
 		"ai": "^5.0.60",
-		"axios": "^1.13.1",
+		"axios": "^1.21.1",
 		"convex": "^1.26.2",
 		"convex-helpers": "^0.1.104",
 		"crypto-js": "^4.2.0",
