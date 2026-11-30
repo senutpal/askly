@@ -56,6 +56,7 @@ export const ResourceItem = ({
 		// biome-ignore lint/a11y/useSemanticElements: the row is a convenience click target that contains its own checkbox control, so it cannot be a <button>
 		<div
 			role="button"
+			aria-pressed={isSelected}
 			tabIndex={0}
 			className={cn(
 				"flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition-colors",
@@ -64,6 +65,7 @@ export const ResourceItem = ({
 			onClick={onToggle}
 			onKeyDown={(e) => {
 				if (e.key === "Enter" || e.key === " ") {
+					e.preventDefault();
 					onToggle();
 				}
 			}}
