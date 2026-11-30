@@ -195,7 +195,9 @@ const isAsklyMessage = (data: unknown): data is { type: AsklyMessageType } => {
 				{ type },
 				new URL(EMBED_CONFIG.WIDGET_URL).origin,
 			);
-		} catch {}
+		} catch {
+			return;
+		}
 	}
 
 	function toggleWidget() {

@@ -147,7 +147,9 @@
 			if (!l || !n || !n.contentWindow) return;
 			try {
 				n.contentWindow.postMessage({ type }, new URL(o.WIDGET_URL).origin);
-			} catch {}
+			} catch {
+				return;
+			}
 		}
 		function v() {
 			d ? u() : x();

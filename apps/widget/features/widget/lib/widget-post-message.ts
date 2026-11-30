@@ -28,7 +28,9 @@ export const getParentOrigin = (): string => {
 		if (document.referrer) {
 			return new URL(document.referrer).origin;
 		}
-	} catch {}
+	} catch {
+		return "*";
+	}
 	return "*";
 };
 

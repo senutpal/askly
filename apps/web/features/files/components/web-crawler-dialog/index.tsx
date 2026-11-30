@@ -316,17 +316,17 @@ export const WebCrawlerDialog = ({
 		if (allFilteredSelected) {
 			setSelectedResourceIds((prev) => {
 				const newSet = new Set(prev);
-				filteredIds.forEach((id) => {
+				for (const id of filteredIds) {
 					newSet.delete(id);
-				});
+				}
 				return newSet;
 			});
 		} else {
 			setSelectedResourceIds((prev) => {
 				const newSet = new Set(prev);
-				filteredIds.forEach((id) => {
+				for (const id of filteredIds) {
 					newSet.add(id);
-				});
+				}
 				return newSet;
 			});
 		}

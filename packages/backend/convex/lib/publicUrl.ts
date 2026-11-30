@@ -74,27 +74,36 @@ async function resolveHostAddresses(hostname: string): Promise<string[]> {
 	}
 
 	for (const endpoint of DOH_ENDPOINTS) {
-		try {
-			const [ipv4, ipv6] = await Promise.all([
-				queryDoh(endpoint, hostname, "A"),
-				queryDoh(endpoint, hostname, "AAAA"),
-			]);
-			const addresses = [...new Set([...ipv4, ...ipv6])];
-			if (addresses.length > 0) {
-				if (dnsCache.size >= DNS_CACHE_MAX_ENTRIES) {
-					const oldest = dnsCache.keys().next().value;
-					if (oldest) dnsCache.delete(oldest);
-				}
-				dnsCache.set(hostname, {
-					addresses,
-					expiresAt: Date.now() + DNS_CACHE_TTL_MS,
-				});
-				return addresses;
-			}
-		} catch {}
+		const addresses = await queryDohEndpoint(endpoint, hostname);
+		if (addresses.length > 0) return addresses;
 	}
 
 	return [];
+}
+
+async function queryDohEndpoint(
+	endpoint: string,
+	hostname: string,
+): Promise<string[]> {
+	try {
+		const [ipv4, ipv6] = await Promise.all([
+			queryDoh(endpoint, hostname, "A"),
+			queryDoh(endpoint, hostname, "AAAA"),
+		]);
+		const addresses = [...new Set([...ipv4, ...ipv6])];
+		if (addresses.length === 0) return [];
+		if (dnsCache.size >= DNS_CACHE_MAX_ENTRIES) {
+			const oldest = dnsCache.keys().next().value;
+			if (oldest) dnsCache.delete(oldest);
+		}
+		dnsCache.set(hostname, {
+			addresses,
+			expiresAt: Date.now() + DNS_CACHE_TTL_MS,
+		});
+		return addresses;
+	} catch {
+		return [];
+	}
 }
 
 async function queryDoh(

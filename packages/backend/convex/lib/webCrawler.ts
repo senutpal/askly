@@ -157,7 +157,7 @@ export async function crawlWebsite(
 
 		if (contentType.includes("text/html")) {
 			const html = decodeBody(data, contentType);
-			const pageResources = await extractResourcesFromHtml(html, current.url, {
+			const pageResources = extractResourcesFromHtml(html, current.url, {
 				includeImages,
 				includePdfs,
 				includeText,
@@ -332,7 +332,7 @@ function decodeBody(data: Uint8Array, contentType: string): string {
 	}
 }
 
-async function extractResourcesFromHtml(
+function extractResourcesFromHtml(
 	html: string,
 	pageUrl: string,
 	opts: {
@@ -341,7 +341,7 @@ async function extractResourcesFromHtml(
 		includeText: boolean;
 		baseUrl: string;
 	},
-): Promise<CrawledResource[]> {
+): CrawledResource[] {
 	const resources: CrawledResource[] = [];
 	const { document } = parseHTML(html);
 	if (opts.includeText) {
@@ -435,16 +435,26 @@ function extractLinks(html: string, pageUrl: string, origin: string): string[] {
 	for (const a of Array.from(document.querySelectorAll("a[href]"))) {
 		const href = a.getAttribute("href");
 		if (!href) continue;
-		try {
-			const full = new URL(href, pageUrl);
-			if (full.origin === origin) {
-				full.hash = "";
-				assertPublicUrl(full.href);
-				links.push(full.href);
-			}
-		} catch {}
+		const link = safePublicLink(href, pageUrl, origin);
+		if (link) links.push(link);
 	}
 	return links;
+}
+
+function safePublicLink(
+	href: string,
+	pageUrl: string,
+	origin: string,
+): string | null {
+	try {
+		const full = new URL(href, pageUrl);
+		if (full.origin !== origin) return null;
+		full.hash = "";
+		assertPublicUrl(full.href);
+		return full.href;
+	} catch {
+		return null;
+	}
 }
 function hashString(str: string): string {
 	return CryptoJS.SHA256(str).toString(CryptoJS.enc.Hex);
