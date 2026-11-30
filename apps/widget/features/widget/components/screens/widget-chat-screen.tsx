@@ -250,6 +250,7 @@ export default function WidgetChatScreen() {
 							render={({ field }) => (
 								<AIInputTextarea
 									data-askly-composer
+									id="widget-message"
 									disabled={conversation?.status === "resolved"}
 									maxLength={4000}
 									onChange={field.onChange}
@@ -284,6 +285,9 @@ export default function WidgetChatScreen() {
 								className="bg-black text-white hover:bg-gray-800 rounded-xl h-8 w-8 p-0 flex items-center justify-center transition-colors"
 							/>
 						</AIInputToolbar>
+						<label className="sr-only" htmlFor="widget-message">
+							Message
+						</label>
 					</AIInput>
 				</Form>
 			</div>
