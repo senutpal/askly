@@ -1,10 +1,11 @@
 "use client";
 
+import { Button } from "@workspace/ui";
 import { useAtomValue } from "jotai";
 import { AlertTriangleIcon } from "lucide-react";
 import { errorMessageAtom } from "@/features/widget/atoms/widget-atoms";
 
-export const WidgetErrorScreen = () => {
+export const WidgetErrorScreen = ({ onRetry }: { onRetry: () => void }) => {
 	const errorMessage = useAtomValue(errorMessageAtom);
 
 	return (
@@ -24,6 +25,9 @@ export const WidgetErrorScreen = () => {
 					{errorMessage || "We couldn't load the widget. Please try again."}
 				</p>
 			</div>
+			<Button onClick={onRetry} variant="outline" className="rounded-xl">
+				Try again
+			</Button>
 		</div>
 	);
 };
