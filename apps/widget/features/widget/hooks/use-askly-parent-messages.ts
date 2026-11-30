@@ -14,7 +14,7 @@ export const useAsklyParentMessages = () => {
 				return;
 			}
 			const expectedOrigin = getParentOrigin();
-			if (expectedOrigin !== "*" && event.origin !== expectedOrigin) {
+			if (expectedOrigin === null || event.origin !== expectedOrigin) {
 				return;
 			}
 			if (!isAsklyMessage(event.data)) {

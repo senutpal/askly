@@ -1,42 +1,31 @@
 "use client";
 
-export const ASKLY_MESSAGE_TYPES = [
-	"askly:open",
-	"askly:close",
-	"askly:toggle",
-] as const;
+import {
+	type AsklyMessageType,
+	createAsklyMessage,
+} from "@workspace/shared/post-message";
 
-export type AsklyMessageType = (typeof ASKLY_MESSAGE_TYPES)[number];
+export type { AsklyMessageType } from "@workspace/shared/post-message";
+export { isAsklyMessage } from "@workspace/shared/post-message";
 
-export interface AsklyMessage {
-	type: AsklyMessageType;
-}
-
-export const isAsklyMessage = (data: unknown): data is AsklyMessage => {
-	if (typeof data !== "object" || data === null) {
-		return false;
+export const getParentOrigin = (): string | null => {
+	if (typeof document === "undefined" || !document.referrer) {
+		return null;
 	}
-	const type = (data as { type?: unknown }).type;
-	return (
-		typeof type === "string" &&
-		(ASKLY_MESSAGE_TYPES as readonly string[]).includes(type)
-	);
-};
-
-export const getParentOrigin = (): string => {
 	try {
-		if (document.referrer) {
-			return new URL(document.referrer).origin;
-		}
+		return new URL(document.referrer).origin;
 	} catch {
-		return "*";
+		return null;
 	}
-	return "*";
 };
 
 export const postToParent = (type: AsklyMessageType): void => {
 	if (typeof window === "undefined" || window.parent === window) {
 		return;
 	}
-	window.parent.postMessage({ type } satisfies AsklyMessage, getParentOrigin());
+	const targetOrigin = getParentOrigin();
+	if (targetOrigin === null) {
+		return;
+	}
+	window.parent.postMessage(createAsklyMessage(type), targetOrigin);
 };
