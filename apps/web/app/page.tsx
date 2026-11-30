@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { HomeAuthGate } from "@/components/home-auth-gate";
 import {
+	FaqJsonLd,
+	OrganizationJsonLd,
+} from "@/components/seo/structured-data";
+import {
 	LANDING_DESCRIPTION,
 	LANDING_OG_IMAGE,
 	LANDING_OG_IMAGE_ALT,
@@ -39,6 +43,8 @@ export const metadata: Metadata = {
 
 const HomePage = () => (
 	<HomeAuthGate>
+		<OrganizationJsonLd />
+		<FaqJsonLd />
 		<LandingPage />
 	</HomeAuthGate>
 );
