@@ -55,8 +55,8 @@ export const DocsLandingView = () => {
 						</h1>
 						<p className="max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
 							Everything you need to integrate Askly's intelligent multilingual
-							chatbot. Streamline campus communication with our high-performance
-							API.
+							support agent. Deliver grounded, instant answers with our
+							high-performance API.
 						</p>
 						<div className="mt-8 flex flex-wrap gap-4">
 							<Link

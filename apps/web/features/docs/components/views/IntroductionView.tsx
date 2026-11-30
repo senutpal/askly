@@ -29,7 +29,7 @@ export const IntroductionView = () => {
 	return (
 		<DocLayout
 			title="Introduction to Askly"
-			description="Learn what Askly is and how it transforms campus communication through AI."
+			description="Learn what Askly is and how it transforms support through AI."
 		>
 			<div className="space-y-20 pb-10">
 				{/* Hero / Definition */}
@@ -37,8 +37,8 @@ export const IntroductionView = () => {
 					<div className="relative overflow-hidden rounded-2xl border bg-gradient-to-b from-zinc-50 to-white p-8  dark:from-zinc-900/50 dark:to-zinc-950">
 						<div className="relative z-10">
 							<p className="text-base md:text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl">
-								Askly is an open-source conversational platform engineered to
-								eliminate language barriers in education. It combines{" "}
+								Askly is an open-source AI support agent for organizations,
+								grounded in their own documents. It combines{" "}
 								<strong className="text-zinc-900 dark:text-zinc-200">
 									RAG technology
 								</strong>
@@ -51,7 +51,8 @@ export const IntroductionView = () => {
 									Next.js 15
 								</strong>{" "}
 								to provide 24/7 automated support capable of handling thousands
-								of concurrent student queries.
+								of concurrent conversations. Support teams, educators, and any
+								organization with a document library can use it.
 							</p>
 						</div>
 						{/* Subtle background decoration */}
@@ -66,12 +67,12 @@ export const IntroductionView = () => {
 						<ProblemCard
 							icon={Languages}
 							title="Language Barriers"
-							description="Most institutional systems only support English, creating accessibility gaps for students comfortable in regional dialects."
+							description="Most support systems only handle one language, creating accessibility gaps for users comfortable in regional dialects."
 						/>
 						<ProblemCard
 							icon={FileText}
 							title="Information Silos"
-							description="Critical data is locked inside PDFs and circulars, making it difficult for students to find specific answers quickly."
+							description="Critical data is locked inside PDFs and internal documents, making it difficult for people to find specific answers quickly."
 						/>
 						<ProblemCard
 							icon={MessageCircle}
@@ -81,7 +82,7 @@ export const IntroductionView = () => {
 						<ProblemCard
 							icon={Clock}
 							title="Limited Availability"
-							description="Student queries don't stop at 5 PM, but campus offices do. This creates long turnaround times for simple answers."
+							description="Questions don't stop at 5 PM, but offices do. This creates long turnaround times for simple answers."
 						/>
 					</div>
 				</section>
@@ -92,13 +93,13 @@ export const IntroductionView = () => {
 					<div className="grid md:grid-cols-2 gap-6 mb-8">
 						<InfoCard
 							title="Multilingual Intelligence"
-							description="Instant translation and response in Hindi, Tamil, Telugu, and more. Students speak naturally; Askly understands perfectly."
+							description="Instant translation and response in Hindi, Tamil, Telugu, and more. Users speak naturally; Askly understands perfectly."
 							icon={Globe}
 							delay={0.1}
 						/>
 						<InfoCard
 							title="Context-Aware RAG"
-							description="Powered by Convex vector search, Askly retrieves precise answers from your uploaded documents, circulars, and guidelines."
+							description="Powered by Convex vector search, Askly retrieves precise answers from your uploaded documents, policies, and guidelines."
 							icon={BrainCircuit}
 							delay={0.2}
 						/>
@@ -127,8 +128,7 @@ export const IntroductionView = () => {
 							</h4>
 							<p className="text-emerald-800/80 dark:text-emerald-400/80 text-sm mt-1">
 								Deployments show a <strong>70% reduction</strong> in repetitive
-								front-desk queries, allowing staff to focus on complex student
-								counseling.
+								front-desk queries, allowing staff to focus on complex requests.
 							</p>
 						</div>
 					</div>

@@ -32,7 +32,8 @@ export const documentationNavigation: NavigationGroup[] = [
 			{
 				title: "Introduction",
 				href: "/docs/introduction",
-				description: "Learn what Askly is and how it can help your campus",
+				description:
+					"Learn what Askly is and how it can help your organization",
 				icon: BookOpen,
 			},
 			{

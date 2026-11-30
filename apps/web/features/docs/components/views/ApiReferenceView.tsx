@@ -131,7 +131,7 @@ export const ApiReferenceView = () => {
 								code={`await convex.mutation(api.public.messages.send, {
   organizationId: "org_xxxxxxxx",
   threadId: "thread_abc123",
-  content: "What are the admission requirements?",
+  content: "Where can I find the policy?",
   contactSessionId: "session_xyz"
 });`}
 							/>

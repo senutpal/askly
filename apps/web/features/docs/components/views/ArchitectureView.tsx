@@ -243,7 +243,7 @@ export const ArchitectureView = () => {
 							<p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4 leading-relaxed">
 								Data isolation is enforced at the database query level. Every
 								operation requires an Organization ID, ensuring complete
-								separation of data between different campuses.
+								separation of data between different organizations.
 							</p>
 							<ul className="space-y-2 text-sm text-zinc-500">
 								<li className="flex gap-2">
