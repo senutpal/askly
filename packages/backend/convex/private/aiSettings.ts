@@ -12,7 +12,6 @@ import {
 	requiresReembed,
 } from "../lib/aiProviders";
 import { authedAction, authedMutation, authedQuery } from "../lib/functions";
-import { assertPublicHostname, assertPublicHttpUrl } from "../lib/publicUrl";
 import {
 	aiConnectionTestValidator,
 	aiSettingsViewValidator,
@@ -20,47 +19,13 @@ import {
 import { getProviderApiKey, getResolvedAiSettings } from "../system/ai/config";
 import { createLanguageModel } from "../system/ai/providers";
 import { resolveAiSettings } from "../system/ai/settings";
-
-const MAX_API_KEY_LENGTH = 4096;
-const INVALID_BASE_URL_MESSAGE = "Base URL must be a public http(s) URL.";
-
-const normalizeApiKey = (value: string | undefined) => {
-	const trimmed = value?.trim();
-	return trimmed ? trimmed : null;
-};
-
-const normalizeModel = (value: string) => {
-	const trimmed = value.trim();
-
-	if (!trimmed) {
-		throw new ConvexError({
-			code: "INVALID_MODEL",
-			message: "Choose a model.",
-		});
-	}
-
-	return trimmed;
-};
-
-const normalizeBaseUrl = async (value: string | undefined) => {
-	const trimmed = value?.trim();
-
-	if (!trimmed) {
-		return undefined;
-	}
-
-	try {
-		assertPublicHttpUrl(trimmed);
-		await assertPublicHostname(new URL(trimmed).hostname);
-	} catch {
-		throw new ConvexError({
-			code: "INVALID_BASE_URL",
-			message: INVALID_BASE_URL_MESSAGE,
-		});
-	}
-
-	return trimmed.replace(/\/+$/, "");
-};
+import {
+	INVALID_BASE_URL_MESSAGE,
+	MAX_API_KEY_LENGTH,
+	normalizeApiKey,
+	normalizeBaseUrl,
+	normalizeModel,
+} from "./aiSettingsHelpers";
 
 export const get = authedQuery({
 	args: {},
