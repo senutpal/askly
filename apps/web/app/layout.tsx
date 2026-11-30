@@ -1,4 +1,4 @@
-import { DM_Sans, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "@workspace/ui/styles/globals.css";
 import "../styles/mobile-optimizations.css";
 import {
@@ -19,15 +19,14 @@ export const metadata: Metadata = {
 	},
 };
 
-const dmSans = DM_Sans({
-	subsets: ["latin"],
-	weight: ["400", "500", "600", "700"],
+const dmSans = localFont({
+	src: "./fonts/dm-sans-latin.woff2",
 	variable: "--font-sans",
 	display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-	subsets: ["latin"],
+const jetbrainsMono = localFont({
+	src: "./fonts/jetbrains-mono-latin.woff2",
 	variable: "--font-mono",
 	display: "swap",
 });
