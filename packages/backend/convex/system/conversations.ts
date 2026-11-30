@@ -1,9 +1,15 @@
 import { ConvexError, v } from "convex/values";
-import { internalMutation, internalQuery } from "../_generated/server";
+import {
+	internalMutation,
+	internalQuery,
+	type MutationCtx,
+} from "../_generated/server";
 import { adjustConversationStats } from "../lib/conversationStats";
 import {
 	conversationDocValidator,
 	lastMessageRoleValidator,
+	lastMessageValidator,
+	providerFailureValidator,
 } from "../lib/validators";
 
 export const escalate = internalMutation({
@@ -107,5 +113,137 @@ export const getByThreadId = internalQuery({
 			.query("conversations")
 			.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId))
 			.unique();
+	},
+});
+
+const MESSAGE_REQUEST_STALE_MS = 60_000;
+
+const findMessageRequest = async (
+	ctx: MutationCtx,
+	threadId: string,
+	key: string,
+) =>
+	await ctx.db
+		.query("messageRequests")
+		.withIndex("by_thread_and_key", (q) =>
+			q.eq("threadId", threadId).eq("key", key),
+		)
+		.unique();
+
+export const claimMessageRequest = internalMutation({
+	args: {
+		threadId: v.string(),
+		key: v.string(),
+		contactSessionId: v.id("contactSessions"),
+	},
+	returns: v.union(
+		v.object({ status: v.literal("duplicate") }),
+		v.object({
+			status: v.literal("claimed"),
+			staleOrder: v.optional(v.number()),
+		}),
+	),
+	handler: async (ctx, args) => {
+		const existing = await findMessageRequest(ctx, args.threadId, args.key);
+
+		if (existing) {
+			if (existing.contactSessionId !== args.contactSessionId) {
+				throw new ConvexError({
+					code: "FORBIDDEN",
+					message: "Idempotency key belongs to another session",
+				});
+			}
+			const stale = Date.now() - existing.claimedAt >= MESSAGE_REQUEST_STALE_MS;
+			if (
+				existing.status === "completed" ||
+				(existing.status === "pending" && !stale)
+			) {
+				return { status: "duplicate" as const };
+			}
+			const staleOrder = stale ? existing.promptOrder : undefined;
+			await ctx.db.patch(existing._id, {
+				status: "pending",
+				claimedAt: Date.now(),
+				promptOrder: undefined,
+				failure: undefined,
+			});
+			return {
+				status: "claimed" as const,
+				...(staleOrder === undefined ? {} : { staleOrder }),
+			};
+		}
+
+		await ctx.db.insert("messageRequests", {
+			threadId: args.threadId,
+			key: args.key,
+			contactSessionId: args.contactSessionId,
+			status: "pending",
+			claimedAt: Date.now(),
+		});
+		return { status: "claimed" as const };
+	},
+});
+
+export const attachMessageRequestOrder = internalMutation({
+	args: { threadId: v.string(), key: v.string(), order: v.number() },
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const request = await findMessageRequest(ctx, args.threadId, args.key);
+		if (request?.status === "pending") {
+			await ctx.db.patch(request._id, { promptOrder: args.order });
+		}
+		return null;
+	},
+});
+
+export const completeMessageRequest = internalMutation({
+	args: { threadId: v.string(), key: v.string() },
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const request = await findMessageRequest(ctx, args.threadId, args.key);
+		if (request?.status === "pending") {
+			await ctx.db.patch(request._id, {
+				status: "completed",
+				failure: undefined,
+			});
+		}
+		return null;
+	},
+});
+
+export const failMessageRequest = internalMutation({
+	args: {
+		threadId: v.string(),
+		key: v.string(),
+		failure: providerFailureValidator,
+	},
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const request = await findMessageRequest(ctx, args.threadId, args.key);
+		if (request?.status === "pending") {
+			await ctx.db.patch(request._id, {
+				status: "failed",
+				promptOrder: undefined,
+				failure: args.failure,
+			});
+		}
+		return null;
+	},
+});
+
+export const restoreLastMessage = internalMutation({
+	args: {
+		conversationId: v.id("conversations"),
+		at: v.number(),
+		previous: v.optional(lastMessageValidator),
+	},
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const conversation = await ctx.db.get(args.conversationId);
+		if (!conversation || conversation.lastMessage?.at !== args.at) {
+			return null;
+		}
+		await ctx.db.patch(args.conversationId, { lastMessage: args.previous });
+		return null;
 	},
 });
