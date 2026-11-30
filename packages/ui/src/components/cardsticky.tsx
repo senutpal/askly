@@ -74,7 +74,7 @@ const CardSticky = React.forwardRef<HTMLDivElement, CardStickyProps>(
 				viewport={{ once: true, margin: "-50px" }}
 				transition={{ duration: 0.4, delay: index * 0.1 }}
 				style={{
-					top: `${stickyTop + incrementY * index}px`, // UPDATED
+					top: `${stickyTop + incrementY * index}px`,
 					scale: currentScale,
 					transformOrigin: "center top",
 					...style,

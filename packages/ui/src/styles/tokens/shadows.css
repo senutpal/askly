@@ -1,12 +1,4 @@
-/**
- * Shadow Design Tokens
- * Elevation system for depth and hierarchy
- */
-
 :root {
-	/* ========================================
-     Shadow Definitions (Elevation Levels)
-     ======================================== */
 	--shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
 
 	--shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
@@ -31,9 +23,6 @@
 
 	--shadow-none: 0 0 #0000;
 
-	/* ========================================
-     Semantic Shadow Usage
-     ======================================== */
 	--shadow-card: var(--shadow-sm);
 	--shadow-dropdown: var(--shadow-lg);
 	--shadow-modal: var(--shadow-2xl);

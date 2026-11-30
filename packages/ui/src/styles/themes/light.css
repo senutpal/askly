@@ -1,8 +1,3 @@
-/**
- * Light Theme
- * Color overrides for light mode
- */
-
 :root,
 [data-theme="light"] {
 	--color-background: hsl(223.8136 0.0005% 98.6829%);
