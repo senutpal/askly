@@ -15,6 +15,23 @@ interface DicebearAvatarProps {
 	badgeImageUrl?: string;
 }
 
+const avatarCache = new Map<string, string>();
+
+const getAvatarSrc = (seed: string, size: number) => {
+	const normalizedSeed = seed.toLowerCase().trim();
+	const key = `${normalizedSeed}:${size}`;
+	const cached = avatarCache.get(key);
+	if (cached) {
+		return cached;
+	}
+	const src = createAvatar(glass, {
+		seed: normalizedSeed,
+		size,
+	}).toDataUri();
+	avatarCache.set(key, src);
+	return src;
+};
+
 export const DiceBearAvatar = ({
 	seed,
 	size = 32,
@@ -25,10 +42,7 @@ export const DiceBearAvatar = ({
 }: DicebearAvatarProps) => {
 	const avatarSrc = useMemo(() => {
 		if (imageUrl) return imageUrl;
-		return createAvatar(glass, {
-			seed: seed.toLowerCase().trim(),
-			size,
-		}).toDataUri();
+		return getAvatarSrc(seed, size);
 	}, [seed, size, imageUrl]);
 
 	const badgeSize = Math.round(size * 0.5);
