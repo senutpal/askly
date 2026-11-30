@@ -1,7 +1,5 @@
-import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
-import { AuthLayout, OrgSelectionView } from "@/features/auth";
-import { DashboardLayout, OverviewView } from "@/features/dashboard";
+import { HomeAuthGate } from "@/components/home-auth-gate";
 import {
 	LANDING_DESCRIPTION,
 	LANDING_OG_IMAGE,
@@ -10,8 +8,6 @@ import {
 	LandingPage,
 	SITE_URL,
 } from "@/features/landing";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
 	title: { absolute: LANDING_TITLE },
@@ -41,26 +37,10 @@ export const metadata: Metadata = {
 	},
 };
 
-const HomePage = async () => {
-	const { userId, orgId } = await auth();
-
-	if (!userId) {
-		return <LandingPage />;
-	}
-
-	if (!orgId) {
-		return (
-			<AuthLayout>
-				<OrgSelectionView />
-			</AuthLayout>
-		);
-	}
-
-	return (
-		<DashboardLayout>
-			<OverviewView />
-		</DashboardLayout>
-	);
-};
+const HomePage = () => (
+	<HomeAuthGate>
+		<LandingPage />
+	</HomeAuthGate>
+);
 
 export default HomePage;
