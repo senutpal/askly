@@ -67,6 +67,9 @@ function InputOTPSlot({
 
 function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
 	return (
+		// biome-ignore lint/a11y/useFocusableInteractive: the separator is structural, not focusable; tab order belongs on the OTP slots
+		// biome-ignore lint/a11y/useSemanticElements: the separator wraps the minus icon, so <hr> cannot replace it
+		// biome-ignore lint/a11y/useAriaPropsForRole: aria-orientation is unnecessary for a non-focusable visual separator
 		<div data-slot="input-otp-separator" role="separator" {...props}>
 			<MinusIcon />
 		</div>

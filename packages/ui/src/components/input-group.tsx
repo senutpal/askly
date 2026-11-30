@@ -9,6 +9,7 @@ import type * as React from "react";
 
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
 	return (
+		// biome-ignore lint/a11y/useSemanticElements: role=group on div preserves the input group layout; fieldset UA styles would break it
 		<div
 			data-slot="input-group"
 			role="group"
@@ -59,6 +60,8 @@ function InputGroupAddon({
 	...props
 }: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
 	return (
+		// biome-ignore lint/a11y/useSemanticElements: role=group groups the addon controls; fieldset UA styles would break alignment
+		// biome-ignore lint/a11y/useKeyWithClickEvents: the click only focuses the sibling input, which is already reachable by keyboard
 		<div
 			role="group"
 			data-slot="input-group-addon"
