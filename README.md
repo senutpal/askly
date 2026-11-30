@@ -31,8 +31,13 @@ Any organization with recurring questions and a document library — support tea
 git clone https://github.com/senutpal/askly.git
 cd askly
 pnpm install
+pnpm setup:hooks
 pnpm dev
 ```
+
+`pnpm setup:hooks` points Git's `core.hooksPath` at `scripts/hooks` in your
+local clone, enabling the zero-dependency pre-commit check that runs Biome on
+staged files only.
 
 needs node 22.14+, pnpm 10.4+
 
