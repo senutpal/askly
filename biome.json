@@ -66,8 +66,12 @@
 			"includes": ["apps/widget/public/widget.js"],
 			"linter": {
 				"rules": {
-					"complexity": { "noCommaOperator": "off" },
-					"suspicious": { "noAssignInExpressions": "off" }
+					"complexity": { "noCommaOperator": "off", "useArrowFunction": "off" },
+					"suspicious": {
+						"noAssignInExpressions": "off",
+						"noDoubleEquals": "off",
+						"noRedundantUseStrict": "off"
+					}
 				}
 			}
 		}
