@@ -30,7 +30,7 @@ pnpm install
 pnpm dev
 ```
 
-needs node 20+, pnpm 10.4+
+needs node 22.14+, pnpm 10.4+
 
 create `.env.local` files in each app with your keys (clerk, convex, vapi, gemini).
 
