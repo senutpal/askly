@@ -45,7 +45,6 @@ const formSchema = z.object({
 		.max(4000, "Message is too long"),
 });
 
-/** Surface the backend's friendly ConvexError message when there is one. */
 function getErrorMessage(error: unknown, fallback: string): string {
 	if (error instanceof ConvexError) {
 		const data = error.data;
@@ -136,8 +135,6 @@ export default function WidgetChatScreen() {
 				prompt: values.message,
 				contactSessionId,
 			});
-			// Only clear the draft once the message was accepted, so a failed send
-			// does not silently discard what the user typed.
 			form.reset();
 		} catch (error) {
 			const message = getErrorMessage(

@@ -85,8 +85,6 @@ export default function WidgetAuthScreen() {
 
 			setContactSessionId(contactSessionId);
 
-			// Voice is optional: fetch credentials with the brand-new session in the
-			// background. Failure simply keeps voice options hidden.
 			void getVapiSecrets({ contactSessionId })
 				.then((secrets) => {
 					setVapiSecrets(secrets);

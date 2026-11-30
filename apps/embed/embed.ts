@@ -1,7 +1,6 @@
 import { EMBED_CONFIG } from "./config";
 import { chatBubbleIcon, closeIcon } from "./icons";
 
-/** The complete (and only) postMessage command set shared with the widget. */
 const ASKLY_MESSAGE_TYPES = [
 	"askly:open",
 	"askly:close",
@@ -124,7 +123,6 @@ const isAsklyMessage = (data: unknown): data is { type: AsklyMessageType } => {
 
 		iframe = document.createElement("iframe");
 		iframe.title = "Askly support chat";
-		// Defer loading the widget bundle until the launcher is first opened.
 		iframe.loading = "lazy";
 		iframe.setAttribute(
 			"sandbox",
@@ -161,8 +159,6 @@ const isAsklyMessage = (data: unknown): data is { type: AsklyMessageType } => {
 			return;
 		}
 
-		// Commands may come from scripts on the host page (same origin as this
-		// script) or from the widget iframe itself (e.g. its close button).
 		const fromHost =
 			event.origin === window.location.origin && event.source === window;
 		const fromWidget =
@@ -190,7 +186,6 @@ const isAsklyMessage = (data: unknown): data is { type: AsklyMessageType } => {
 		}
 	}
 
-	/** Forward the current open/close state into the widget iframe. */
 	function notifyWidget(type: AsklyMessageType) {
 		if (!iframeLoaded || !iframe?.contentWindow) {
 			return;
@@ -200,9 +195,7 @@ const isAsklyMessage = (data: unknown): data is { type: AsklyMessageType } => {
 				{ type },
 				new URL(EMBED_CONFIG.WIDGET_URL).origin,
 			);
-		} catch {
-			// Ignore configuration/postMessage failures; the UI still works.
-		}
+		} catch {}
 	}
 
 	function toggleWidget() {

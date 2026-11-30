@@ -5,11 +5,6 @@ import { useEffect } from "react";
 import { widgetOpenAtom } from "../atoms/widget-atoms";
 import { getParentOrigin, isAsklyMessage } from "../lib/widget-post-message";
 
-/**
- * Listens for `askly:*` commands forwarded into the iframe by the embed
- * loader. Messages are accepted only from our own parent frame (and, when
- * available, only from the referrer origin).
- */
 export const useAsklyParentMessages = () => {
 	const setWidgetOpen = useSetAtom(widgetOpenAtom);
 
