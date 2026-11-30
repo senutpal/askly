@@ -6,15 +6,15 @@ incrementally without regressing the codebase.
 ## Measurement
 
 - Tool: Biome 2.3.7 (`@biomejs/biome`), pinned in the root `devDependencies`.
-- Measured: 2026-11-30, on this branch at commit `3c1ccd8`
-  (after the Q-03 strict-rule rollout).
+- Measured: 2026-11-30, on this branch at commit `8c27671`
+  (after the Q-04 console cleanup).
 - Command:
 
   ```sh
   pnpm exec biome ci --formatter-enabled=false --assist-enabled=false --reporter=json .
   ```
 
-- Scope: 381 files scanned (0 changed).
+- Scope: 382 files scanned (0 changed).
 - Result: **0 diagnostics total** — 0 warnings, 0 errors, 0 infos.
 
 Counts are taken from `diagnostics[].category` in the JSON report; the report's
@@ -34,6 +34,7 @@ the same version before treating a diff as real.
 | `lint/style/useConst`                        |     0 | error    | —    |
 | `lint/style/useImportType`                   |     0 | error    | —    |
 | `lint/suspicious/noArrayIndexKey`            |     0 | error    | —    |
+| `lint/suspicious/noConsole`                  |     0 | error    | —    |
 | `lint/suspicious/noDocumentCookie`           |     0 | warning  | —    |
 | `lint/suspicious/noEmptyBlockStatements`     |     0 | error    | —    |
 | `lint/suspicious/noExplicitAny`              |     0 | error    | —    |
@@ -50,6 +51,15 @@ single documented suppression is isolated; Cookie Store API support is
 incomplete in Firefox, so the direct write is required for cross-browser
 persistence. The `useOptionalChain` and `noUnusedImports` warnings went away
 when Q-06 deleted `splash-cursor.tsx`.
+
+Q-04 enabled `noConsole` at `error` with `allow: ["error", "warn"]` and cleared
+all six violations. Two debug logs were dropped from the embed demo page, one
+`console.log` in the conversation view became `console.error` to match its
+sibling error handlers, one `console.debug` was dropped from Convex file
+ingestion, and the audit check's two `console.log` calls moved to
+`process.stdout.write` so its CLI output is unchanged. The three extensionless
+guard scripts, which Biome does not parse, were converted the same way. No
+`console.log` or `console.debug` calls remain in tracked source files.
 
 ## Rollout rule
 
