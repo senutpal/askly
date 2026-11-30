@@ -77,18 +77,9 @@ export const SetupView = () => {
 									key: "CONVEX_DEPLOYMENT",
 									desc: "The deployment name generated during setup.",
 								},
-							]}
-						/>
-						<ConfigCard
-							title="Service URLs"
-							items={[
 								{
-									key: "NEXT_PUBLIC_WIDGET_URL",
-									desc: "Where the widget runs (localhost:3001 for dev).",
-								},
-								{
-									key: "NEXT_PUBLIC_APP_URL",
-									desc: "The main dashboard URL (localhost:3000 for dev).",
+									key: "CONVEX_DEPLOY_KEY",
+									desc: "Optional deploy key for CI and production.",
 								},
 							]}
 						/>
@@ -111,33 +102,10 @@ export const SetupView = () => {
 						filename="apps/widget/.env.local"
 					/>
 
-					<div className="mt-6">
-						<ConfigCard
-							title="Voice Intelligence"
-							items={[
-								{
-									key: "NEXT_PUBLIC_VAPI_PUBLIC_KEY",
-									desc: "Public key available in your Vapi dashboard.",
-								},
-								{
-									key: "VAPI_PRIVATE_KEY",
-									desc: "Private key used for server-side signing.",
-								},
-							]}
-						/>
-						<p className="mt-4 text-sm text-zinc-500">
-							Don't have keys? Sign up at{" "}
-							<a
-								href="https://vapi.ai"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="text-blue-600 hover:underline"
-							>
-								vapi.ai
-							</a>{" "}
-							to get started.
-						</p>
-					</div>
+					<p className="mt-4 text-sm text-zinc-500">
+						Vapi credentials are configured in Settings → Plugins → Vapi, not in
+						environment files. Private keys are never exposed to the widget.
+					</p>
 				</section>
 
 				{/* Embed */}
@@ -190,7 +158,7 @@ export const SetupView = () => {
 							title="AI Providers"
 							items={[
 								{
-									key: "GOOGLE_API_KEY",
+									key: "GOOGLE_GENERATIVE_AI_API_KEY",
 									desc: (
 										<span>
 											Get your key from{" "}
@@ -204,15 +172,15 @@ export const SetupView = () => {
 										</span>
 									),
 								},
-								{
-									key: "VAPI_API_KEY",
-									desc: "Server-side API key (different from the public key).",
-								},
 							]}
 						/>
 						<ConfigCard
-							title="Security"
+							title="Clerk & Security"
 							items={[
+								{
+									key: "CLERK_JWT_ISSUER_DOMAIN",
+									desc: "Clerk JWT issuer domain used by Convex auth.",
+								},
 								{
 									key: "MASTER_KEY",
 									desc: "32+ char random string used for internal encryption.",

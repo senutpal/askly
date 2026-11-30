@@ -6,32 +6,26 @@ CLERK_SECRET_KEY=sk_test_xxxxx
 # Convex
 NEXT_PUBLIC_CONVEX_URL=https://your-project.convex.cloud
 CONVEX_DEPLOYMENT=your-deployment-name
-
-# URLs
-NEXT_PUBLIC_WIDGET_URL=http://localhost:3001
-NEXT_PUBLIC_APP_URL=http://localhost:3000`,
+CONVEX_DEPLOY_KEY=your-convex-deploy-key`,
 
 	widget: `# Convex
-NEXT_PUBLIC_CONVEX_URL=https://your-project.convex.cloud
-
-# Vapi Voice
-NEXT_PUBLIC_VAPI_PUBLIC_KEY=your-vapi-public-key
-VAPI_PRIVATE_KEY=your-vapi-private-key`,
+NEXT_PUBLIC_CONVEX_URL=https://your-project.convex.cloud`,
 
 	embed: `# Widget URL (where the chat widget is hosted)
 VITE_WIDGET_URL=http://localhost:3001`,
 
-	backend: `# AI Providers
-GOOGLE_GENERATIVE_AI_API_KEY=xxxxx
-
-# Vapi Server
-VAPI_API_KEY=xxxxx
-
-# Clerk (for backend)
+	backend: `# Clerk
+CLERK_JWT_ISSUER_DOMAIN=your-app.clerk.accounts.dev
 CLERK_SECRET_KEY=sk_test_xxxxx
 
 # Security
-MASTER_KEY=your-master-key-min-32-chars`,
+MASTER_KEY=your-master-key-min-32-chars
+
+# AI Providers
+GOOGLE_GENERATIVE_AI_API_KEY=your-gemini-api-key
+
+# Deployment
+CONVEX_DEPLOY_KEY=your-convex-deploy-key`,
 };
 
 export const codeExamples = {
