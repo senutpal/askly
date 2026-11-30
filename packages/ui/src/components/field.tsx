@@ -83,6 +83,7 @@ function Field({
 	...props
 }: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
 	return (
+		// biome-ignore lint/a11y/useSemanticElements: role=group on div preserves field layout; fieldset UA styles would break the variants
 		<div
 			role="group"
 			data-slot="field"
