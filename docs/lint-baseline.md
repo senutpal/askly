@@ -6,7 +6,8 @@ incrementally without regressing the codebase.
 ## Measurement
 
 - Tool: Biome 2.3.7 (`@biomejs/biome`), pinned in the root `devDependencies`.
-- Measured: 2026-11-30, on this branch at commit `77379ec`.
+- Measured: 2026-11-30, on this branch at commit `3c1ccd8`
+  (after the Q-03 strict-rule rollout).
 - Command:
 
   ```sh
@@ -23,18 +24,32 @@ the same version before treating a diff as real.
 
 ## Baseline by rule
 
-| Rule                               | Count | Severity | File |
-| ---------------------------------- | ----: | -------- | ---- |
-| `lint/suspicious/noDocumentCookie` |     0 | warning  | —    |
-| `lint/style/noNonNullAssertion`    |     0 | error    | —    |
-| **Total**                          | **0** |          |      |
+| Rule                                         | Count | Severity | File |
+| -------------------------------------------- | ----: | -------- | ---- |
+| `lint/complexity/noForEach`                  |     0 | error    | —    |
+| `lint/complexity/noUselessCatch`             |     0 | error    | —    |
+| `lint/correctness/noUnusedVariables`         |     0 | error    | —    |
+| `lint/correctness/useExhaustiveDependencies` |     0 | error    | —    |
+| `lint/style/noNonNullAssertion`              |     0 | error    | —    |
+| `lint/style/useConst`                        |     0 | error    | —    |
+| `lint/style/useImportType`                   |     0 | error    | —    |
+| `lint/suspicious/noArrayIndexKey`            |     0 | error    | —    |
+| `lint/suspicious/noDocumentCookie`           |     0 | warning  | —    |
+| `lint/suspicious/noEmptyBlockStatements`     |     0 | error    | —    |
+| `lint/suspicious/noExplicitAny`              |     0 | error    | —    |
+| `lint/suspicious/useAwait`                   |     0 | error    | —    |
+| **Total**                                    | **0** |          |      |
 
-`noNonNullAssertion` is enabled globally at `error` and held at zero. The
-`noDocumentCookie` count fell from 1 to 0 when the sidebar's cookie write moved
-into `packages/ui/src/lib/cookies.ts`, where the single documented suppression
-is isolated; Cookie Store API support is incomplete in Firefox, so the direct
-write is required for cross-browser persistence. The `useOptionalChain` and
-`noUnusedImports` warnings went away when Q-06 deleted `splash-cursor.tsx`.
+`noNonNullAssertion` is enabled globally at `error` and held at zero. Q-03
+enabled the other ten rules in the table at `error` and measured each at zero;
+they stay at zero. The `noArrayIndexKey` override for
+`packages/ui/src/components/**/*.tsx` was removed, so the rule now applies to
+UI components too. The `noDocumentCookie` count fell from 1 to 0 when the
+sidebar's cookie write moved into `packages/ui/src/lib/cookies.ts`, where the
+single documented suppression is isolated; Cookie Store API support is
+incomplete in Firefox, so the direct write is required for cross-browser
+persistence. The `useOptionalChain` and `noUnusedImports` warnings went away
+when Q-06 deleted `splash-cursor.tsx`.
 
 ## Rollout rule
 
