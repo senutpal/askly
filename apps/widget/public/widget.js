@@ -1,60 +1,62 @@
-(() => {
-	const o = {
+(function () {
+	"use strict";
+	const k = ["askly:open", "askly:close", "askly:toggle"],
+		E = (e) => ({ v: 1, type: e }),
+		L = (e) => {
+			if (typeof e != "object" || e === null) return !1;
+			const { v: i, type: t } = e;
+			return i === 1 && typeof t == "string" && k.includes(t);
+		},
+		r = {
 			WIDGET_URL: "https://askly-widget.vercel.app",
 			DEFAULT_POSITION: "bottom-right",
 		},
-		h = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+		y = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
 </svg>`,
-		w = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+		S = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <line x1="18" y1="6" x2="6" y2="18"></line>
   <line x1="6" y1="6" x2="18" y2="18"></line>
-</svg>`,
-		T = ["askly:open", "askly:close", "askly:toggle"],
-		isAskly = (d) =>
-			typeof d === "object" &&
-			d !== null &&
-			typeof d.type === "string" &&
-			T.includes(d.type);
+</svg>`;
 	(() => {
-		let n = null,
+		let e = null,
+			i = null,
 			t = null,
-			e = null,
 			d = !1,
-			l = !1,
-			S = null,
-			r = null,
-			a = o.DEFAULT_POSITION;
-		const c = document.currentScript;
-		if (c)
-			(r = c.getAttribute("data-organization-id")),
-				(a = c.getAttribute("data-position") || o.DEFAULT_POSITION);
+			c = !1,
+			n = null,
+			s = null,
+			l = r.DEFAULT_POSITION;
+		const u = document.currentScript;
+		if (u)
+			(s = u.getAttribute("data-organization-id")),
+				(l = u.getAttribute("data-position") || r.DEFAULT_POSITION);
 		else {
-			const i = document.querySelectorAll('script[src*="embed"]'),
-				s = Array.from(i).find((l) => l.hasAttribute("data-organization-id"));
-			s &&
-				((r = s.getAttribute("data-organization-id")),
-				(a = s.getAttribute("data-position") || o.DEFAULT_POSITION));
+			const o = document.querySelectorAll('script[src*="embed"]'),
+				a = Array.from(o).find((f) => f.hasAttribute("data-organization-id"));
+			a &&
+				((s = a.getAttribute("data-organization-id")),
+				(l = a.getAttribute("data-position") || r.DEFAULT_POSITION));
 		}
-		if (!r) {
+		if (!s) {
 			console.error("Askly Widget: data-organization-id attribute is required");
 			return;
 		}
-		function g() {
+		function h() {
 			document.readyState === "loading"
-				? document.addEventListener("DOMContentLoaded", f)
-				: f();
+				? document.addEventListener("DOMContentLoaded", w)
+				: w();
 		}
-		function f() {
-			(e = document.createElement("button")),
-				(e.id = "askly-widget-button"),
-				(e.type = "button"),
-				e.setAttribute("aria-label", "Open Askly support chat"),
-				e.setAttribute("aria-expanded", "false"),
-				(e.innerHTML = h),
-				(e.style.cssText = `
+		function w() {
+			(t = document.createElement("button")),
+				(t.id = "askly-widget-button"),
+				(t.type = "button"),
+				t.setAttribute("aria-label", "Open Askly support chat"),
+				t.setAttribute("aria-expanded", "false"),
+				(t.innerHTML = y),
+				(t.style.cssText = `
       position: fixed;
-      ${a === "bottom-right" ? "right: 20px;" : "left: 20px;"}
+      ${l === "bottom-right" ? "right: 20px;" : "left: 20px;"}
       bottom: 20px;
       width: 60px;
       height: 60px;
@@ -70,19 +72,19 @@
       box-shadow: 0 4px 24px rgba(59, 130, 246, 0.35);
       transition: all 0.2s ease;
     `),
-				e.addEventListener("click", v),
-				e.addEventListener("mouseenter", () => {
-					e && (e.style.transform = "scale(1.05)");
+				t.addEventListener("click", x),
+				t.addEventListener("mouseenter", () => {
+					t && (t.style.transform = "scale(1.05)");
 				}),
-				e.addEventListener("mouseleave", () => {
-					e && (e.style.transform = "scale(1)");
+				t.addEventListener("mouseleave", () => {
+					t && (t.style.transform = "scale(1)");
 				}),
-				document.body.appendChild(e),
-				(t = document.createElement("div")),
-				(t.id = "askly-widget-container"),
-				(t.style.cssText = `
+				document.body.appendChild(t),
+				(i = document.createElement("div")),
+				(i.id = "askly-widget-container"),
+				(i.style.cssText = `
       position: fixed;
-      ${a === "bottom-right" ? "right: 20px;" : "left: 20px;"}
+      ${l === "bottom-right" ? "right: 20px;" : "left: 20px;"}
       bottom: 90px;
       width: 400px;
       height: 600px;
@@ -97,111 +99,108 @@
       transform: translateY(10px);
       transition: all 0.3s ease;
     `),
-				(n = document.createElement("iframe")),
-				(n.title = "Askly support chat"),
-				(n.loading = "lazy"),
-				n.setAttribute(
+				(e = document.createElement("iframe")),
+				(e.title = "Askly support chat"),
+				(e.loading = "lazy"),
+				e.setAttribute(
 					"sandbox",
 					"allow-scripts allow-forms allow-same-origin allow-popups allow-downloads",
 				),
-				(n.style.cssText = `
+				(e.style.cssText = `
       width: 100%;
       height: 100%;
       border: none;
     `),
-				(n.allow = "microphone; clipboard-read; clipboard-write"),
-				t.appendChild(n),
-				document.body.appendChild(t),
-				window.addEventListener("message", m);
+				(e.allow = "microphone; clipboard-read; clipboard-write"),
+				i.appendChild(e),
+				document.body.appendChild(i),
+				window.addEventListener("message", b);
 		}
-		function y() {
-			const i = new URLSearchParams();
-			return i.append("organizationId", r), `${o.WIDGET_URL}?${i.toString()}`;
+		function T() {
+			if (!s) throw new Error("Askly Widget: organization id is required");
+			const o = new URLSearchParams();
+			return o.append("organizationId", s), `${r.WIDGET_URL}?${o.toString()}`;
 		}
-		function m(i) {
-			let p;
+		function b(o) {
+			let a;
 			try {
-				p = new URL(o.WIDGET_URL).origin;
-			} catch (E) {
-				console.error("Askly Widget: Invalid WIDGET_URL configuration", E);
+				a = new URL(r.WIDGET_URL).origin;
+			} catch (O) {
+				console.error("Askly Widget: Invalid WIDGET_URL configuration", O);
 				return;
 			}
-			const fromHost =
-					i.origin === window.location.origin && i.source === window,
-				fromWidget = i.origin === p && n && i.source === n.contentWindow;
-			if (!fromHost && !fromWidget) return;
-			if (!isAskly(i.data)) return;
-			switch (i.data.type) {
-				case "askly:open":
-					x();
-					break;
-				case "askly:close":
-					u();
-					break;
-				case "askly:toggle":
-					v();
-					break;
-			}
+			const f = o.origin === window.location.origin && o.source === window,
+				_ = o.origin === a && e !== null && o.source === e.contentWindow;
+			if (!(!f && !_) && L(o.data))
+				switch (o.data.type) {
+					case "askly:open":
+						p();
+						break;
+					case "askly:close":
+						g();
+						break;
+					case "askly:toggle":
+						x();
+						break;
+				}
 		}
-		function q(type) {
-			if (!l || !n || !n.contentWindow) return;
-			try {
-				n.contentWindow.postMessage({ type }, new URL(o.WIDGET_URL).origin);
-			} catch {
-				return;
-			}
-		}
-		function v() {
-			d ? u() : x();
+		function m(o) {
+			if (!(!c || !e?.contentWindow))
+				try {
+					e.contentWindow.postMessage(E(o), new URL(r.WIDGET_URL).origin);
+				} catch {
+					return;
+				}
 		}
 		function x() {
-			t &&
-				e &&
+			d ? g() : p();
+		}
+		function p() {
+			i &&
+				t &&
 				((d = !0),
-				S && clearTimeout(S),
-				(S = null),
-				!l && n && ((n.src = y()), (l = !0)),
-				(t.style.display = "block"),
-				(S = setTimeout(() => {
-					t && ((t.style.opacity = "1"), (t.style.transform = "translateY(0)"));
+				n && (clearTimeout(n), (n = null)),
+				!c && e && ((e.src = T()), (c = !0)),
+				(i.style.display = "block"),
+				(n = setTimeout(() => {
+					i && ((i.style.opacity = "1"), (i.style.transform = "translateY(0)"));
 				}, 10)),
-				(e.innerHTML = w),
-				e.setAttribute("aria-label", "Close Askly support chat"),
-				e.setAttribute("aria-expanded", "true"),
-				q("askly:open"));
+				(t.innerHTML = S),
+				t.setAttribute("aria-label", "Close Askly support chat"),
+				t.setAttribute("aria-expanded", "true"),
+				m("askly:open"));
 		}
-		function u() {
-			t &&
-				e &&
+		function g() {
+			i &&
+				t &&
 				((d = !1),
-				S && clearTimeout(S),
-				(S = null),
-				(t.style.opacity = "0"),
-				(t.style.transform = "translateY(10px)"),
-				(S = setTimeout(() => {
-					t && (t.style.display = "none");
+				n && (clearTimeout(n), (n = null)),
+				(i.style.opacity = "0"),
+				(i.style.transform = "translateY(10px)"),
+				(n = setTimeout(() => {
+					i && (i.style.display = "none");
 				}, 300)),
-				(e.innerHTML = h),
-				(e.style.background = "#3b82f6"),
-				e.setAttribute("aria-label", "Open Askly support chat"),
-				e.setAttribute("aria-expanded", "false"),
-				q("askly:close"));
+				(t.innerHTML = y),
+				(t.style.background = "#3b82f6"),
+				t.setAttribute("aria-label", "Open Askly support chat"),
+				t.setAttribute("aria-expanded", "false"),
+				m("askly:close"));
 		}
-		function b() {
-			window.removeEventListener("message", m),
-				S && clearTimeout(S),
-				(S = null),
-				t && (t.remove(), (t = null), (n = null)),
-				e && (e.remove(), (e = null)),
-				(l = !1),
+		function A() {
+			window.removeEventListener("message", b),
+				n && (clearTimeout(n), (n = null)),
+				i && (i.remove(), (i = null), (e = null)),
+				t && (t.remove(), (t = null)),
+				(c = !1),
 				(d = !1);
 		}
-		function E(i) {
-			b(),
-				i.organizationId && (r = i.organizationId),
-				i.position && (a = i.position),
-				g();
+		function I(o) {
+			A(),
+				o.organizationId && (s = o.organizationId),
+				o.position && (l = o.position),
+				h();
 		}
-		(window.AsklyWidget = { init: E, show: x, hide: u, destroy: b }), g();
+		const v = { init: I, show: p, hide: g, destroy: A };
+		(window.AsklyWidget = v), h();
 	})();
 })();
