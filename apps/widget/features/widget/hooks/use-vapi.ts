@@ -33,6 +33,7 @@ export const useVapi = () => {
 			setIsConnected(true);
 			setIsConnecting(false);
 			setTranscript([]);
+			setError(null);
 		});
 		vapiInstance.on("call-end", () => {
 			setIsConnected(false);
@@ -74,6 +75,7 @@ export const useVapi = () => {
 			setIsConnected(false);
 			setIsConnecting(false);
 			setIsSpeaking(false);
+			setError(null);
 		}
 	}, [isWidgetOpen, vapi]);
 
