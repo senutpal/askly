@@ -1,6 +1,10 @@
 import { DM_Sans } from "next/font/google";
 import "@workspace/ui/styles/globals.css";
 import type { Metadata } from "next";
+import {
+	POSITIONING_KEYWORDS,
+	POSITIONING_STATEMENT,
+} from "@workspace/shared/config/positioning";
 import { Providers } from "@/components/providers";
 
 const dmSans = DM_Sans({
@@ -12,19 +16,11 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
 	title: "Askly-Widget",
-	description:
-		"Revolutionize campus communication with AI-powered multilingual chatbot support in Hindi, English, and regional languages. 24/7 automated student assistance.",
-	keywords: [
-		"campus chatbot",
-		"multilingual AI",
-		"student support",
-		"educational technology",
-		"conversational AI",
-	],
+	description: POSITIONING_STATEMENT,
+	keywords: [...POSITIONING_KEYWORDS],
 	openGraph: {
-		title: "ASKLY - Multilingual Campus AI Assistant",
-		description:
-			"Transform campus communication with intelligent multilingual chatbot support",
+		title: "ASKLY - AI Support Agent for Organizations",
+		description: POSITIONING_STATEMENT,
 		type: "website",
 	},
 };
