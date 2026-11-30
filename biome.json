@@ -63,15 +63,6 @@
 					"suspicious": { "noArrayIndexKey": "off" }
 				}
 			}
-		},
-		{
-			"includes": ["packages/ui/src/components/splash-cursor.tsx"],
-			"linter": {
-				"rules": {
-					"correctness": { "useHookAtTopLevel": "off" },
-					"style": { "noNonNullAssertion": "off" }
-				}
-			}
 		}
 	]
 }
