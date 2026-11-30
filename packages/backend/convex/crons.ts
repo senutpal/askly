@@ -40,4 +40,11 @@ crons.interval(
 	{},
 );
 
+crons.interval(
+	"re-embed stale knowledge bases",
+	{ minutes: 5 },
+	internal.system.reembed.scheduleReembeds,
+	{},
+);
+
 export default crons;
