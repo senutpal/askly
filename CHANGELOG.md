@@ -1,0 +1,53 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format is
+based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+There are no released versions or tags yet, so every change recorded here is
+under `[Unreleased]`. Entries are grouped by the phase that landed them.
+
+## [Unreleased]
+
+### Added
+
+- **Phase 0** — Canonical positioning constants in `packages/shared`, reused by
+  web metadata, docs, and backend support-agent prompts (p0-06).
+- **Phase 0** — Zod environment validation schemas with startup validation for
+  web and widget, plus canonical environment examples (p0-07).
+- **Phase 0** — Zero-dependency secret scan exposed as `pnpm check:secrets`, a
+  security policy with disclosure process, and audit triage notes (p0-03,
+  p0-09).
+- **Phase 0** — Feature freeze policy and `pnpm check:freeze` guard (p0-10).
+- **Phase Q** — Staged-file Biome pre-commit hook and `pnpm setup:hooks`
+  (Q-10).
+
+### Changed
+
+- **Phase 0** — Reframed README and documentation as a generic support
+  platform and added a positioning guard script, `pnpm check:positioning`
+  (p0-06).
+- **Phase 0** — Pinned the Node 22 baseline in `.nvmrc` and `engines` (p0-08).
+- **Phase 0** — Recorded branch hygiene policy and verification steps (p0-04).
+- **Phase Q** — Recorded the lint baseline and tooling decisions: do not adopt
+  oxlint, keep `noUncheckedIndexedAccess` enabled (Q-01, Q-13).
+
+### Fixed
+
+- **Phase 0** — Patched `next`/`react` advisories and the Clerk route
+  protection bypass (p0-01, p0-02).
+
+### Removed
+
+- **Phase Q** — Deleted the unused `SplashCursor` component and its Biome
+  lint override (Q-06).
+
+## Release process
+
+CI is being established in Q-09 and is not green yet. Do not create or push a
+`v*` tag until Q-09's workflow passes on `main`. To cut a release:
+
+1. Move the relevant `[Unreleased]` entries under a new
+   `## [<version>] - <date>` section on `main`.
+2. Push the matching `v<version>` tag. `.github/workflows/release.yml`
+   re-runs the static checks and publishes a GitHub Release using that
+   section's notes.
