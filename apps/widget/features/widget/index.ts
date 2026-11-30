@@ -1,6 +1,4 @@
 export * from "./atoms/widget-atoms";
-export * from "./components/components/widget-footer";
-export * from "./components/components/widget-header";
 export * from "./components/screens/widget-auth-screen";
 export * from "./components/screens/widget-chat-screen";
 export * from "./components/screens/widget-contact-screen";
@@ -10,6 +8,8 @@ export * from "./components/screens/widget-loading-screen";
 export * from "./components/screens/widget-selection-screen";
 export * from "./components/screens/widget-voice-screen";
 export * from "./components/views/widget-view";
+export * from "./components/widget-footer";
+export * from "./components/widget-header";
 
 export * from "./constants";
 export * from "./hooks/use-askly-parent-messages";

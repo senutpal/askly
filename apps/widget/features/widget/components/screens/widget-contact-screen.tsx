@@ -4,7 +4,7 @@ import { ArrowLeftIcon, CheckIcon, CopyIcon, PhoneIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { screenAtom, widgetSettingsAtom } from "../../atoms/widget-atoms";
-import { WidgetHeader } from "../components/widget-header";
+import { WidgetHeader } from "../widget-header";
 
 export const WidgetContactScreen = () => {
 	const setScreen = useSetAtom(screenAtom);

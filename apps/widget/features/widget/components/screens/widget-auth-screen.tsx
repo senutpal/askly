@@ -17,7 +17,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import z from "zod";
-import { WidgetHeader } from "@/features/widget/components/components/widget-header";
+import { WidgetHeader } from "@/features/widget/components/widget-header";
 import {
 	contactSessionIdAtomFamily,
 	errorMessageAtom,

@@ -1,7 +1,7 @@
 import { Button, cn } from "@workspace/ui";
 import { useAtomValue, useSetAtom } from "jotai";
 import { HomeIcon, InboxIcon } from "lucide-react";
-import { screenAtom } from "../../atoms/widget-atoms";
+import { screenAtom } from "../atoms/widget-atoms";
 
 export const WidgetFooter = () => {
 	const screen = useAtomValue(screenAtom);

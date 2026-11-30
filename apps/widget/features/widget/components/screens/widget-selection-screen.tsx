@@ -16,8 +16,8 @@ import {
 	screenAtom,
 	widgetSettingsAtom,
 } from "../../atoms/widget-atoms";
-import { WidgetFooter } from "../components/widget-footer";
-import { WidgetHeader } from "../components/widget-header";
+import { WidgetFooter } from "../widget-footer";
+import { WidgetHeader } from "../widget-header";
 
 export const WidgetSelectionScreen = () => {
 	const setScreen = useSetAtom(screenAtom);
