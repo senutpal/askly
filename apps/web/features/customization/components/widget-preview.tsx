@@ -4,7 +4,7 @@ import { Button } from "@workspace/ui";
 import { MessageCircle, Send, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import type { FormSchema } from "./customization-form";
+import type { FormSchema } from "../schema";
 
 interface WidgetPreviewProps {
 	data: Partial<FormSchema>;

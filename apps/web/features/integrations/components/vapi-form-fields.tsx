@@ -12,11 +12,8 @@ import {
 	SelectValue,
 } from "@workspace/ui";
 import type { UseFormReturn } from "react-hook-form";
-import {
-	useVapiAssistants,
-	useVapiPhoneNumbers,
-} from "@/features/plugins/hooks/use-vapi-data";
-import type { FormSchema } from "./customization-form";
+import type { FormSchema } from "@/features/customization/schema";
+import { useVapiAssistants, useVapiPhoneNumbers } from "../hooks/use-vapi-data";
 
 interface VapiFormFieldProps {
 	form: UseFormReturn<FormSchema>;
