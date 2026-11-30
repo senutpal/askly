@@ -9,6 +9,9 @@
 		"lint": "biome ci --error-on-warnings .",
 		"typecheck": "tsc --noEmit"
 	},
+	"dependencies": {
+		"@workspace/shared": "workspace:*"
+	},
 	"devDependencies": {
 		"@types/node": "^22.14.0",
 		"@workspace/typescript-config": "workspace:*",

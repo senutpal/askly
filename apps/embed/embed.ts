@@ -1,24 +1,10 @@
+import {
+	createAsklyMessage,
+	isAsklyMessage,
+	type AsklyMessageType,
+} from "@workspace/shared/post-message";
 import { EMBED_CONFIG } from "./config";
 import { chatBubbleIcon, closeIcon } from "./icons";
-
-const ASKLY_MESSAGE_TYPES = [
-	"askly:open",
-	"askly:close",
-	"askly:toggle",
-] as const;
-
-type AsklyMessageType = (typeof ASKLY_MESSAGE_TYPES)[number];
-
-const isAsklyMessage = (data: unknown): data is { type: AsklyMessageType } => {
-	if (typeof data !== "object" || data === null) {
-		return false;
-	}
-	const type = (data as { type?: unknown }).type;
-	return (
-		typeof type === "string" &&
-		(ASKLY_MESSAGE_TYPES as readonly string[]).includes(type)
-	);
-};
 
 (() => {
 	let iframe: HTMLIFrameElement | null = null;
@@ -192,7 +178,7 @@ const isAsklyMessage = (data: unknown): data is { type: AsklyMessageType } => {
 		}
 		try {
 			iframe.contentWindow.postMessage(
-				{ type },
+				createAsklyMessage(type),
 				new URL(EMBED_CONFIG.WIDGET_URL).origin,
 			);
 		} catch {
