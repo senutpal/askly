@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+"use strict";
+
+const { execFileSync } = require("node:child_process");
+
+const root = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+	encoding: "utf8",
+}).trim();
+
+const tracked = execFileSync("git", ["ls-files", "-z"], {
+	cwd: root,
+	encoding: "utf8",
+	maxBuffer: 32 * 1024 * 1024,
+})
+	.split("\0")
+	.filter(Boolean);
+
+const directories = new Set([".agents", ".claude"]);
+const names = new Set([
+	"opencode.json",
+	"AGENTS.md",
+	"CLAUDE.md",
+	"skills-lock.json",
+]);
+
+const found = tracked.filter((file) => {
+	const parts = file.split("/");
+	if (parts.some((part) => directories.has(part))) return true;
+	return names.has(parts[parts.length - 1]);
+});
+
+if (found.length > 0) {
+	console.error("Agent-file guard failed: agent tooling files are tracked:");
+	for (const file of found.sort()) console.error(`  - ${file}`);
+	console.error("Remove them from the index; see .gitignore for the rules.");
+	process.exit(1);
+}
+
+console.log("Agent-file guard passed: no agent tooling files are tracked.");

@@ -11,6 +11,8 @@
 		"typecheck": "turbo typecheck",
 		"check": "pnpm lint && pnpm typecheck && pnpm check:comments",
 		"check:comments": "node scripts/check-comments.mjs",
+		"check:audit": "node scripts/check-audit.mjs",
+		"check:agent-files": "node scripts/check-agent-files",
 		"check:positioning": "node scripts/check-positioning",
 		"check:secrets": "node scripts/check-secrets.mjs",
 		"check:file-size": "node scripts/check-file-size",
