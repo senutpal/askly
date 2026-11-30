@@ -1,4 +1,4 @@
-import { VapiView } from "@/features/plugins/components/views/vapi-view";
+import { VapiView } from "@/features/integrations";
 
 export default function page() {
 	return <VapiView />;

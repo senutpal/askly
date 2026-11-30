@@ -18,25 +18,14 @@ import {
 import { useMutation } from "convex/react";
 import { MessageSquare, Sparkles, Wand2 } from "lucide-react";
 import { toast } from "sonner";
-import z from "zod";
-import { VapiFormField } from "./vapi-form-fields";
+import { VapiFormField } from "@/features/integrations/components/vapi-form-fields";
+import { type FormSchema, widgetSettingsSchema } from "../schema";
 import { WidgetPreview } from "./widget-preview";
 
-export const widgetSettingsSchema = z.object({
-	greetMessage: z.string().min(1, "Greeting message is required"),
-	defaultSuggestions: z.object({
-		suggestion1: z.string().optional(),
-		suggestion2: z.string().optional(),
-		suggestion3: z.string().optional(),
-	}),
-	vapiSettings: z.object({
-		assistantId: z.string().optional(),
-		phoneNumber: z.string().optional(),
-	}),
-});
+export type { FormSchema } from "../schema";
+export { widgetSettingsSchema } from "../schema";
 
 type widgetSettings = Doc<"widgetSettings">;
-export type FormSchema = z.infer<typeof widgetSettingsSchema>;
 
 interface CustomisationFormProps {
 	initialData?: widgetSettings | null;
