@@ -67,16 +67,11 @@ export default function WidgetAuthScreen() {
 				? {
 						userAgent: navigator.userAgent,
 						language: navigator.language,
-						languages: navigator.languages?.join(","),
-						platform: navigator.platform,
-						vendor: navigator.vendor,
 						screenResolution: `${screen.width}×${screen.height}`,
 						viewportSize: `${window.innerWidth}×${window.innerHeight}`,
 						timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 						timezoneOffset: new Date().getTimezoneOffset(),
 						cookieEnabled: navigator.cookieEnabled,
-						referrer: document.referrer || "direct",
-						currentUrl: window.location.href,
 					}
 				: {};
 
@@ -186,6 +181,12 @@ export default function WidgetAuthScreen() {
 								</FormItem>
 							)}
 						/>
+
+						<p className="text-xs leading-relaxed text-gray-500">
+							By continuing, you agree that we store your name, email and basic
+							browser details to answer your questions. You can export or delete
+							your data from the chat menu.
+						</p>
 
 						<Button
 							type="submit"
