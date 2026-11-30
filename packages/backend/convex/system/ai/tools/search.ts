@@ -52,22 +52,6 @@ export const search = createTool({
 		}
 
 		const { rag, namespace } = await createOrganizationRAG(ctx, orgId);
-		const [settings, activeJob] = await Promise.all([
-			ctx.runQuery(internal.system.ai.settings.getForOrganization, {
-				organizationId: orgId,
-			}),
-			ctx.runQuery(internal.system.reembed.getActiveJob, {
-				organizationId: orgId,
-			}),
-		]);
-
-		if (resolveAiSettings(settings).reembedRequired || activeJob) {
-			throw new ConvexError({
-				code: "REEMBED_REQUIRED",
-				message:
-					"The knowledge base is being re-indexed for the new embedding model. Search will be available shortly.",
-			});
-		}
 
 		const searchResult = await rag.search(ctx, {
 			namespace,
