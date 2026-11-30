@@ -283,6 +283,7 @@ export default function WidgetChatScreen() {
 							name="message"
 							render={({ field }) => (
 								<AIInputTextarea
+									data-askly-composer
 									disabled={conversation?.status === "resolved"}
 									maxLength={4000}
 									onChange={field.onChange}
