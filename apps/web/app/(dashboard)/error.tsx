@@ -32,9 +32,9 @@ export default function DashboardError({
 				</p>
 				<div className="flex justify-center gap-3">
 					<Button onClick={reset}>Try again</Button>
-					<Link href="/">
-						<Button variant="outline">Back to overview</Button>
-					</Link>
+					<Button asChild variant="outline">
+						<Link href="/">Back to overview</Link>
+					</Button>
 				</div>
 			</div>
 		</div>

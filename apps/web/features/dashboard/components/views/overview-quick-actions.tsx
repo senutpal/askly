@@ -107,7 +107,7 @@ export const OverviewQuickActions = ({
 				<HelpCircle className="mb-4 h-6 w-6" />
 				<h3 className="mb-1 text-lg font-semibold">Need Help ?</h3>
 				<p className="mb-4 text-sm">Check Our Technical Documentation</p>
-				<Button variant="secondary">
+				<Button asChild variant="secondary">
 					<Link href="/docs">View Docs</Link>
 				</Button>
 			</div>

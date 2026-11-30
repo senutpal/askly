@@ -12,14 +12,12 @@ export default function NotFound() {
 					check the URL or return to the homepage.
 				</p>
 				<div className="flex gap-4 justify-center pt-4">
-					<Link href="/">
-						<Button size="lg">Go Home</Button>
-					</Link>
-					<Link href="/conversations">
-						<Button variant="outline" size="lg">
-							Dashboard
-						</Button>
-					</Link>
+					<Button asChild size="lg">
+						<Link href="/">Go Home</Link>
+					</Button>
+					<Button asChild variant="outline" size="lg">
+						<Link href="/conversations">Dashboard</Link>
+					</Button>
 				</div>
 			</div>
 		</div>
