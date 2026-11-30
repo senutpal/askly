@@ -2,11 +2,5 @@
 	"limit": 300,
 	"policy": "This allowlist may only shrink. Never add a path: reduce the file under 300 physical lines, then remove its entry in the same change. Entries are warnings, not permission to grow further.",
 	"exclusions": "Files under any _generated directory and test files (*.test.ts, *.test.tsx, *.spec.ts, *.spec.tsx, __tests__/, __mocks__/) are not scanned. packages/backend/convex/lib/aiSettings.test.ts is a legacy test file that Phase 2 will remove.",
-	"entries": [
-		{
-			"path": "apps/widget/features/widget/components/screens/widget-chat-screen.tsx",
-			"lines": 328,
-			"reason": "Embedded widget chat screen composing message rendering and input."
-		}
-	]
+	"entries": []
 }
