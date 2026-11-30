@@ -6,6 +6,7 @@ import {
 import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { internal } from "../_generated/api";
+import { ErrorCodes } from "../lib/errors";
 import { extractTextContent } from "../lib/extractTextContent";
 import { authedAction, authedMutation, authedQuery } from "../lib/functions";
 import { knowledgeVisibility } from "../lib/knowledgeVisibility";
@@ -46,7 +47,7 @@ export const deleteFile = authedMutation({
 
 		if (!resolved) {
 			throw new ConvexError({
-				code: "UNAUTHORIZED",
+				code: ErrorCodes.UNAUTHORIZED,
 				message: "Invalid Namespace",
 			});
 		}
@@ -57,14 +58,14 @@ export const deleteFile = authedMutation({
 
 		if (!entry) {
 			throw new ConvexError({
-				code: "NOT_FOUND",
+				code: ErrorCodes.NOT_FOUND,
 				message: "Entry not Found",
 			});
 		}
 
 		if (entry.metadata?.uploadedBy !== ctx.orgId) {
 			throw new ConvexError({
-				code: "UNAUTHORIZED",
+				code: ErrorCodes.UNAUTHORIZED,
 				message: "Invalid Organization",
 			});
 		}

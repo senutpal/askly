@@ -5,6 +5,7 @@ import { components, internal } from "../_generated/api";
 import type { ActionCtx } from "../_generated/server";
 import { action, query } from "../_generated/server";
 import { chatFailureError, providerFailure } from "../lib/aiErrors";
+import { ErrorCodes } from "../lib/errors";
 import { RATE_LIMITS } from "../lib/rateLimit";
 import { messagePaginationValidator } from "../lib/validators";
 import {
@@ -66,7 +67,7 @@ export const create = action({
 		);
 		if (!contactSession || contactSession.expiresAt < Date.now()) {
 			throw new ConvexError({
-				code: "UNAUTHORIZED",
+				code: ErrorCodes.UNAUTHORIZED,
 				message: "Invalid Session",
 			});
 		}
@@ -78,31 +79,31 @@ export const create = action({
 		);
 		if (!conversation) {
 			throw new ConvexError({
-				code: "NOT FOUND",
+				code: ErrorCodes.NOT_FOUND,
 				message: "Conversation not found",
 			});
 		}
 		if (conversation.contactSessionId !== contactSession._id) {
 			throw new ConvexError({
-				code: "FORBIDDEN",
+				code: ErrorCodes.FORBIDDEN,
 				message: "Conversation does not belong to this session",
 			});
 		}
 		if (conversation.organizationId !== contactSession.organizationId) {
 			throw new ConvexError({
-				code: "FORBIDDEN",
+				code: ErrorCodes.FORBIDDEN,
 				message: "Conversation organization does not match this session",
 			});
 		}
 		if (conversation.status === "resolved") {
 			throw new ConvexError({
-				code: "BAD REQUEST",
+				code: ErrorCodes.BAD_REQUEST,
 				message: "Conversation resolved",
 			});
 		}
 		if (args.prompt.length > 4000) {
 			throw new ConvexError({
-				code: "BAD_REQUEST",
+				code: ErrorCodes.BAD_REQUEST,
 				message: "Message is too long",
 			});
 		}
@@ -266,7 +267,7 @@ export const getMany = query({
 		const contactSession = await ctx.db.get(args.contactSessionId);
 		if (!contactSession || contactSession.expiresAt < Date.now()) {
 			throw new ConvexError({
-				code: "UNAUTHORIZED",
+				code: ErrorCodes.UNAUTHORIZED,
 				message: "Invalid Session",
 			});
 		}
@@ -279,13 +280,13 @@ export const getMany = query({
 			conversation.contactSessionId !== args.contactSessionId
 		) {
 			throw new ConvexError({
-				code: "FORBIDDEN",
+				code: ErrorCodes.FORBIDDEN,
 				message: "Conversation not found for this session",
 			});
 		}
 		if (conversation.organizationId !== contactSession.organizationId) {
 			throw new ConvexError({
-				code: "FORBIDDEN",
+				code: ErrorCodes.FORBIDDEN,
 				message: "Conversation organization does not match this session",
 			});
 		}

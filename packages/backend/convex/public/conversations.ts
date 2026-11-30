@@ -4,6 +4,7 @@ import { ConvexError, v } from "convex/values";
 import { components } from "../_generated/api";
 import { mutation, query } from "../_generated/server";
 import { adjustConversationStats } from "../lib/conversationStats";
+import { ErrorCodes } from "../lib/errors";
 import { consumeRateLimit, RATE_LIMITS } from "../lib/rateLimit";
 import {
 	paginationResultValidator,
@@ -24,7 +25,7 @@ export const getMany = query({
 
 		if (!contactSession || contactSession.expiresAt < Date.now()) {
 			throw new ConvexError({
-				code: "UNAUTHORIZED",
+				code: ErrorCodes.UNAUTHORIZED,
 				message: "INVALID Session",
 			});
 		}
@@ -82,21 +83,21 @@ export const getOne = query({
 
 		if (!session || session.expiresAt < Date.now()) {
 			throw new ConvexError({
-				code: "UNAUTHORIZED",
+				code: ErrorCodes.UNAUTHORIZED,
 				message: "INVALID Session",
 			});
 		}
 		const conversation = await ctx.db.get(args.conversationId);
 		if (!conversation) {
 			throw new ConvexError({
-				code: "NOT FOUND",
+				code: ErrorCodes.NOT_FOUND,
 				message: "Conversation Not Found",
 			});
 		}
 
 		if (conversation.contactSessionId !== session._id) {
 			throw new ConvexError({
-				code: "UNAUTHORIZED",
+				code: ErrorCodes.UNAUTHORIZED,
 				message: "Incorrect Session",
 			});
 		}
@@ -119,7 +120,7 @@ export const create = mutation({
 
 		if (!session || session.expiresAt < Date.now()) {
 			throw new ConvexError({
-				code: "UNAUTHORIZED",
+				code: ErrorCodes.UNAUTHORIZED,
 				message: "INVALID Session",
 			});
 		}

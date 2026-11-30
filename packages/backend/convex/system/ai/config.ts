@@ -6,6 +6,7 @@ import {
 	getProviderDefinition,
 	pluginServiceForProvider,
 } from "../../lib/aiProviders";
+import { ErrorCodes } from "../../lib/errors";
 import { assertPublicRequestUrl } from "../../lib/publicUrl";
 import { createEmbeddingModel, createLanguageModel } from "./providers";
 import { type ResolvedAiSettings, resolveAiSettings } from "./settings";
@@ -59,7 +60,7 @@ export const getOrganizationLanguageModel = async (
 		const provider = getProviderDefinition(settings.provider);
 
 		throw new ConvexError({
-			code: "MISSING_API_KEY",
+			code: ErrorCodes.MISSING_API_KEY,
 			message: `${provider.keyLabel} is not configured. Add it in Settings → Plugins → AI Provider.`,
 		});
 	}
@@ -92,7 +93,7 @@ export const getOrganizationEmbeddingModel = async (
 		const provider = getProviderDefinition(settings.embedding.provider);
 
 		throw new ConvexError({
-			code: "MISSING_EMBEDDING_API_KEY",
+			code: ErrorCodes.MISSING_EMBEDDING_API_KEY,
 			message: `Knowledge base embeddings use ${provider.name}. Add a ${provider.keyLabel} in Settings → Plugins → AI Provider.`,
 		});
 	}

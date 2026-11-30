@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc } from "../_generated/dataModel";
 import { action } from "../_generated/server";
+import { ErrorCodes } from "../lib/errors";
 import {
 	isVapiCredentials,
 	type VapiCredentials,
@@ -21,7 +22,7 @@ export const getVapiSecrets = action({
 
 		if (!contactSession || contactSession.expiresAt < Date.now()) {
 			throw new ConvexError({
-				code: "UNAUTHORIZED",
+				code: ErrorCodes.UNAUTHORIZED,
 				message: "Invalid Session",
 			});
 		}
@@ -38,7 +39,7 @@ export const getVapiSecrets = action({
 
 		if (!isVapiCredentials(secret)) {
 			throw new ConvexError({
-				code: "NOT_FOUND",
+				code: ErrorCodes.NOT_FOUND,
 				message: "Credentials incomplete. Please reconnect your Vapi account",
 			});
 		}

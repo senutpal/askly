@@ -2,6 +2,7 @@ import { createTool } from "@convex-dev/agent";
 import { ConvexError } from "convex/values";
 import z from "zod";
 import { internal } from "../../../_generated/api";
+import { ErrorCodes } from "../../../lib/errors";
 import { isPublicKnowledge } from "../../../lib/knowledgeVisibility";
 import { buildRagContext } from "../../../lib/ragSafety";
 import { SEARCH_NO_ANSWER_MESSAGE } from "../constants";
@@ -45,7 +46,7 @@ export const search = createTool({
 
 		if (resolveAiSettings(settings).reembedRequired || activeJob) {
 			throw new ConvexError({
-				code: "REEMBED_REQUIRED",
+				code: ErrorCodes.REEMBED_REQUIRED,
 				message:
 					"The knowledge base is being re-indexed for the new embedding model. Search will be available shortly.",
 			});

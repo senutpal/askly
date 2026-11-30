@@ -1,5 +1,6 @@
 import { ConvexError } from "convex/values";
 import type { MutationCtx } from "../_generated/server";
+import { ErrorCodes } from "./errors";
 
 export type RateLimitRule = {
 	limit: number;
@@ -45,7 +46,7 @@ export async function consumeRateLimit(
 
 	if (existing.count >= rule.limit) {
 		throw new ConvexError({
-			code: "RATE_LIMITED",
+			code: ErrorCodes.RATE_LIMITED,
 			message: "Too many requests. Please wait a moment and try again.",
 			retryAfterMs: existing.windowStart + rule.windowMs - now,
 		});
@@ -88,7 +89,7 @@ export async function consumeRollingBudget(
 
 	if (count > rule.limit) {
 		throw new ConvexError({
-			code: "RATE_LIMITED",
+			code: ErrorCodes.RATE_LIMITED,
 			message: "Organization message limit reached. Please try again later.",
 			retryAfterMs: Math.ceil(
 				((count - rule.limit) / rule.limit) * rule.windowMs,

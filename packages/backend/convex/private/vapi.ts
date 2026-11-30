@@ -2,6 +2,7 @@ import { VapiClient } from "@vapi-ai/server-sdk";
 import { ConvexError, v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { ActionCtx } from "../_generated/server";
+import { ErrorCodes } from "../lib/errors";
 import { authedAction } from "../lib/functions";
 import {
 	isVapiCredentials,
@@ -24,7 +25,7 @@ const getVapiClient = async (
 
 	if (!isVapiCredentials(secret)) {
 		throw new ConvexError({
-			code: "NOT_FOUND",
+			code: ErrorCodes.NOT_FOUND,
 			message: "Credentials incomplete. Please reconnect your Vapi account",
 		});
 	}

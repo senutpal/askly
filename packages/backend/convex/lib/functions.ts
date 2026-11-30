@@ -6,6 +6,7 @@ import {
 	customQuery,
 } from "convex-helpers/server/customFunctions";
 import { action, mutation, query } from "../_generated/server";
+import { ErrorCodes } from "./errors";
 
 type AuthCtx = {
 	auth: {
@@ -18,7 +19,7 @@ const resolveAuth = async (ctx: AuthCtx) => {
 
 	if (!identity) {
 		throw new ConvexError({
-			code: "UNAUTHORIZED",
+			code: ErrorCodes.UNAUTHORIZED,
 			message: "Identity Not Found",
 		});
 	}
@@ -30,7 +31,7 @@ const resolveAuth = async (ctx: AuthCtx) => {
 
 	if (!orgId) {
 		throw new ConvexError({
-			code: "UNAUTHORIZED",
+			code: ErrorCodes.UNAUTHORIZED,
 			message: "Organization Not Found",
 		});
 	}

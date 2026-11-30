@@ -11,6 +11,7 @@ import {
 	providerFromPluginService,
 	requiresReembed,
 } from "../lib/aiProviders";
+import { ErrorCodes } from "../lib/errors";
 import { authedAction, authedMutation, authedQuery } from "../lib/functions";
 import {
 	aiConnectionTestValidator,
@@ -91,7 +92,7 @@ export const save = authedAction({
 
 		if (embeddingChanged && args.acknowledgeReembed !== true) {
 			throw new ConvexError({
-				code: "REEMBED_REQUIRED",
+				code: ErrorCodes.REEMBED_REQUIRED,
 				message:
 					"Changing the embedding provider requires re-embedding the knowledge base. Acknowledge the warning to continue.",
 			});
@@ -108,14 +109,14 @@ export const save = authedAction({
 			(embeddingApiKey && embeddingApiKey.length > MAX_API_KEY_LENGTH)
 		) {
 			throw new ConvexError({
-				code: "INVALID_API_KEY",
+				code: ErrorCodes.INVALID_API_KEY,
 				message: "The API key is too long.",
 			});
 		}
 
 		if (!apiKey && !(await getProviderApiKey(ctx, ctx.orgId, args.provider))) {
 			throw new ConvexError({
-				code: "MISSING_API_KEY",
+				code: ErrorCodes.MISSING_API_KEY,
 				message: `Enter your ${provider.keyLabel}.`,
 			});
 		}
@@ -129,7 +130,7 @@ export const save = authedAction({
 			!(await getProviderApiKey(ctx, ctx.orgId, embedding.provider))
 		) {
 			throw new ConvexError({
-				code: "MISSING_EMBEDDING_API_KEY",
+				code: ErrorCodes.MISSING_EMBEDDING_API_KEY,
 				message: `Enter your ${embeddingProvider.keyLabel}. Knowledge base embeddings use ${embeddingProvider.name}.`,
 			});
 		}
@@ -182,7 +183,7 @@ export const testConnection = authedAction({
 		if (!model) {
 			return {
 				ok: false,
-				code: "INVALID_MODEL",
+				code: ErrorCodes.INVALID_MODEL,
 				message: "Choose a model.",
 			};
 		}
@@ -194,7 +195,7 @@ export const testConnection = authedAction({
 		} catch {
 			return {
 				ok: false,
-				code: "INVALID_BASE_URL",
+				code: ErrorCodes.INVALID_BASE_URL,
 				message: INVALID_BASE_URL_MESSAGE,
 			};
 		}
@@ -206,7 +207,7 @@ export const testConnection = authedAction({
 		if (!apiKey) {
 			return {
 				ok: false,
-				code: "MISSING_API_KEY",
+				code: ErrorCodes.MISSING_API_KEY,
 				message: `Enter your ${provider.keyLabel}.`,
 			};
 		}
@@ -280,7 +281,7 @@ export const confirmReembed = authedMutation({
 			)
 		) {
 			throw new ConvexError({
-				code: "STALE_REEMBED_CONFIRMATION",
+				code: ErrorCodes.STALE_REEMBED_CONFIRMATION,
 				message:
 					"The embedding configuration changed. Review the new warning before confirming.",
 			});

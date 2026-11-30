@@ -4,6 +4,7 @@ import { parseHTML } from "linkedom";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { ActionCtx, QueryCtx } from "../_generated/server";
+import { ErrorCodes } from "../lib/errors";
 import { extractTextContent } from "../lib/extractTextContent";
 import { INTERNAL_KNOWLEDGE_VISIBILITY } from "../lib/knowledgeVisibility";
 import {
@@ -20,7 +21,7 @@ export async function requireOrgId(
 	const identity = await ctx.auth.getUserIdentity();
 	if (identity === null) {
 		throw new ConvexError({
-			code: "UNAUTHORIZED",
+			code: ErrorCodes.UNAUTHORIZED,
 			message: "Identity Not Found",
 		});
 	}
@@ -28,7 +29,7 @@ export async function requireOrgId(
 	const orgId = identity.orgId as string | undefined;
 	if (!orgId) {
 		throw new ConvexError({
-			code: "UNAUTHORIZED",
+			code: ErrorCodes.UNAUTHORIZED,
 			message: "Organization Not Found",
 		});
 	}

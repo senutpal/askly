@@ -12,6 +12,7 @@ import {
 	pluginServiceForProvider,
 	requiresReembed,
 } from "../../lib/aiProviders";
+import { ErrorCodes } from "../../lib/errors";
 import { aiSettingsDocValidator } from "../../lib/validators";
 
 export type ResolvedAiSettings = {
@@ -90,7 +91,7 @@ export const upsert = internalMutation({
 
 		if (embeddingChanged && !args.acknowledgeReembed) {
 			throw new ConvexError({
-				code: "REEMBED_REQUIRED",
+				code: ErrorCodes.REEMBED_REQUIRED,
 				message:
 					"Changing the embedding provider requires re-embedding the knowledge base. Acknowledge the warning to continue.",
 			});
@@ -145,14 +146,14 @@ export const removeKey = internalMutation({
 
 		if (args.provider === current.provider) {
 			throw new ConvexError({
-				code: "KEY_IN_USE",
+				code: ErrorCodes.KEY_IN_USE,
 				message: "Switch to another provider before removing this key.",
 			});
 		}
 
 		if (args.provider === current.embedding.provider) {
 			throw new ConvexError({
-				code: "KEY_IN_USE",
+				code: ErrorCodes.KEY_IN_USE,
 				message:
 					"This key is used for knowledge base embeddings. Switch providers before removing it.",
 			});

@@ -6,6 +6,7 @@ import {
 	adjustConversationStats,
 	countConversations,
 } from "../lib/conversationStats";
+import { ErrorCodes } from "../lib/errors";
 import { authedMutation, authedQuery } from "../lib/functions";
 import {
 	conversationListItemValidator,
@@ -25,14 +26,14 @@ export const updateStatus = authedMutation({
 		const conversation = await ctx.db.get(args.conversationId);
 		if (!conversation) {
 			throw new ConvexError({
-				code: "NOT_FOUND",
+				code: ErrorCodes.NOT_FOUND,
 				message: "Conversation Not Found",
 			});
 		}
 
 		if (conversation.organizationId !== ctx.orgId) {
 			throw new ConvexError({
-				code: "UNAUTHORIZED",
+				code: ErrorCodes.UNAUTHORIZED,
 				message: "Conversation does not belong to your organization",
 			});
 		}
@@ -61,14 +62,14 @@ export const getOne = authedQuery({
 		const conversation = await ctx.db.get(args.conversationId);
 		if (!conversation) {
 			throw new ConvexError({
-				code: "NOT FOUND",
+				code: ErrorCodes.NOT_FOUND,
 				message: "Message Not Found",
 			});
 		}
 
 		if (conversation.organizationId !== ctx.orgId) {
 			throw new ConvexError({
-				code: "UNAUTHORIZED",
+				code: ErrorCodes.UNAUTHORIZED,
 				message: "Invalid Organization ID",
 			});
 		}
@@ -77,7 +78,7 @@ export const getOne = authedQuery({
 
 		if (!contactSession) {
 			throw new ConvexError({
-				code: "NOT FOUND",
+				code: ErrorCodes.NOT_FOUND,
 				message: "Contact Session Not Found",
 			});
 		}
