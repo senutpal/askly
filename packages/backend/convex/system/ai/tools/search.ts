@@ -2,9 +2,13 @@ import { createTool } from "@convex-dev/agent";
 import { generateText } from "ai";
 import z from "zod";
 import { internal } from "../../../_generated/api";
+import { buildRagContext, validateRagAnswer } from "../../../lib/ragSafety";
 import { supportAgent } from "../agents/supportAgent";
 import { getOrganizationLanguageModel } from "../config";
-import { SEARCH_INTERPRETER_PROMPT } from "../constants";
+import {
+	SEARCH_INTERPRETER_PROMPT,
+	SEARCH_NO_ANSWER_MESSAGE,
+} from "../constants";
 import { createOrganizationRAG } from "../rag";
 
 export const search = createTool({
@@ -39,19 +43,19 @@ export const search = createTool({
 		});
 
 		if (searchResult.entries.length === 0) {
-			const emptyMessage =
-				"I couldn't find specific information in the official documents. Would you like me to connect you with a human staff member who can help?";
 			await supportAgent.saveMessage(ctx, {
 				threadId: ctx.threadId,
-				message: { role: "assistant", content: emptyMessage },
+				message: { role: "assistant", content: SEARCH_NO_ANSWER_MESSAGE },
 			});
-			return emptyMessage;
+			return SEARCH_NO_ANSWER_MESSAGE;
 		}
 
-		const contextText = `Found results in: ${searchResult.entries
-			.map((e) => e.title || null)
-			.filter((t) => t !== null)
-			.join(", ")}. Here is the context:\n\n${searchResult.text}`;
+		const { contextText, canaries } = buildRagContext(
+			searchResult.entries
+				.map((entry) => entry.title)
+				.filter((title): title is string => Boolean(title)),
+			searchResult.text,
+		);
 
 		const { model } = await getOrganizationLanguageModel(ctx, orgId);
 
@@ -69,14 +73,17 @@ export const search = createTool({
 			],
 		});
 
+		const answer =
+			validateRagAnswer(response.text, canaries) ?? SEARCH_NO_ANSWER_MESSAGE;
+
 		await supportAgent.saveMessage(ctx, {
 			threadId: ctx.threadId,
 			message: {
 				role: "assistant",
-				content: response.text,
+				content: answer,
 			},
 		});
 
-		return response.text;
+		return answer;
 	},
 });
