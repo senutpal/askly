@@ -1,8 +1,3 @@
-/**
- * Common types used across Askly applications
- */
-
-/** Message types */
 export type MessageRole = "user" | "assistant" | "system";
 
 export type MessageStatus = "sending" | "sent" | "error";
@@ -15,7 +10,6 @@ export interface BaseMessage {
 	status?: MessageStatus;
 }
 
-/** User and Organization types */
 export type UserRole = "admin" | "member" | "viewer";
 
 export interface BaseUser {
@@ -32,19 +26,18 @@ export interface BaseOrganization {
 	imageUrl?: string;
 }
 
-/** Language types */
 export type SupportedLanguage =
-	| "en" // English
-	| "hi" // Hindi
-	| "ta" // Tamil
-	| "te" // Telugu
-	| "mr" // Marathi
-	| "bn" // Bengali
-	| "gu" // Gujarati
-	| "kn" // Kannada
-	| "ml" // Malayalam
-	| "pa" // Punjabi
-	| "or"; // Odia
+	| "en"
+	| "hi"
+	| "ta"
+	| "te"
+	| "mr"
+	| "bn"
+	| "gu"
+	| "kn"
+	| "ml"
+	| "pa"
+	| "or";
 
 export interface LanguageConfig {
 	code: SupportedLanguage;
@@ -53,7 +46,6 @@ export interface LanguageConfig {
 	rtl?: boolean;
 }
 
-/** Theme and Customization types */
 export interface ColorScheme {
 	primary: string;
 	secondary: string;
@@ -71,7 +63,6 @@ export interface CustomizationConfig {
 	brandLogo?: string;
 }
 
-/** API Response types */
 export interface ApiResponse<T = unknown> {
 	success: boolean;
 	data?: T;
@@ -89,7 +80,6 @@ export interface PaginatedResponse<T> {
 	hasMore: boolean;
 }
 
-/** File types */
 export type FileType = "pdf" | "doc" | "docx" | "txt" | "md";
 
 export interface FileMetadata {
@@ -101,7 +91,6 @@ export interface FileMetadata {
 	uploadedBy: string;
 }
 
-/** Conversation types */
 export type ConversationStatus = "active" | "resolved" | "escalated";
 
 export interface BaseConversation {
@@ -113,7 +102,6 @@ export interface BaseConversation {
 	messageCount: number;
 }
 
-/** Generic utility types */
 export type Nullable<T> = T | null;
 
 export type Optional<T> = T | undefined;
