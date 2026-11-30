@@ -2,6 +2,7 @@ import { ConvexError } from "convex/values";
 import { internal } from "../_generated/api";
 import type { ActionCtx, MutationCtx } from "../_generated/server";
 import { embeddingSignature } from "../lib/aiProviders";
+import { ErrorCodes } from "../lib/errors";
 import { consumeRateLimit, RATE_LIMITS } from "../lib/rateLimit";
 import { MAX_RESOURCES_PER_JOB } from "../lib/webCrawler";
 import { createOrganizationRAG } from "../system/ai/rag";
@@ -23,7 +24,7 @@ export async function startImportHandler(
 	const job = await ctx.db.get(args.jobId);
 	if (!job || job.organizationId !== orgId) {
 		throw new ConvexError({
-			code: "NOT_FOUND",
+			code: ErrorCodes.NOT_FOUND,
 			message: "Job not found",
 		});
 	}
@@ -45,7 +46,10 @@ export async function addSingleResourceHandler(
 		jobId: args.jobId,
 	});
 	if (!job || job.organizationId !== orgId) {
-		throw new ConvexError({ code: "NOT_FOUND", message: "Job not found" });
+		throw new ConvexError({
+			code: ErrorCodes.NOT_FOUND,
+			message: "Job not found",
+		});
 	}
 
 	const {
@@ -90,7 +94,7 @@ export async function addSelectedResourcesHandler(
 	}
 	if (args.selectedResourceIds.length > MAX_RESOURCES_PER_JOB) {
 		throw new ConvexError({
-			code: "BAD_REQUEST",
+			code: ErrorCodes.BAD_REQUEST,
 			message: `Select at most ${MAX_RESOURCES_PER_JOB} resources at a time`,
 		});
 	}
@@ -99,7 +103,10 @@ export async function addSelectedResourcesHandler(
 		jobId: args.jobId,
 	});
 	if (!job || job.organizationId !== orgId) {
-		throw new ConvexError({ code: "NOT_FOUND", message: "Job not found" });
+		throw new ConvexError({
+			code: ErrorCodes.NOT_FOUND,
+			message: "Job not found",
+		});
 	}
 
 	await ctx.runMutation(internal.system.rateLimit.consumeMany, {

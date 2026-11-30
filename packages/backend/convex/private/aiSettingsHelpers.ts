@@ -1,4 +1,5 @@
 import { ConvexError } from "convex/values";
+import { ErrorCodes } from "../lib/errors";
 import { assertPublicRequestUrl } from "../lib/publicUrl";
 
 export const MAX_API_KEY_LENGTH = 4096;
@@ -15,7 +16,7 @@ export const normalizeModel = (value: string) => {
 
 	if (!trimmed) {
 		throw new ConvexError({
-			code: "INVALID_MODEL",
+			code: ErrorCodes.INVALID_MODEL,
 			message: "Choose a model.",
 		});
 	}
@@ -34,7 +35,7 @@ export const normalizeBaseUrl = async (value: string | undefined) => {
 		await assertPublicRequestUrl(trimmed);
 	} catch {
 		throw new ConvexError({
-			code: "INVALID_BASE_URL",
+			code: ErrorCodes.INVALID_BASE_URL,
 			message: INVALID_BASE_URL_MESSAGE,
 		});
 	}

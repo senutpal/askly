@@ -5,6 +5,7 @@ import {
 	type MutationCtx,
 } from "../_generated/server";
 import { adjustConversationStats } from "../lib/conversationStats";
+import { ErrorCodes } from "../lib/errors";
 import {
 	conversationDocValidator,
 	lastMessageRoleValidator,
@@ -25,7 +26,7 @@ export const escalate = internalMutation({
 
 		if (!conversation) {
 			throw new ConvexError({
-				code: "NOT FOUND",
+				code: ErrorCodes.NOT_FOUND,
 				message: "Conversation Not Found",
 			});
 		}
@@ -56,7 +57,7 @@ export const resolve = internalMutation({
 
 		if (!conversation) {
 			throw new ConvexError({
-				code: "NOT FOUND",
+				code: ErrorCodes.NOT_FOUND,
 				message: "Conversation Not Found",
 			});
 		}
@@ -149,7 +150,7 @@ export const claimMessageRequest = internalMutation({
 		if (existing) {
 			if (existing.contactSessionId !== args.contactSessionId) {
 				throw new ConvexError({
-					code: "FORBIDDEN",
+					code: ErrorCodes.FORBIDDEN,
 					message: "Idempotency key belongs to another session",
 				});
 			}

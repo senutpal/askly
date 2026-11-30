@@ -4,6 +4,7 @@ import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components } from "../_generated/api";
 import { adjustConversationStats } from "../lib/conversationStats";
+import { ErrorCodes } from "../lib/errors";
 import { authedAction, authedMutation, authedQuery } from "../lib/functions";
 import { messagePaginationValidator } from "../lib/validators";
 import { supportAgent } from "../system/ai/agents/supportAgent";
@@ -45,21 +46,21 @@ export const create = authedMutation({
 
 		if (!conversation) {
 			throw new ConvexError({
-				code: "NOT FOUND",
+				code: ErrorCodes.NOT_FOUND,
 				message: "Conversation not found",
 			});
 		}
 
 		if (conversation.organizationId !== ctx.orgId) {
 			throw new ConvexError({
-				code: "UNAUTHORIZED",
+				code: ErrorCodes.UNAUTHORIZED,
 				message: "Invalid Organization Id",
 			});
 		}
 
 		if (conversation.status === "resolved") {
 			throw new ConvexError({
-				code: "BAD REQUEST",
+				code: ErrorCodes.BAD_REQUEST,
 				message: "Conversation resolved",
 			});
 		}
@@ -114,14 +115,14 @@ export const getMany = authedQuery({
 
 		if (!conversation) {
 			throw new ConvexError({
-				code: "NOT FOUND",
+				code: ErrorCodes.NOT_FOUND,
 				message: "Conversation Not Found",
 			});
 		}
 
 		if (conversation.organizationId !== ctx.orgId) {
 			throw new ConvexError({
-				code: "UNAUTHORIZED",
+				code: ErrorCodes.UNAUTHORIZED,
 				message: "Invalid organization Id",
 			});
 		}

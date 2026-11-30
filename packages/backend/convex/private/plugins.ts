@@ -1,4 +1,5 @@
 import { ConvexError, v } from "convex/values";
+import { ErrorCodes } from "../lib/errors";
 import { authedMutation, authedQuery } from "../lib/functions";
 import {
 	pluginServiceValidator,
@@ -20,7 +21,7 @@ export const remove = authedMutation({
 
 		if (!existingPlugin) {
 			throw new ConvexError({
-				code: "NOT FOUND",
+				code: ErrorCodes.NOT_FOUND,
 				message: "Plugin Not Found",
 			});
 		}

@@ -1,6 +1,7 @@
 import { ConvexError } from "convex/values";
 import { internal } from "../_generated/api";
 import type { ActionCtx, MutationCtx, QueryCtx } from "../_generated/server";
+import { ErrorCodes } from "../lib/errors";
 import { RATE_LIMITS } from "../lib/rateLimit";
 import {
 	assertPublicUrl,
@@ -30,13 +31,13 @@ export async function startCrawlHandler(
 	const url = args.url.trim();
 	if (!url) {
 		throw new ConvexError({
-			code: "BAD_REQUEST",
+			code: ErrorCodes.BAD_REQUEST,
 			message: "URL is required",
 		});
 	}
 	if (url.length > MAX_URL_LENGTH) {
 		throw new ConvexError({
-			code: "BAD_REQUEST",
+			code: ErrorCodes.BAD_REQUEST,
 			message: "URL is too long",
 		});
 	}
@@ -157,7 +158,7 @@ export async function getJobHandler(
 	const job = await ctx.db.get(args.jobId);
 	if (!job || job.organizationId !== orgId) {
 		throw new ConvexError({
-			code: "NOT_FOUND",
+			code: ErrorCodes.NOT_FOUND,
 			message: "Job not found",
 		});
 	}
@@ -174,7 +175,7 @@ export async function cancelCrawlHandler(
 	const job = await ctx.db.get(args.jobId);
 	if (!job || job.organizationId !== orgId) {
 		throw new ConvexError({
-			code: "NOT_FOUND",
+			code: ErrorCodes.NOT_FOUND,
 			message: "Job not found",
 		});
 	}
@@ -200,7 +201,7 @@ export async function getResultsHandler(
 	const job = await ctx.db.get(args.jobId);
 	if (!job || job.organizationId !== orgId) {
 		throw new ConvexError({
-			code: "NOT_FOUND",
+			code: ErrorCodes.NOT_FOUND,
 			message: "Job not found",
 		});
 	}

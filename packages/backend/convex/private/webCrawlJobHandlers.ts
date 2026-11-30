@@ -1,6 +1,7 @@
 import { ConvexError } from "convex/values";
 import type { Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { ErrorCodes } from "../lib/errors";
 import { MAX_RESOURCES_PER_JOB } from "../lib/webCrawler";
 import {
 	type CrawlJob,
@@ -36,7 +37,7 @@ export async function createJobHandler(
 
 	if (running || queued) {
 		throw new ConvexError({
-			code: "CONFLICT",
+			code: ErrorCodes.CONFLICT,
 			message: "A crawl is already running. Wait for it to finish.",
 		});
 	}

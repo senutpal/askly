@@ -1,5 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import { mutation } from "../_generated/server";
+import { ErrorCodes } from "../lib/errors";
 import { consumeRateLimit, RATE_LIMITS } from "../lib/rateLimit";
 
 const CHALLENGE_TTL_MS = 60_000;
@@ -24,7 +25,7 @@ export const issue = mutation({
 
 		if (!widgetSettings) {
 			throw new ConvexError({
-				code: "NOT_FOUND",
+				code: ErrorCodes.NOT_FOUND,
 				message: "Organization not found",
 			});
 		}
