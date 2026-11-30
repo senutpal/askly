@@ -1,96 +1,39 @@
-import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
-import CryptoJS from "crypto-js";
-import { parseHTML } from "linkedom";
-import { assertPublicHostname, assertPublicHttpUrl } from "./publicUrl";
+import type { AxiosResponse } from "axios";
+import {
+	assertPublicUrl,
+	fetchPublicUrl,
+	fetchRobotsRules,
+	isAllowedByRobots,
+} from "./webCrawlerFetch";
+import {
+	decodeBody,
+	deduplicateResources,
+	delay,
+	extractLinks,
+	extractResourcesFromHtml,
+	getFilenameFromUrl,
+	hashString,
+	normalizeUrl,
+} from "./webCrawlerHtml";
+import {
+	CRAWL_TIMEOUT,
+	CrawlCancelledError,
+	type CrawlControl,
+	type CrawledResource,
+	type CrawlOptions,
+	type CrawlResult,
+	MAX_CRAWL_DEPTH,
+	MAX_CRAWL_DURATION_MS,
+	MAX_FILE_SIZE,
+	MAX_PAGES_PER_CRAWL,
+	MAX_QUEUED_URLS,
+	MAX_RESOURCES_PER_JOB,
+	REQUEST_DELAY,
+} from "./webCrawlerTypes";
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const CRAWL_TIMEOUT = 30000;
-const REQUEST_DELAY = 500;
-export const MAX_RESOURCES_PER_JOB = 100;
-export const MAX_PAGES_PER_CRAWL = 200;
-export const MAX_CRAWL_DEPTH = 3;
-const MAX_QUEUED_URLS = 2_000;
-export const MAX_STORED_TEXT_CHARS = 200_000;
-const MAX_REDIRECTS = 5;
-const MAX_CRAWL_DURATION_MS = 8 * 60 * 1000;
-
-export class CrawlCancelledError extends Error {
-	constructor() {
-		super("Crawl cancelled");
-		this.name = "CrawlCancelledError";
-	}
-}
-
-export type CrawlControl = {
-	isCancelled?: () => Promise<boolean>;
-	onProgress?: (progress: {
-		pagesVisited: number;
-		resourcesFound: number;
-	}) => Promise<void>;
-};
-
-export const assertPublicUrl = assertPublicHttpUrl;
-
-export async function fetchPublicUrl(
-	url: string,
-	options: Omit<AxiosRequestConfig, "maxRedirects" | "validateStatus"> = {},
-): Promise<AxiosResponse> {
-	let currentUrl = url;
-
-	for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
-		assertPublicUrl(currentUrl);
-		const parsed = new URL(currentUrl);
-		await assertPublicHostname(parsed.hostname);
-
-		const response = await axios.get(currentUrl, {
-			...options,
-			adapter: "fetch",
-			maxRedirects: 0,
-			fetchOptions: { redirect: "manual" },
-			validateStatus: (status) =>
-				(status >= 200 && status < 300) || (status >= 300 && status < 400),
-		});
-
-		const location = response.headers?.location;
-		if (response.status >= 300 && response.status < 400 && location) {
-			try {
-				currentUrl = new URL(String(location), currentUrl).href;
-			} catch {
-				throw new Error("Invalid redirect URL");
-			}
-			continue;
-		}
-
-		return response;
-	}
-
-	throw new Error("Too many redirects");
-}
-
-export type CrawlOptions = {
-	url: string;
-	maxDepth: number;
-	includeImages: boolean;
-	includePdfs: boolean;
-	includeText: boolean;
-};
-
-export type CrawledResource = {
-	url: string;
-	type: "text" | "image" | "pdf";
-	title: string;
-	description?: string;
-	size?: number;
-	sourceUrl: string;
-	contentHash: string;
-	text?: string;
-};
-
-export type CrawlResult = {
-	resources: CrawledResource[];
-	pagesVisited: number;
-	error?: string;
-};
+export * from "./webCrawlerFetch";
+export * from "./webCrawlerHtml";
+export * from "./webCrawlerTypes";
 
 export async function crawlWebsite(
 	options: CrawlOptions,
@@ -207,281 +150,4 @@ export async function crawlWebsite(
 		resources: deduplicateResources(resources),
 		pagesVisited: visitedUrls.size,
 	};
-}
-
-type RobotsRules = { allow: string[]; disallow: string[] };
-
-async function fetchRobotsRules(origin: string): Promise<RobotsRules> {
-	try {
-		const response = await fetchPublicUrl(`${origin}/robots.txt`, {
-			timeout: 5000,
-			responseType: "text",
-			headers: { "User-Agent": "AsklyBot/1.0 (+https://askly.app/bot)" },
-		});
-		if (typeof response.data !== "string") {
-			return { allow: [], disallow: [] };
-		}
-		return parseRobots(response.data);
-	} catch {
-		return { allow: [], disallow: [] };
-	}
-}
-
-function parseRobots(text: string): RobotsRules {
-	const groups: Array<{
-		agents: string[];
-		rules: Array<{ allow: boolean; path: string }>;
-	}> = [];
-	let current: (typeof groups)[number] | null = null;
-	let groupHasRules = false;
-
-	for (const rawLine of text.split(/\r?\n/)) {
-		const line = (rawLine.split("#")[0] ?? "").trim();
-
-		if (!line) {
-			current = null;
-			groupHasRules = false;
-			continue;
-		}
-
-		const separator = line.indexOf(":");
-		if (separator === -1) continue;
-
-		const key = line.slice(0, separator).trim().toLowerCase();
-		const value = line.slice(separator + 1).trim();
-
-		if (key === "user-agent") {
-			if (!current || groupHasRules) {
-				current = { agents: [], rules: [] };
-				groups.push(current);
-				groupHasRules = false;
-			}
-			current.agents.push(value.toLowerCase());
-			continue;
-		}
-
-		if (!current) continue;
-
-		if (key === "allow" || key === "disallow") {
-			groupHasRules = true;
-			if (!value) continue;
-			current.rules.push({ allow: key === "allow", path: value });
-		}
-	}
-
-	const isOurAgent = (agent: string) =>
-		agent !== "*" && agent.includes("asklybot");
-	const specific = groups.filter((group) =>
-		group.agents.some((agent) => isOurAgent(agent)),
-	);
-	const wildcard = groups.filter((group) => group.agents.includes("*"));
-	const active = specific.length > 0 ? specific : wildcard;
-
-	const allow: string[] = [];
-	const disallow: string[] = [];
-	for (const group of active) {
-		for (const rule of group.rules) {
-			if (rule.allow) {
-				allow.push(rule.path);
-			} else {
-				disallow.push(rule.path);
-			}
-		}
-	}
-
-	return { allow, disallow };
-}
-
-function isAllowedByRobots(rules: RobotsRules, path: string): boolean {
-	let bestMatchLength = -1;
-	let allowed = true;
-
-	for (const rule of rules.allow) {
-		if (path.startsWith(rule) && rule.length >= bestMatchLength) {
-			bestMatchLength = rule.length;
-			allowed = true;
-		}
-	}
-
-	for (const rule of rules.disallow) {
-		if (path.startsWith(rule) && rule.length > bestMatchLength) {
-			bestMatchLength = rule.length;
-			allowed = false;
-		}
-	}
-
-	return allowed;
-}
-
-function decodeBody(data: Uint8Array, contentType: string): string {
-	const headerCharset = /charset=([^;]+)/i
-		.exec(contentType)?.[1]
-		?.trim()
-		.replace(/["']/g, "");
-
-	let charset = headerCharset;
-	if (!charset) {
-		const head = new TextDecoder("utf-8").decode(data.subarray(0, 2048));
-		charset = /<meta[^>]+charset=["']?([\w-]+)/i.exec(head)?.[1];
-	}
-
-	try {
-		return new TextDecoder(charset || "utf-8").decode(data);
-	} catch {
-		return new TextDecoder("utf-8").decode(data);
-	}
-}
-
-function extractResourcesFromHtml(
-	html: string,
-	pageUrl: string,
-	opts: {
-		includeImages: boolean;
-		includePdfs: boolean;
-		includeText: boolean;
-		baseUrl: string;
-	},
-): CrawledResource[] {
-	const resources: CrawledResource[] = [];
-	const { document } = parseHTML(html);
-	if (opts.includeText) {
-		const title =
-			document.querySelector("title")?.textContent?.trim() || "Untitled Page";
-		const content = extractText(document);
-		if (content.length > 50) {
-			const storedText = content.slice(0, MAX_STORED_TEXT_CHARS);
-			const contentHash = hashString(storedText);
-			resources.push({
-				url: pageUrl,
-				type: "text",
-				title,
-				contentHash,
-				sourceUrl: pageUrl,
-				text: storedText,
-			});
-		}
-	}
-
-	if (opts.includeImages) {
-		for (const img of Array.from(document.querySelectorAll("img[src]"))) {
-			const src = img.getAttribute("src");
-			if (!src || src.startsWith("data:") || src.endsWith(".svg")) {
-				continue;
-			}
-
-			let imageUrl: string;
-			try {
-				imageUrl = new URL(src, pageUrl).href;
-				assertPublicUrl(imageUrl);
-			} catch {
-				continue;
-			}
-			const contentHash = hashString(imageUrl);
-			resources.push({
-				url: imageUrl,
-				type: "image",
-				title: getFilenameFromUrl(imageUrl),
-				contentHash,
-				sourceUrl: pageUrl,
-			});
-		}
-	}
-
-	if (opts.includePdfs) {
-		for (const a of Array.from(document.querySelectorAll("a[href]"))) {
-			const href = a.getAttribute("href");
-			if (!href?.toLowerCase().includes(".pdf")) {
-				continue;
-			}
-
-			let pdfUrl: string;
-			try {
-				pdfUrl = new URL(href, pageUrl).href;
-				assertPublicUrl(pdfUrl);
-			} catch {
-				continue;
-			}
-			const contentHash = hashString(pdfUrl);
-			resources.push({
-				url: pdfUrl,
-				type: "pdf",
-				title: getFilenameFromUrl(pdfUrl),
-				contentHash,
-				sourceUrl: pageUrl,
-			});
-		}
-	}
-	return resources;
-}
-
-function extractText(doc: Document): string {
-	const clone = doc.cloneNode(true) as Document;
-
-	for (const el of Array.from(
-		clone.querySelectorAll("script,style,nav,footer,header,aside,iframe"),
-	)) {
-		el.remove();
-	}
-
-	const body = clone.querySelector("body");
-	const rawText = body?.textContent ?? "";
-	const cleaned = rawText.replace(/\s+/g, " ").trim();
-	return cleaned;
-}
-
-function extractLinks(html: string, pageUrl: string, origin: string): string[] {
-	const { document } = parseHTML(html);
-	const links: string[] = [];
-	for (const a of Array.from(document.querySelectorAll("a[href]"))) {
-		const href = a.getAttribute("href");
-		if (!href) continue;
-		const link = safePublicLink(href, pageUrl, origin);
-		if (link) links.push(link);
-	}
-	return links;
-}
-
-function safePublicLink(
-	href: string,
-	pageUrl: string,
-	origin: string,
-): string | null {
-	try {
-		const full = new URL(href, pageUrl);
-		if (full.origin !== origin) return null;
-		full.hash = "";
-		assertPublicUrl(full.href);
-		return full.href;
-	} catch {
-		return null;
-	}
-}
-function hashString(str: string): string {
-	return CryptoJS.SHA256(str).toString(CryptoJS.enc.Hex);
-}
-
-function normalizeUrl(url: string): string {
-	const u = new URL(url);
-	u.hash = "";
-	if (u.pathname.endsWith("/") && u.pathname !== "/") {
-		u.pathname = u.pathname.slice(0, -1);
-	}
-	return u.href;
-}
-
-function getFilenameFromUrl(url: string): string {
-	const path = new URL(url).pathname;
-	return decodeURIComponent(path.split("/").pop() || "file");
-}
-
-function deduplicateResources(arr: CrawledResource[]): CrawledResource[] {
-	const map = new Map<string, CrawledResource>();
-	for (const r of arr) {
-		if (!map.has(r.contentHash)) map.set(r.contentHash, r);
-	}
-	return [...map.values()];
-}
-
-function delay(ms: number): Promise<void> {
-	return new Promise((res) => setTimeout(res, ms));
 }
