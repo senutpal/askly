@@ -6,6 +6,7 @@ import {
 	getProviderDefinition,
 	pluginServiceForProvider,
 } from "../../lib/aiProviders";
+import { assertPublicRequestUrl } from "../../lib/publicUrl";
 import { createEmbeddingModel, createLanguageModel } from "./providers";
 import { type ResolvedAiSettings, resolveAiSettings } from "./settings";
 
@@ -63,6 +64,8 @@ export const getOrganizationLanguageModel = async (
 		});
 	}
 
+	if (settings.baseUrl) await assertPublicRequestUrl(settings.baseUrl);
+
 	return {
 		settings,
 		model: createLanguageModel({
@@ -94,16 +97,19 @@ export const getOrganizationEmbeddingModel = async (
 		});
 	}
 
+	const baseUrl =
+		settings.embedding.provider === settings.provider
+			? settings.baseUrl
+			: undefined;
+	if (baseUrl) await assertPublicRequestUrl(baseUrl);
+
 	return {
 		settings,
 		embedding: settings.embedding,
 		model: createEmbeddingModel({
 			embedding: settings.embedding,
 			apiKey,
-			baseUrl:
-				settings.embedding.provider === settings.provider
-					? settings.baseUrl
-					: undefined,
+			baseUrl,
 		}),
 	};
 };

@@ -1,5 +1,5 @@
 import { ConvexError } from "convex/values";
-import { assertPublicHostname, assertPublicHttpUrl } from "../lib/publicUrl";
+import { assertPublicRequestUrl } from "../lib/publicUrl";
 
 export const MAX_API_KEY_LENGTH = 4096;
 export const INVALID_BASE_URL_MESSAGE =
@@ -31,8 +31,7 @@ export const normalizeBaseUrl = async (value: string | undefined) => {
 	}
 
 	try {
-		assertPublicHttpUrl(trimmed);
-		await assertPublicHostname(new URL(trimmed).hostname);
+		await assertPublicRequestUrl(trimmed);
 	} catch {
 		throw new ConvexError({
 			code: "INVALID_BASE_URL",
