@@ -106,8 +106,23 @@ export const create = action({
 				message: "Message is too long",
 			});
 		}
-
 		const previousLastMessage = conversation.lastMessage;
+		await ctx.runMutation(internal.system.rateLimit.consumeMany, {
+			buckets: [
+				{
+					key: `message:session:${contactSession._id}`,
+					...RATE_LIMITS.messagePerSession,
+				},
+				{
+					key: `message:org:${conversation.organizationId}`,
+					...RATE_LIMITS.messagePerOrganization,
+				},
+			],
+		});
+		await ctx.runMutation(internal.system.rateLimit.consumeRolling, {
+			key: `rolling:message:org:${conversation.organizationId}`,
+			...RATE_LIMITS.rollingMessagePerOrganization,
+		});
 		const agent =
 			conversation.status === "unresolved"
 				? await createSupportAgent(ctx, conversation.organizationId)
