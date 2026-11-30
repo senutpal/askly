@@ -64,6 +64,10 @@ packages/
   ui/       # shared components
 ```
 
+## contributing
+
+- [Code budget](docs/code-budget.md) — the 300-line soft limit, the allowlist, and the Q-11 guard.
+
 ## license
 
 gpl-3.0
