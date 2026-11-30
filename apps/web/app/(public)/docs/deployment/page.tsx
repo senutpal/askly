@@ -8,6 +8,6 @@ export const metadata: Metadata = {
 	alternates: { canonical: `${PUBLIC_APP_ORIGIN}/docs/deployment` },
 };
 
-export default function ArchitecturePage() {
+export default function DeploymentPage() {
 	return <DeploymentView />;
 }
