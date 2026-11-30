@@ -5,10 +5,12 @@ import {
 	POSITIONING_KEYWORDS,
 	POSITIONING_STATEMENT,
 } from "@workspace/shared/config/positioning";
+import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
+	metadataBase: new URL(PUBLIC_APP_ORIGIN),
 	title: "Askly",
 	description: POSITIONING_STATEMENT,
 	keywords: [...POSITIONING_KEYWORDS],
