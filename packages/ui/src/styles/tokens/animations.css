@@ -1,12 +1,4 @@
-/**
- * Animation Design Tokens
- * Transitions, durations, easings, and keyframes
- */
-
 :root {
-	/* ========================================
-     Animation Durations
-     ======================================== */
 	--duration-instant: 0ms;
 	--duration-fast: 150ms;
 	--duration-normal: 250ms;
@@ -14,19 +6,12 @@
 	--duration-slower: 500ms;
 	--duration-extra-slow: 1500ms;
 
-	/* ========================================
-     Easing Functions
-     ======================================== */
 	--ease-linear: linear;
 	--ease-in: cubic-bezier(0.4, 0, 1, 1);
 	--ease-out: cubic-bezier(0, 0, 0.2, 1);
 	--ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 	--ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
-
-/* ========================================
-   Keyframe Animations
-   ======================================== */
 
 @keyframes fade-in {
 	from {
@@ -121,12 +106,7 @@
 	}
 }
 
-/* ========================================
-   Utility Classes for Animations
-   ======================================== */
-
 @layer utilities {
-	/* Transitions */
 	.transition-colors-smooth {
 		transition-property: color, background-color, border-color;
 		transition-duration: var(--duration-normal);
@@ -151,7 +131,6 @@
 		transition-timing-function: var(--ease-in-out);
 	}
 
-	/* Animation classes */
 	.animate-fade-in {
 		animation: fade-in var(--duration-normal) var(--ease-out);
 	}
@@ -188,8 +167,6 @@
 	}
 }
 
-/* Add to your animation tokens CSS */
-
 @keyframes float {
 	0%,
 	100% {
@@ -217,8 +194,6 @@
 			0px 12px 16px -1px hsl(0 0% 0% / 0.25);
 	}
 }
-
-/* Add to your animation tokens CSS */
 
 @keyframes blob {
 	0%,
@@ -299,17 +274,14 @@
 		animation-delay: 4s;
 	}
 
-	/* Perspective utilities */
 	.perspective-1000 {
 		perspective: 1000px;
 	}
 
-	/* Backdrop blur enhancement */
 	.backdrop-blur-xl {
 		backdrop-filter: blur(24px);
 	}
 
-	/* Enhanced shadows for dark mode */
 	.dark .shadow-2xl {
 		box-shadow:
 			0 25px 50px -12px rgba(0, 0, 0, 0.5),

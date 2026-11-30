@@ -6,10 +6,6 @@ interface GlassCardProps {
 	className?: string;
 }
 
-/**
- * GlassCard - Glassmorphism card with backdrop blur
- * Creates a frosted glass effect with gradient overlay
- */
 export const GlassCard = React.memo<GlassCardProps>(
 	({ children, className }) => {
 		return (

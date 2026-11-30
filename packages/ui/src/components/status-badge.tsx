@@ -5,10 +5,6 @@ interface StatusBadgeProps {
 	children: React.ReactNode;
 }
 
-/**
- * StatusBadge - Animated badge with pulsing indicator
- * Used for showing live/active status
- */
 export const StatusBadge = React.memo<StatusBadgeProps>(({ children }) => {
 	return (
 		<motion.div

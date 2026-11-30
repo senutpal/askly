@@ -5,10 +5,6 @@ interface InfoBadgeProps {
 	icon?: string;
 }
 
-/**
- * InfoBadge - Simple informational badge
- * Used for showing metadata and additional context
- */
 export const InfoBadge = React.memo<InfoBadgeProps>(({ text, icon }) => {
 	return (
 		<div className="flex items-center gap-2 px-3 py-1 rounded-full bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/5 backdrop-blur-sm">

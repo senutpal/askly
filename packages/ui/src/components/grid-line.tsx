@@ -6,10 +6,6 @@ interface GridLineProps {
 	index?: number;
 }
 
-/**
- * GridLine - Single grid line component (horizontal or vertical)
- * Used in feature grids and bento layouts
- */
 export const GridLine = React.memo<GridLineProps>(({ vertical = false }) => {
 	return (
 		<div

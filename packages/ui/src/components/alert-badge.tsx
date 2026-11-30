@@ -7,10 +7,6 @@ interface AlertBadgeProps {
 	variant?: "error" | "warning" | "info";
 }
 
-/**
- * AlertBadge - Colored badge with icon for alerts and warnings
- * Supports multiple visual variants
- */
 export const AlertBadge = React.memo<AlertBadgeProps>(
 	({ text, icon: Icon, variant = "error" }) => {
 		const variantStyles = {

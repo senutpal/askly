@@ -5,39 +5,17 @@
 @import "./themes/light.css";
 @import "./themes/dark.css";
 
-/* Source directives for Tailwind v4 */
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../../../components/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
-/* Animation library */
-
-/* ========================================
-   Design Tokens
-   ======================================== */
-
-/* ========================================
-   Theme Files
-   ======================================== */
-
-/* ========================================
-   Tailwind Configuration
-   ======================================== */
-
-/* Dark mode variant using class or data-attribute */
 @custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
 
-/* Radius values */
 :root {
 	--radius: 0.475rem;
 }
 
-/* ========================================
-   Tailwind Theme Integration
-   Map design tokens to Tailwind utilities
-   ======================================== */
 @theme inline {
-	/* Colors */
 	--color-background: var(--color-background);
 	--color-foreground: var(--color-foreground);
 	--color-card: var(--color-card);
@@ -71,19 +49,16 @@
 	--color-sidebar-border: var(--color-sidebar-border);
 	--color-sidebar-ring: var(--color-sidebar-ring);
 
-	/* Fonts */
 	--font-sans: var(--font-family-sans);
 	--font-mono: var(--font-family-mono);
 	--font-serif: var(--font-family-serif);
 	--font-sans-alt: var(--font-family-space-grotesk);
 
-	/* Radius */
 	--radius-sm: calc(var(--radius) - 4px);
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-lg: var(--radius);
 	--radius-xl: calc(var(--radius) + 4px);
 
-	/* Shadows */
 	--shadow-2xs: var(--shadow-2xs);
 	--shadow-xs: var(--shadow-xs);
 	--shadow-sm: var(--shadow-sm);
@@ -94,17 +69,12 @@
 	--shadow-2xl: var(--shadow-2xl);
 }
 
-/* ========================================
-   Base Styles
-   ======================================== */
 @layer base {
-	/* Interactive elements cursor */
 	button:not([disabled]),
 	[role="button"]:not([disabled]) {
 		cursor: pointer;
 	}
 
-	/* Global defaults */
 	* {
 		@apply border-border outline-ring/50;
 	}
@@ -116,11 +86,7 @@
 	}
 }
 
-/* ========================================
-   Utility Classes
-   ======================================== */
 @layer utilities {
-	/* Grid pattern utility (migrated from old CSS) */
 	.bg-grid-pattern {
 		background-image:
 			linear-gradient(to right, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
@@ -128,7 +94,6 @@
 		background-size: 40px 40px;
 	}
 
-	/* Semantic color utilities for easy use */
 	.text-success {
 		color: var(--color-success);
 	}
@@ -161,7 +126,6 @@
 		background-color: var(--color-info);
 	}
 
-	/* Landing page gradient */
 	.bg-gradient-brand {
 		background: linear-gradient(
 			to right,

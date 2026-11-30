@@ -8,10 +8,6 @@ interface SpotlightCardProps {
 	spotlightColor?: string;
 }
 
-/**
- * SpotlightCard - Card with mouse-tracking spotlight effect
- * Creates an interactive radial gradient that follows the cursor
- */
 export const SpotlightCard = React.memo<SpotlightCardProps>(
 	({ children, className = "", spotlightColor = "rgba(34, 197, 94, 0.1)" }) => {
 		const mouseX = useMotionValue(0);

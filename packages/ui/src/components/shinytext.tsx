@@ -21,9 +21,7 @@ const ShinyText: React.FC<ShinyTextProps> = ({
         text-transparent bg-clip-text inline-block 
         ${disabled ? "" : "animate-shine"} 
         ${className}
-        /* LIGHT MODE COLORS: Dark text (#000) with a lighter shine (#888) */
         [--shiny-text-base:#525252] [--shiny-text-shine:#000000] 
-        /* DARK MODE COLORS: Light text (#b5b5b5) with a white shine (#fff) */
         dark:[--shiny-text-base:#b5b5b5] dark:[--shiny-text-shine:#ffffff]
       `}
 			style={{

@@ -8,10 +8,6 @@ interface MagneticLinkProps {
 	href: string;
 }
 
-/**
- * MagneticLink - Interactive link that pulls towards cursor
- * Creates a subtle magnetic attraction effect on hover
- */
 export const MagneticLink = React.memo<MagneticLinkProps>(
 	({ children, href }) => {
 		const ref = useRef<HTMLAnchorElement>(null);

@@ -88,7 +88,6 @@ export const AIBranchMessages = ({ children }: AIBranchMessagesProps) => {
 		[children],
 	);
 
-	// Use useEffect to update branches when they change
 	useEffect(() => {
 		if (branches.length !== childrenArray.length) {
 			setBranches(childrenArray);
@@ -119,7 +118,6 @@ export const AIBranchSelector = ({
 }: AIBranchSelectorProps) => {
 	const { totalBranches } = useAIBranch();
 
-	// Don't render if there's only one branch
 	if (totalBranches <= 1) {
 		return null;
 	}

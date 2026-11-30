@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 
 type AnimatedBadgeProps = {
 	text?: string;
-	color?: string; // hex or css color value
-	href?: string; // optional redirect link
+	color?: string;
+	href?: string;
 };
 
 function hexToRgba(hexColor: string, alpha: number): string {
@@ -26,10 +26,6 @@ function hexToRgba(hexColor: string, alpha: number): string {
 	return hexColor;
 }
 
-/**
- * AnimatedBadge - Optimized animated badge component
- * Disables heavy SVG path animation on mobile for better performance
- */
 export const AnimatedBadge = ({
 	text = "Introducing Eldoraui",
 	color = "#22d3ee",
@@ -37,7 +33,6 @@ export const AnimatedBadge = ({
 }: AnimatedBadgeProps) => {
 	const [isMobile, setIsMobile] = useState(false);
 
-	// Detect mobile on client side
 	useEffect(() => {
 		const checkMobile = () => {
 			setIsMobile(window.innerWidth < 768);
@@ -64,7 +59,6 @@ export const AnimatedBadge = ({
 			className="group relative flex max-w-fit items-center justify-center gap-3 rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-neutral-700 transition-colors dark:border-neutral-700/80 dark:bg-black dark:text-zinc-300"
 			style={{ willChange: "opacity, transform" }}
 		>
-			{/* SVG Path Animation - Only on desktop */}
 			{!isMobile && (
 				<div className="pointer-events-none absolute inset-x-0 bottom-full h-20 w-[165px]">
 					<svg
@@ -101,7 +95,6 @@ export const AnimatedBadge = ({
 				</div>
 			)}
 
-			{/* Pulse indicator - Optimized */}
 			<div
 				className="relative flex h-1 w-1 items-center justify-center rounded-full"
 				style={{
@@ -109,12 +102,11 @@ export const AnimatedBadge = ({
 					contain: "layout style paint",
 				}}
 			>
-				{/* Single ping animation - reduced from double for mobile performance */}
 				<div
 					className="flex h-2 w-2 animate-ping items-center justify-center rounded-full"
 					style={{
 						backgroundColor: color,
-						animationDuration: isMobile ? "2s" : "1s", // Slower on mobile
+						animationDuration: isMobile ? "2s" : "1s",
 					}}
 				/>
 				<div

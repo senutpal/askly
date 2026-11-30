@@ -8,10 +8,6 @@ interface SocialButtonProps {
 	label?: string;
 }
 
-/**
- * SocialButton - Animated social media icon button
- * Includes scale and rotate animations on hover
- */
 export const SocialButton = React.memo<SocialButtonProps>(
 	({ icon: Icon, href, label }) => {
 		return (

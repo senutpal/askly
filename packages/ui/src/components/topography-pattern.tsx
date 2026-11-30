@@ -1,13 +1,8 @@
 import React from "react";
 
-/**
- * TopographyPattern - SVG-based topographical background pattern
- * Creates a technical, map-like aesthetic
- */
 export const TopographyPattern = React.memo(() => {
 	return (
 		<div className="absolute inset-0 -z-10 h-full w-full">
-			{/* SVG Pattern Definition */}
 			<div
 				className="absolute inset-0 h-full w-full [mask-image:radial-gradient(ellipse_at_center,white_40%,transparent_80%)] opacity-[0.1] dark:opacity-[0.2]"
 				style={{

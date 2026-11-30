@@ -1,9 +1,5 @@
 import React from "react";
 
-/**
- * RadialPattern - Radial gradient dot pattern background
- * Provides a subtle, modern background texture
- */
 export const RadialPattern = React.memo(() => {
 	return (
 		<div className="absolute inset-0 -z-10 h-full w-full">

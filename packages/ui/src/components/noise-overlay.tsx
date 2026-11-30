@@ -1,9 +1,5 @@
 import React from "react";
 
-/**
- * NoiseOverlay - Adds a subtle noise/grain texture overlay
- * Used for adding depth and texture to backgrounds
- */
 export const NoiseOverlay = React.memo(() => {
 	return (
 		<div
