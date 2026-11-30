@@ -1,0 +1,36 @@
+import { ConvexError } from "convex/values";
+
+export const ErrorCodes = {
+	BAD_REQUEST: "BAD_REQUEST",
+	UNAUTHORIZED: "UNAUTHORIZED",
+	FORBIDDEN: "FORBIDDEN",
+	NOT_FOUND: "NOT_FOUND",
+	CONFLICT: "CONFLICT",
+	RATE_LIMITED: "RATE_LIMITED",
+	FILE_TOO_LARGE: "FILE_TOO_LARGE",
+	FILE_COUNT_EXCEEDED: "FILE_COUNT_EXCEEDED",
+	INVALID_API_KEY: "INVALID_API_KEY",
+	MISSING_API_KEY: "MISSING_API_KEY",
+	MISSING_EMBEDDING_API_KEY: "MISSING_EMBEDDING_API_KEY",
+	MODEL_NOT_FOUND: "MODEL_NOT_FOUND",
+	INVALID_MODEL: "INVALID_MODEL",
+	INVALID_BASE_URL: "INVALID_BASE_URL",
+	PROVIDER_UNAVAILABLE: "PROVIDER_UNAVAILABLE",
+	REQUEST_REJECTED: "REQUEST_REJECTED",
+	CONNECTION_FAILED: "CONNECTION_FAILED",
+	REEMBED_REQUIRED: "REEMBED_REQUIRED",
+	STALE_REEMBED_CONFIRMATION: "STALE_REEMBED_CONFIRMATION",
+	KEY_IN_USE: "KEY_IN_USE",
+} as const;
+
+export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];
+
+export type ErrorData = {
+	code: ErrorCode;
+	message: string;
+};
+
+export type AppError = ConvexError<ErrorData>;
+
+export const appError = (code: ErrorCode, message: string): AppError =>
+	new ConvexError<ErrorData>({ code, message });
