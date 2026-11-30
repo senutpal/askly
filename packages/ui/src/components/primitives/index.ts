@@ -125,12 +125,14 @@ export {
 export { Dropzone, DropzoneContent, DropzoneEmptyState } from "../dropzone";
 export {
 	Form,
+	FormControl,
 	FormDescription,
 	FormField,
 	FormItem,
 	FormLabel,
 	FormMessage,
 	useForm,
+	useFormField,
 } from "../form";
 export { Hint } from "../hint";
 export { HoverCard, HoverCardContent, HoverCardTrigger } from "../hover-card";
