@@ -15,6 +15,15 @@ import { chatBubbleIcon, closeIcon } from "./icons";
 	let visibilityTimer: ReturnType<typeof setTimeout> | null = null;
 	let organizationId: string | null = null;
 	let position: "bottom-right" | "bottom-left" = EMBED_CONFIG.DEFAULT_POSITION;
+	let domReadyListener: (() => void) | null = null;
+
+	const handleMouseEnter = () => {
+		if (button) button.style.transform = "scale(1.05)";
+	};
+
+	const handleMouseLeave = () => {
+		if (button) button.style.transform = "scale(1)";
+	};
 
 	const currentScript = document.currentScript as HTMLScriptElement;
 	if (currentScript) {
@@ -45,7 +54,8 @@ import { chatBubbleIcon, closeIcon } from "./icons";
 
 	function init() {
 		if (document.readyState === "loading") {
-			document.addEventListener("DOMContentLoaded", render);
+			domReadyListener = render;
+			document.addEventListener("DOMContentLoaded", render, { once: true });
 		} else {
 			render();
 		}
@@ -78,12 +88,8 @@ import { chatBubbleIcon, closeIcon } from "./icons";
     `;
 
 		button.addEventListener("click", toggleWidget);
-		button.addEventListener("mouseenter", () => {
-			if (button) button.style.transform = "scale(1.05)";
-		});
-		button.addEventListener("mouseleave", () => {
-			if (button) button.style.transform = "scale(1)";
-		});
+		button.addEventListener("mouseenter", handleMouseEnter);
+		button.addEventListener("mouseleave", handleMouseLeave);
 
 		document.body.appendChild(button);
 
@@ -241,6 +247,10 @@ import { chatBubbleIcon, closeIcon } from "./icons";
 
 	function destroy() {
 		window.removeEventListener("message", handleMessage);
+		if (domReadyListener) {
+			document.removeEventListener("DOMContentLoaded", domReadyListener);
+			domReadyListener = null;
+		}
 		if (visibilityTimer) {
 			clearTimeout(visibilityTimer);
 			visibilityTimer = null;
@@ -251,6 +261,9 @@ import { chatBubbleIcon, closeIcon } from "./icons";
 			iframe = null;
 		}
 		if (button) {
+			button.removeEventListener("click", toggleWidget);
+			button.removeEventListener("mouseenter", handleMouseEnter);
+			button.removeEventListener("mouseleave", handleMouseLeave);
 			button.remove();
 			button = null;
 		}
