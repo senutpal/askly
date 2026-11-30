@@ -129,7 +129,6 @@ async function extractPdfText(
 					{
 						type: "file",
 						data: new URL(url),
-						//CHECK THIS FOR ERROR
 						mediaType: mimeType,
 						filename,
 					},

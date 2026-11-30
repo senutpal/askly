@@ -7,19 +7,11 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const CRAWL_TIMEOUT = 30000;
 const REQUEST_DELAY = 500;
 export const MAX_RESOURCES_PER_JOB = 100;
-/** Hard ceiling so a crawl can never run away, whatever the caller asks for. */
 export const MAX_PAGES_PER_CRAWL = 200;
-/** Depth is clamped server-side; the UI never decides how far we walk. */
 export const MAX_CRAWL_DEPTH = 3;
-/** Upper bound on the pending-URL frontier to keep memory flat. */
 const MAX_QUEUED_URLS = 2_000;
-/** Keeps extracted text inside the single-document size limit. */
 export const MAX_STORED_TEXT_CHARS = 200_000;
 const MAX_REDIRECTS = 5;
-/**
- * Leave headroom under the action timeout so a huge or slow site still ends
- * with a saved status and partial results instead of a stuck "crawling" job.
- */
 const MAX_CRAWL_DURATION_MS = 8 * 60 * 1000;
 
 export class CrawlCancelledError extends Error {
@@ -30,26 +22,15 @@ export class CrawlCancelledError extends Error {
 }
 
 export type CrawlControl = {
-	/** Checked between pages so a cancelled job stops spending money. */
 	isCancelled?: () => Promise<boolean>;
-	/** Called periodically so the UI can show real progress. */
 	onProgress?: (progress: {
 		pagesVisited: number;
 		resourcesFound: number;
 	}) => Promise<void>;
 };
 
-/**
- * Reject any URL that could target internal infrastructure or local files.
- * Used for the seed URL, every discovered link/resource, and every redirect.
- */
 export const assertPublicUrl = assertPublicHttpUrl;
 
-/**
- * axios follows redirects automatically, which would bypass URL validation on
- * each hop. Disable automatic redirects, re-validate every target manually,
- * and verify the resolved address of every host before connecting.
- */
 export async function fetchPublicUrl(
 	url: string,
 	options: Omit<AxiosRequestConfig, "maxRedirects" | "validateStatus"> = {},
@@ -63,9 +44,6 @@ export async function fetchPublicUrl(
 
 		const response = await axios.get(currentUrl, {
 			...options,
-			// Force the fetch adapter so `redirect: "manual"` is honoured. The
-			// XHR adapter follows redirects transparently, which would skip the
-			// per-hop URL validation below.
 			adapter: "fetch",
 			maxRedirects: 0,
 			fetchOptions: { redirect: "manual" },
@@ -105,7 +83,6 @@ export type CrawledResource = {
 	size?: number;
 	sourceUrl: string;
 	contentHash: string;
-	/** Extracted text for HTML pages, so importing does not re-fetch them. */
 	text?: string;
 };
 
@@ -190,8 +167,6 @@ export async function crawlWebsite(
 
 			if (current.depth < maxDepth) {
 				for (const link of extractLinks(html, current.url, baseUrl.origin)) {
-					// Bound the frontier so a page with a huge link list cannot
-					// grow memory without limit.
 					if (urlsToVisit.length >= MAX_QUEUED_URLS) break;
 					if (!visitedUrls.has(normalizeUrl(link))) {
 						urlsToVisit.push({ url: link, depth: current.depth + 1 });
@@ -248,7 +223,6 @@ async function fetchRobotsRules(origin: string): Promise<RobotsRules> {
 		}
 		return parseRobots(response.data);
 	} catch {
-		// No robots.txt (or it is unreachable): treat the site as crawlable.
 		return { allow: [], disallow: [] };
 	}
 }
@@ -277,7 +251,6 @@ function parseRobots(text: string): RobotsRules {
 		const value = line.slice(separator + 1).trim();
 
 		if (key === "user-agent") {
-			// A user-agent line after rules starts the next group.
 			if (!current || groupHasRules) {
 				current = { agents: [], rules: [] };
 				groups.push(current);
@@ -291,7 +264,6 @@ function parseRobots(text: string): RobotsRules {
 
 		if (key === "allow" || key === "disallow") {
 			groupHasRules = true;
-			// An empty value carries no path and no meaning.
 			if (!value) continue;
 			current.rules.push({ allow: key === "allow", path: value });
 		}

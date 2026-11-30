@@ -26,7 +26,6 @@ export const getVapiSecrets = action({
 			});
 		}
 
-		// Organization is derived from the validated session, never from the caller.
 		const organizationId = contactSession.organizationId;
 
 		const secret: string | VapiCredentials = await ctx.runAction(
@@ -44,7 +43,6 @@ export const getVapiSecrets = action({
 			});
 		}
 
-		// Only the public key is returned; the private key is never exposed.
 		return {
 			publicApiKey: secret.publicApiKey,
 		};

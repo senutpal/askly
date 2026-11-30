@@ -124,8 +124,6 @@ export const create = mutation({
 			});
 		}
 
-		// The organization is always derived from the validated contact session,
-		// never from a caller-supplied value (cross-tenant boundary).
 		const organizationId = session.organizationId;
 
 		await consumeRateLimit(ctx, `conversation:session:${session._id}`, {

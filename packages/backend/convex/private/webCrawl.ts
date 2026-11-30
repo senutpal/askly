@@ -27,14 +27,8 @@ import {
 } from "../lib/webCrawler";
 import { createOrganizationRAG } from "../system/ai/rag";
 
-/**
- * Persisting one crawl batch keeps each mutation comfortably below the
- * per-transaction write limits even when every page carries the maximum
- * amount of extracted text.
- */
 const RESULTS_SAVE_BATCH = 10;
 const MAX_URL_LENGTH = 2048;
-/** Only these states mean "this job is finished and must not change". */
 const TERMINAL_STATUSES = new Set(["completed", "failed", "cancelled"]);
 
 const crawlStatusValidator = v.union(
@@ -87,7 +81,6 @@ const crawlResultFields = {
 	error: v.optional(v.string()),
 };
 
-/** Full document, used by internal queries only. */
 const crawlResultValidator = v.object({
 	_id: v.id("crawlResults"),
 	_creationTime: v.number(),
@@ -95,11 +88,6 @@ const crawlResultValidator = v.object({
 	text: v.optional(v.string()),
 });
 
-/**
- * Shape returned to the dashboard. The extracted page text is deliberately
- * omitted: it can be up to 200k characters per row and the UI never renders
- * it.
- */
 const crawlResultPublicValidator = v.object({
 	_id: v.id("crawlResults"),
 	_creationTime: v.number(),
@@ -128,7 +116,6 @@ async function requireOrgId(ctx: AuthContext): Promise<string> {
 	return orgId;
 }
 
-/** Depth is always decided server-side; the client cannot raise it. */
 function clampDepth(maxDepth: number): number {
 	if (!Number.isFinite(maxDepth)) return 1;
 	return Math.max(0, Math.min(MAX_CRAWL_DEPTH, Math.floor(maxDepth)));
@@ -158,8 +145,6 @@ export const startCrawl = action({
 			});
 		}
 
-		// Reject unsafe seed URLs before charging a rate limit, persisting a job
-		// or scheduling work.
 		assertPublicUrl(url);
 
 		await ctx.runMutation(internal.system.rateLimit.consumeMany, {
@@ -194,11 +179,6 @@ export const startCrawl = action({
 	},
 });
 
-/**
- * Execute the actual crawl. Cancellation is cooperative: the crawler checks
- * the job status between pages so a cancel stops network and model spend
- * almost immediately.
- */
 export const executeCrawl = internalAction({
 	args: {
 		jobId: v.id("crawlJobs"),
@@ -297,10 +277,6 @@ export const getJob = query({
 	},
 });
 
-/**
- * Stop a running crawl. The crawler notices between pages and exits without
- * persisting further results.
- */
 export const cancelCrawl = mutation({
 	args: { jobId: v.id("crawlJobs") },
 	returns: v.object({ cancelled: v.boolean() }),
@@ -729,8 +705,6 @@ export const createJob = internalMutation({
 	},
 	returns: v.id("crawlJobs"),
 	handler: async (ctx, args) => {
-		// One active crawl per tenant: two concurrent jobs would double the
-		// network and embedding spend without giving the user anything extra.
 		const running = await ctx.db
 			.query("crawlJobs")
 			.withIndex("by_organization_and_status", (q) =>
@@ -779,8 +753,6 @@ export const updateJobStatus = internalMutation({
 		const job = await ctx.db.get(args.jobId);
 		if (!job) return null;
 
-		// Never resurrect or overwrite a finished job: a cancel or a timeout can
-		// land while the crawler is still winding down.
 		if (job.status !== args.status && TERMINAL_STATUSES.has(job.status)) {
 			return null;
 		}
@@ -858,7 +830,6 @@ export const saveResults = internalMutation({
 		const job = await ctx.db.get(args.jobId);
 		if (!job) return 0;
 
-		// A cancel may land while the crawler is still finishing a page.
 		if (job.status === "cancelled") return 0;
 
 		let inserted = 0;

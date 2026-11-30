@@ -96,9 +96,6 @@ export default defineSchema({
 		addedToKnowledgeBase: v.boolean(),
 		sourceUrl: v.string(),
 		embeddingSignature: v.optional(v.string()),
-		// Extracted text captured at crawl time so importing a page does not
-		// re-fetch it. Only set for text resources, and only when it fits in a
-		// single Convex document (see MAX_STORED_TEXT_CHARS).
 		text: v.optional(v.string()),
 		error: v.optional(v.string()),
 	})
@@ -107,9 +104,6 @@ export default defineSchema({
 		.index("by_type", ["type"])
 		.index("by_job_and_type", ["jobId", "type"]),
 
-	// Fixed-window counters for abuse protection on public endpoints. One row
-	// per key ("message:session:<id>", "crawl:org:<id>", ...). Rows are swept
-	// by the cleanupRateLimits cron.
 	rateLimits: defineTable({
 		key: v.string(),
 		windowStart: v.number(),

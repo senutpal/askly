@@ -10,8 +10,6 @@ export const validate = action({
 	returns: organizationValidationValidator,
 	handler: async (_, args) => {
 		try {
-			// Construct the client lazily so a missing CLERK_SECRET_KEY cannot throw
-			// at module import / push time.
 			const secretKey = process.env.CLERK_SECRET_KEY;
 			if (!secretKey) {
 				return { valid: false, reason: "Failed to validate organization" };

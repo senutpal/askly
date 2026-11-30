@@ -91,9 +91,7 @@ async function resolveHostAddresses(hostname: string): Promise<string[]> {
 				});
 				return addresses;
 			}
-		} catch {
-			// Try the next resolver.
-		}
+		} catch {}
 	}
 
 	return [];
