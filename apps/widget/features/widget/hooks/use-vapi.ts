@@ -12,6 +12,13 @@ interface TranscriptMessage {
 	text: string;
 }
 
+interface VapiTranscriptMessage {
+	type?: string;
+	transcriptType?: string;
+	role?: string;
+	transcript?: string;
+}
+
 export const useVapi = () => {
 	const vapiSecrets = useAtomValue(vapiSecretsAtom);
 	const widgetSettings = useAtomValue(widgetSettingsAtom);
@@ -29,43 +36,56 @@ export const useVapi = () => {
 		}
 		const vapiInstance = new Vapi(vapiSecrets.publicApiKey);
 		setVapi(vapiInstance);
-		vapiInstance.on("call-start", () => {
+
+		const handleCallStart = () => {
 			setIsConnected(true);
 			setIsConnecting(false);
 			setTranscript([]);
 			setError(null);
-		});
-		vapiInstance.on("call-end", () => {
+		};
+		const handleCallEnd = () => {
 			setIsConnected(false);
 			setIsConnecting(false);
 			setIsSpeaking(false);
-		});
-		vapiInstance.on("speech-start", () => {
+		};
+		const handleSpeechStart = () => {
 			setIsSpeaking(true);
-		});
-		vapiInstance.on("speech-end", () => {
+		};
+		const handleSpeechEnd = () => {
 			setIsSpeaking(false);
-		});
-		vapiInstance.on("error", (error) => {
+		};
+		const handleError = (error: Error) => {
 			console.error("Vapi error:", error);
 			setError(error);
 			setIsConnecting(false);
-		});
-
-		vapiInstance.on("message", (message) => {
+		};
+		const handleMessage = (message: VapiTranscriptMessage) => {
 			if (message.type === "transcript" && message.transcriptType === "final") {
 				setTranscript((prev) => [
 					...prev,
 					{
 						role: message.role === "user" ? "user" : "assistant",
-						text: message.transcript,
+						text: message.transcript ?? "",
 					},
 				]);
 			}
-		});
+		};
+
+		vapiInstance.on("call-start", handleCallStart);
+		vapiInstance.on("call-end", handleCallEnd);
+		vapiInstance.on("speech-start", handleSpeechStart);
+		vapiInstance.on("speech-end", handleSpeechEnd);
+		vapiInstance.on("error", handleError);
+		vapiInstance.on("message", handleMessage);
 
 		return () => {
-			vapiInstance?.stop();
+			vapiInstance.removeListener("call-start", handleCallStart);
+			vapiInstance.removeListener("call-end", handleCallEnd);
+			vapiInstance.removeListener("speech-start", handleSpeechStart);
+			vapiInstance.removeListener("speech-end", handleSpeechEnd);
+			vapiInstance.removeListener("error", handleError);
+			vapiInstance.removeListener("message", handleMessage);
+			vapiInstance.stop();
 		};
 	}, [vapiSecrets]);
 
