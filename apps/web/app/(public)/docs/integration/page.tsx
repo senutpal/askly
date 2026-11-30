@@ -1,4 +1,4 @@
-import { IntegrationView } from "@/features/docs/components/views/IntegrationView";
+import { IntegrationView } from "@/features/docs/components/views/integration-view";
 
 export default function IntegrationPage() {
 	return <IntegrationView />;

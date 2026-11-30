@@ -1,4 +1,4 @@
-import { FeaturesView } from "@/features/docs/components/views/FeaturesView";
+import { FeaturesView } from "@/features/docs/components/views/features-view";
 
 export default function ArchitecturePage() {
 	return <FeaturesView />;
