@@ -1,10 +1,10 @@
 import { DM_Sans } from "next/font/google";
 import "@workspace/ui/styles/globals.css";
-import type { Metadata } from "next";
 import {
 	POSITIONING_KEYWORDS,
 	POSITIONING_STATEMENT,
 } from "@workspace/shared/config/positioning";
+import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
 
 const dmSans = DM_Sans({

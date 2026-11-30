@@ -1,11 +1,11 @@
 import { DM_Sans, JetBrains_Mono } from "next/font/google";
 import "@workspace/ui/styles/globals.css";
 import "../styles/mobile-optimizations.css";
-import type { Metadata } from "next";
 import {
 	POSITIONING_KEYWORDS,
 	POSITIONING_STATEMENT,
 } from "@workspace/shared/config/positioning";
+import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
