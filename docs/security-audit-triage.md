@@ -1,144 +1,71 @@
-# Security audit triage — remaining critical/high findings
+# Security audit triage — critical/high findings
 
-Issue #62 (Phase 0) called out the remaining critical/high `pnpm audit` findings for
-three packages: `basic-ftp`, `handlebars`, and `undici`. This document records how each
-finding is classified (runtime vs build-only), the upstream fix version, and the
-resolution applied or exception taken.
+Scope: issue #63 (Phase Q). This document is the source of truth for the
+`pnpm check:audit` gate. Every critical/high advisory that remains after the
+patched-version upgrades below has a row in the exception table; the gate
+parses this table and fails on any severe advisory that is not listed here.
 
 ## Method
 
-- `pnpm audit --json` (pnpm 10.4.1) — advisory IDs, severities, vulnerable and patched ranges.
-- `pnpm why -r <pkg>` — dependency chains and reachability from production dependencies.
-- Source check — confirmed `undici` is loaded at runtime by `@ai-sdk/provider-utils`
-  (`nodeRequire("undici")` for `Agent` / `fetch`) and that `@turbo/gen` has no runtime
-  imports in shipped application code.
+- `pnpm audit --json` on pnpm 10.4.1 — advisory IDs, severities, vulnerable ranges and installed versions.
+- `pnpm why -r <pkg>` — dependency chains and reachability from workspace importers.
+- Source inspection — `@ai-sdk/provider-utils` calls `nodeRequire("undici")` for provider HTTP traffic; Next uses `sharp` in its image optimizer; Vite, Vitest, Tailwind, `@turbo/gen`, `depcheck` and PostCSS are build/dev/test tools with no shipped runtime import from app source.
+- `pnpm audit` reports `dev: false` for all transitive paths because it does not propagate pnpm workspace dev flags. The authoritative signal is the declaring importer: only `dependencies` blocks are runtime; `devDependencies` blocks are build/dev/test-only.
 
-Installed versions: `basic-ftp@5.0.5`, `handlebars@4.7.8`, `undici@5.29.0`.
+## Resolved by patched-version upgrades (no longer exceptions)
 
-Note: `pnpm audit` reports all three chains with `dev: false` because it does not
-propagate pnpm workspace dev flags to transitive paths. The authoritative signals are
-the declaring package's `package.json` placement (`@turbo/gen` is a `devDependency`) and
-the absence of any runtime import, both checked above.
+| Package     | Before                      | After  | Change                                                                                                                     |
+| ----------- | --------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `axios`     | 1.13.1 (13 high advisories) | 1.21.1 | `pnpm --filter @workspace/backend up axios`; range moved from `^1.13.1` to `^1.21.1`, same major.                          |
+| `form-data` | 4.0.4 (1 high advisory)     | 4.0.6  | Transitive of the upgraded axios (`form-data: ^4.0.6`); no override or new dependency.                                     |
+| `zod`       | 4.1.11 (1 high advisory)    | 4.6.7  | `pnpm up zod` in `web`, `widget`, `@workspace/backend`, `@workspace/shared`; same major, satisfies all AI SDK peer ranges. |
 
-## Summary
+Before these upgrades: 88 critical/high advisory findings across 23 packages;
+17 were covered by the three pre-existing exceptions. After: 73 findings across
+20 packages, all covered below. Moderate and low advisories are out of gate scope.
 
-| Package      | Installed | Critical / high advisories | Classification                   | Fixed in                   | Resolution                   |
-| ------------ | --------- | -------------------------- | -------------------------------- | -------------------------- | ---------------------------- |
-| `basic-ftp`  | 5.0.5     | 1 critical, 4 high         | Build-only (dev-tool transitive) | 5.2.0 → 6.2.1 (see below)  | Exception — build-only       |
-| `handlebars` | 4.7.8     | 3 critical, 4 high         | Build-only (dev-tool transitive) | 4.7.10                     | Exception — build-only       |
-| `undici`     | 5.29.0    | 5 high (0 critical)        | **Runtime**                      | 6.23.0 → 6.29.1 (all >= 6) | **Exception — no fixed 5.x** |
+## Exception table
 
-Only `undici` is reachable at runtime. No dependency was added and no version constraint
-was changed in this task.
+Installed versions are the vulnerable versions reported by `pnpm audit`.
+Advisory IDs are exhaustive for each package; a finding repeated for multiple
+installed versions appears once. "runtime" means shipped server or browser code;
+"build-only" covers tooling, generators, dev servers, compilers and test runners.
 
-## basic-ftp — build-only
-
-Chain: `packages/ui` → `@turbo/gen` (devDependency) → `proxy-agent` → `pac-proxy-agent`
-→ `get-uri` → `basic-ftp@5.0.5`.
-
-`@turbo/gen` is the Turborepo code generator, invoked only by `turbo gen` when scaffolding
-a new app or package. It is not imported by `packages/ui/src/index.ts` or any shipped
-module, so none of this chain is in a runtime bundle or server path.
-
-Critical/high advisories on the installed 5.0.5:
-
-| Advisory                                                                                                                | Severity | Vulnerable → patched  |
-| ----------------------------------------------------------------------------------------------------------------------- | -------- | --------------------- |
-| [GHSA-5rq4-664w-9x2c](https://github.com/advisories/GHSA-5rq4-664w-9x2c) (path traversal in `downloadToDir()`)          | critical | `<5.2.0` → `>=5.2.0`  |
-| [GHSA-6v7q-wjvx-w8wg](https://github.com/advisories/GHSA-6v7q-wjvx-w8wg) (CRLF injection / FTP command execution)       | high     | `<=5.2.1` → `>=5.2.2` |
-| [GHSA-rp42-5vxx-qpwr](https://github.com/advisories/GHSA-rp42-5vxx-qpwr) (`list()` unbounded memory DoS)                | high     | `<=5.2.2` → `>=5.3.0` |
-| [GHSA-rpmf-866q-6p89](https://github.com/advisories/GHSA-rpmf-866q-6p89) (multiline response buffering DoS)             | high     | `<=5.3.0` → `>=5.3.1` |
-| [GHSA-c475-qrg2-pj4r](https://github.com/advisories/GHSA-c475-qrg2-pj4r) (quadratic-time ReDoS in `list()` Unix parser) | high     | `<=6.2.0` → `>=6.2.1` |
-
-Two further moderate advisories are fixed in `>=6.2.3` / `>=6.2.4`.
-
-**Decision — documented exception.** The full fix requires `basic-ftp >= 6.2.4`, but the
-installed version is pinned by `@turbo/gen` → `get-uri@6`. Upgrading would need an upstream
-`@turbo/gen` release or a lockfile override for code that never executes at runtime; that
-is not justified here. Optional future cleanup: remove `@turbo/gen` if code generators are
-not used (dependency removal needs owner approval).
-
-## handlebars — build-only
-
-Chain: `packages/ui` → `@turbo/gen` (devDependency) → `node-plop` → `handlebars@4.7.8`.
-
-`node-plop`/Handlebars render scaffolding templates for `turbo gen`. As with `basic-ftp`,
-this is a developer-only code-generation tool with no presence in shipped application or
-server code.
-
-Critical/high advisories on the installed 4.7.8:
-
-| Advisory                                                                                                               | Severity | Vulnerable → patched           |
-| ---------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------ |
-| [GHSA-2w6w-674q-4c4q](https://github.com/advisories/GHSA-2w6w-674q-4c4q) (AST type confusion)                          | critical | `>=4.0.0 <=4.7.8` → `>=4.7.9`  |
-| [GHSA-8r5x-fm3f-whwj](https://github.com/advisories/GHSA-8r5x-fm3f-whwj) (AST type confusion bypass of CVE-2026-33937) | critical | `>=4.0.0 <=4.7.9` → `>=4.7.10` |
-| [GHSA-p8wg-vrv2-v86f](https://github.com/advisories/GHSA-p8wg-vrv2-v86f) (own-property check bypass)                   | critical | `>=3.0.0 <=4.7.9` → `>=4.7.10` |
-| [GHSA-3mfm-83xf-c92r](https://github.com/advisories/GHSA-3mfm-83xf-c92r) (`@partial-block` type confusion)             | high     | `>=4.0.0 <=4.7.8` → `>=4.7.9`  |
-| [GHSA-xhpv-hc6g-r9c6](https://github.com/advisories/GHSA-xhpv-hc6g-r9c6) (dynamic partial object injection)            | high     | `>=4.0.0 <=4.7.8` → `>=4.7.9`  |
-| [GHSA-9cx6-37pm-9jff](https://github.com/advisories/GHSA-9cx6-37pm-9jff) (malformed-decorator DoS)                     | high     | `>=4.0.0 <=4.7.8` → `>=4.7.9`  |
-| [GHSA-xjpj-3mr7-gcpf](https://github.com/advisories/GHSA-xjpj-3mr7-gcpf) (CLI precompiler injection)                   | high     | `>=4.0.0 <=4.7.8` → `>=4.7.9`  |
-
-Three moderate advisories and one low advisory are also fixed by `>=4.7.9` / `>=4.7.10`.
-
-**Decision — documented exception.** `handlebars@4.7.10` would clear every advisory, but
-`pnpm audit fix` can only reach it via a lockfile override of the `node-plop` transitive
-dependency, and there is no runtime exposure to protect. Not applied; same optional
-`@turbo/gen` cleanup as above applies.
-
-## undici — runtime, exception documented
-
-Chains (all production dependencies):
-
-- `packages/backend` → `@ai-sdk/anthropic` / `@ai-sdk/openai` / `@convex-dev/agent`
-  → `@ai-sdk/provider-utils@3.0.46` → `undici@5.29.0`
-- `apps/web` and `apps/widget` → `@workspace/backend` and `@convex-dev/agent`
-  → `@ai-sdk/provider-utils@3.0.46` → `undici@5.29.0`
-
-`@ai-sdk/provider-utils` calls `nodeRequire("undici")` to obtain `Agent` and `fetch` for
-AI-provider HTTP traffic, so this is genuinely runtime code, not a build tool.
-
-High advisories on the installed 5.29.0:
-
-| Advisory                                                                                                                                     | Severity | Vulnerable → patched           |
-| -------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------ |
-| [GHSA-vrm6-8vpv-qv8q](https://github.com/advisories/GHSA-vrm6-8vpv-qv8q) (WebSocket permessage-deflate unbounded memory)                     | high     | `<6.24.0` → `>=6.24.0`         |
-| [GHSA-v9p9-hfj2-hcw8](https://github.com/advisories/GHSA-v9p9-hfj2-hcw8) (invalid `server_max_window_bits` unhandled exception)              | high     | `<6.24.0` → `>=6.24.0`         |
-| [GHSA-vxpw-j846-p89q](https://github.com/advisories/GHSA-vxpw-j846-p89q) (WebSocket fragment-count bypass DoS)                               | high     | `<6.27.0` → `>=6.27.0`         |
-| [GHSA-2m5v-pch6-74hx](https://github.com/advisories/GHSA-2m5v-pch6-74hx) (TLS certificate validation bypass via dropped Agent `tls` options) | high     | `>=4.0.0 <6.29.1` → `>=6.29.1` |
-| [GHSA-qrxm-fqhp-jwvm](https://github.com/advisories/GHSA-qrxm-fqhp-jwvm) (TLS 1.2 certificate-changing renegotiation DoS)                    | high     | `>=4.2.1 <6.29.1` → `>=6.29.1` |
-
-Eight moderate and three low advisories complete the set; all are likewise fixed only on
-the 6.x line.
-
-**Decision — documented exception; no safe non-breaking upgrade exists within the current
-constraints.**
-
-- `@ai-sdk/provider-utils@3.0.46` declares a direct dependency on `undici: ^5.29.0`, so the
-  resolution is locked to the 5.x line.
-- Every advisory's patched range is `>=6.x` (6.23.0 through 6.29.1). There is no patched
-  5.x release on npm; vendor backports such as `5.29.0-aikido.6` are third-party forks and
-  are not used here.
-- Forcing undici 6/7/8 via `pnpm.overrides` would be a major-version override of a
-  transitive **runtime** dependency. `@ai-sdk/provider-utils` consumes undici's `Agent`
-  and `fetch`, whose options and semantics changed across majors (the dropped-TLS-options
-  advisory is itself an example). That is not a safe, non-breaking upgrade and could
-  regress provider HTTP behavior, so it is deliberately not applied.
-- Remediation path: upgrade `@ai-sdk/anthropic`, `@ai-sdk/openai`, and
-  `@convex-dev/agent` to releases whose `@ai-sdk/provider-utils` depends on patched
-  undici (`>=6.29.1`), then re-run `pnpm audit`. This is an SDK major/minor upgrade and
-  needs owner approval; it is tracked outside this task.
+| Package           | Installed (vulnerable) | Advisory IDs                                                                                                                                                                                | Class      | Dependency chain                                                                                                                                                                                    | Reason for exception                                                                                                                                                                                             | Remediation path                                                                                                        |
+| ----------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `@fastify/busboy` | 2.1.1                  | GHSA-x8mw-p69m-v3mx                                                                                                                                                                         | runtime    | `packages/backend` → `@ai-sdk/anthropic` / `@ai-sdk/openai` / `@convex-dev/agent` → `@ai-sdk/provider-utils@3.0.46` → `undici@5.29.0` → `@fastify/busboy`                                           | Runtime multipart parser inside undici, but patched 3.2.1 is a breaking major bump from 2.1.1 pinned by undici 5.x; a transitive major override would change AI provider HTTP behavior.                          | Upgrade the AI SDK packages whose provider-utils uses patched undici (see undici row); owner approval required.         |
+| `basic-ftp`       | 5.0.5                  | GHSA-5rq4-664w-9x2c, GHSA-6v7q-wjvx-w8wg, GHSA-rp42-5vxx-qpwr, GHSA-rpmf-866q-6p89, GHSA-c475-qrg2-pj4r                                                                                     | build-only | `packages/ui` → `@turbo/gen` (dev) → `proxy-agent` → `pac-proxy-agent` → `get-uri@6` → `basic-ftp`                                                                                                  | Code generator only; never imported by shipped UI modules. Full fix needs 6.2.4, a major bump pinned by `get-uri@6`.                                                                                             | Remove `@turbo/gen` if generators are unused, or wait for an upstream release; dependency removal needs owner approval. |
+| `brace-expansion` | 1.1.12, 2.0.2          | GHSA-3jxr-9vmj-r5cp, GHSA-6j4f-fj2g-mc7p, GHSA-mh99-v99m-4gvg, GHSA-qhr7-859c-m2p7, GHSA-rgw5-rvv9-x895                                                                                     | build-only | `packages/backend` → `depcheck` → `minimatch` / `multimatch`; `packages/ui` → `@turbo/gen` → `minimatch`, `node-plop` → `globby` → `glob` / `minimatch`                                             | ReDoS in dev-only file globbing; patched in 1.1.20 / 2.1.6 but pinned by old dev-tool ranges.                                                                                                                    | Upgrade `depcheck` and `@turbo/gen` transitive ranges, or an owner-approved override; no runtime exposure.              |
+| `handlebars`      | 4.7.8                  | GHSA-2w6w-674q-4c4q, GHSA-3mfm-83xf-c92r, GHSA-8r5x-fm3f-whwj, GHSA-9cx6-37pm-9jff, GHSA-p8wg-vrv2-v86f, GHSA-xhpv-hc6g-r9c6, GHSA-xjpj-3mr7-gcpf                                           | build-only | `packages/ui` → `@turbo/gen` (dev) → `node-plop` → `handlebars`                                                                                                                                     | Template rendering for scaffolding only; 4.7.10 clears every advisory but is reachable only via a lockfile override of a dev tool.                                                                               | Same `@turbo/gen` cleanup as `basic-ftp`; owner approval for dependency removal.                                        |
+| `ip-address`      | 9.0.5                  | GHSA-mwp4-54f8-5fhr                                                                                                                                                                         | build-only | `packages/ui` → `@turbo/gen` (dev) → `proxy-agent` → `pac-proxy-agent` / `socks-proxy-agent` → `socks` → `ip-address`                                                                               | Used by the generator's proxy handling, not by shipped code; patched 10.3.1 is a major bump pinned by `socks@2`.                                                                                                 | Upgrade `@turbo/gen` / `socks` in dev tooling; no runtime exposure.                                                     |
+| `js-yaml`         | 3.14.1, 4.1.0          | GHSA-2883-xcg3-v3hh, GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj                                                                                                                               | build-only | `packages/backend` → `depcheck` → `js-yaml@3`; `packages/ui` → `@turbo/gen` → `@turbo/workspaces` → `js-yaml@4`                                                                                     | YAML parsing in dependency checking and workspace scaffolding; patched 3.15.2 / 4.3.2 are same-major but pinned by dev tools.                                                                                    | Upgrade `depcheck` / `@turbo/gen`; dev-only, no shipped parser.                                                         |
+| `lodash`          | 4.17.21                | GHSA-r5fr-rjxr-66jc                                                                                                                                                                         | build-only | `packages/backend` → `depcheck`; `packages/ui` → `@turbo/gen` → `inquirer`, `node-plop` → `inquirer` → `lodash`                                                                                     | Dev-tool utility library, patched in 4.18.0; not imported by app or server source.                                                                                                                               | Upgrade the dev tools or an owner-approved override of their lodash range.                                              |
+| `minimatch`       | 3.1.2, 7.4.6, 9.0.5    | GHSA-23c5-xmqv-rm74, GHSA-3ppc-4f35-3m26, GHSA-7r86-cg39-jmmj                                                                                                                               | build-only | `packages/backend` → `depcheck` → `minimatch@7`, `multimatch` → `minimatch@3`; `packages/ui` → `@turbo/gen` → `minimatch@9`, `node-plop` → `globby` → `minimatch@3`                                 | ReDoS in dev-only glob matching; patched 3.1.4 / 7.4.8 / 9.0.7 pinned by dev-tool ranges.                                                                                                                        | Upgrade `depcheck` / `@turbo/gen`; no runtime exposure.                                                                 |
+| `nanoid`          | 3.3.11                 | GHSA-28wg-ghj8-5hjv, GHSA-2v37-7h3g-55p8, GHSA-xwg4-73v4-xw9w                                                                                                                               | build-only | `next@15.5.29` → `postcss@8.4.31` → `nanoid`; `vite@7.1.9` → `postcss@8.5.6` → `nanoid`; Tailwind → `postcss` → `nanoid`                                                                            | PostCSS's internal ID generator, invoked during CSS compilation; patched 3.3.18 pinned by PostCSS ranges.                                                                                                        | Upgrade Next/Vite/PostCSS in build tooling; owner approval for the Next major/minor bump.                               |
+| `picomatch`       | 2.3.1, 4.0.3           | GHSA-c2c7-rcm5-vvqj                                                                                                                                                                         | build-only | `embed` → `vite@7.1.9` → `picomatch@4`, `fdir`, `tinyglobby`; `packages/backend` → `depcheck` → `readdirp`, `micromatch` → `picomatch@2`; `packages/ui` → `@turbo/gen` → `fast-glob` → `micromatch` | Glob matcher inside dev servers and dev tools; patched 2.3.2 / 4.0.4 pinned by Vite and transitive ranges.                                                                                                       | Upgrade Vite and dev tools; build-only, no shipped matcher.                                                             |
+| `postcss`         | 8.4.31, 8.5.6          | GHSA-6g55-p6wh-862q, GHSA-r28c-9q8g-f849                                                                                                                                                    | build-only | `next@15.5.29` → `postcss@8.4.31` (web, widget); `vite`, Tailwind, `depcheck` → `postcss@8.5.6`                                                                                                     | CSS transformation at build time; patched 8.5.18 is same major but Next pins 8.4.31 internally.                                                                                                                  | Upgrade Next (owner approval) or an owner-approved override; the dev-server path is not shipped.                        |
+| `rollup`          | 4.52.4                 | GHSA-mw96-cpmx-2vgc                                                                                                                                                                         | build-only | `embed` → `vite@7.1.9` → `rollup`; `packages/backend` → `vitest` → `vite` → `rollup`                                                                                                                | Bundler used by the dev build and test runner; patched 4.59.0 is same major and reachable by upgrading Vite.                                                                                                     | Upgrade Vite / Rollup in dev tooling; not part of the shipped runtime.                                                  |
+| `sharp`           | 0.34.3                 | GHSA-f88m-g3jw-g9cj, GHSA-rgj7-g3m4-5g8c, GHSA-wq5f-xc86-pv6w                                                                                                                               | runtime    | `next@15.5.29` → `sharp` in `apps/web` and `apps/widget`                                                                                                                                            | Next's server-side image optimizer loads sharp at runtime; every patched release is on the 0.35.x line, a breaking minor for a `next`-pinned transitive. Forcing it via override could break image optimization. | Upgrade Next to a release that depends on `sharp >= 0.35.5`; owner approval required.                                   |
+| `source-map-js`   | 1.2.1                  | GHSA-68fv-2mgg-jv7q                                                                                                                                                                         | build-only | `next` / `vite` / Tailwind → `postcss` → `source-map-js`; `depcheck` → `@vue/compiler-sfc` → `source-map-js`                                                                                        | Source-map generation in CSS/compiler tooling; patched 1.2.2 pinned by PostCSS and Vue compiler ranges.                                                                                                          | Upgrade build tooling or an owner-approved override; no runtime use in shipped code.                                    |
+| `tar`             | 7.4.3                  | GHSA-23hp-3jrh-7fpw, GHSA-34x7-hfp2-rc4v, GHSA-83g3-92jg-28cx, GHSA-8qq5-rm4j-mr97, GHSA-8x88-c5mf-7j5w, GHSA-9ppj-qmqm-q256, GHSA-qffp-2rhf-9h96, GHSA-r292-9mhp-454m, GHSA-r6q2-hw4h-h46w | build-only | `packages/ui` → `@tailwindcss/postcss` (dev) → `@tailwindcss/oxide` → `tar`                                                                                                                         | Native CSS scanner's optional installer; path-traversal issues apply to archive extraction during tool installation, not to app behavior. Patched 7.5.21 is same major.                                          | Upgrade Tailwind / `@tailwindcss/oxide`, or an owner-approved override; build-only.                                     |
+| `tinypool`        | 1.1.1                  | GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr                                                                                                                                                    | build-only | `packages/backend` → `vitest` (dev) → `tinypool`                                                                                                                                                    | Test-runner worker pool; patched 2.1.2 is a major bump from 1.1.1 pinned by Vitest 3.2.4. Test deps are out of scope for this task.                                                                              | Owner-approved Vitest upgrade; no runtime exposure.                                                                     |
+| `tmp`             | 0.0.33                 | GHSA-ph9p-34f9-6g65                                                                                                                                                                         | build-only | `packages/ui` → `@turbo/gen` → `inquirer` → `external-editor` → `tmp`                                                                                                                               | Temporary files for generator prompts; patched 0.2.6 is a major bump pinned by `external-editor@3`.                                                                                                              | Upgrade dev tools or remove `@turbo/gen`; owner approval for dependency removal.                                        |
+| `undici`          | 5.29.0                 | GHSA-2m5v-pch6-74hx, GHSA-qrxm-fqhp-jwvm, GHSA-v9p9-hfj2-hcw8, GHSA-vrm6-8vpv-qv8q, GHSA-vxpw-j846-p89q                                                                                     | runtime    | `packages/backend` → `@ai-sdk/anthropic` / `@ai-sdk/openai` / `@convex-dev/agent` → `@ai-sdk/provider-utils@3.0.46` → `undici`; also reachable via `@workspace/backend` from `web` and `widget`     | Genuine runtime HTTP client for AI providers, but provider-utils declares `undici: ^5.29.0` and all patches are 6.x only. A major transitive override would change `Agent`/`fetch` semantics and is not safe.    | Upgrade the AI SDK packages to versions whose provider-utils depends on `undici >= 6.29.1`; owner approval required.    |
+| `vite`            | 7.1.9                  | GHSA-587h-7wmj-h5pm, GHSA-p9ff-h696-f583, GHSA-v2wj-q39q-566r                                                                                                                               | build-only | `apps/embed` → `vite@7.1.9` (dev); `packages/backend` → `vitest` → `vite@7.1.9` (dev)                                                                                                               | Dev server and bundler only; patched 7.3.7 is same major and can be taken by upgrading the dev dependency.                                                                                                       | Upgrade Vite in `apps/embed` and Vitest's transitive range; not shipped to production.                                  |
+| `vitest`          | 3.2.4                  | GHSA-5xrq-8626-4rwp                                                                                                                                                                         | build-only | `packages/backend` → `vitest@3.2.4` (dev)                                                                                                                                                           | Test runner only; patched 3.2.6 is same minor. Test deps are out of scope for this task.                                                                                                                         | Owner-approved bump of `vitest` to `>= 3.2.6`.                                                                          |
 
 ## Verification / reproduction
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm audit --json
-pnpm why -r basic-ftp
-pnpm why -r handlebars
+pnpm why -r axios
+pnpm why -r zod
 pnpm why -r undici
+pnpm check:audit
 ```
 
-This task changes documentation only; `pnpm lint` and `pnpm typecheck` were run to confirm
-no regressions. `pnpm lint` exits 0 with four pre-existing Biome warnings in `packages/ui`
-components (unrelated to this change and out of scope). `pnpm typecheck` passes all six
-tasks.
+The gate prints one line per documented package and still exits 1 for any
+critical/high advisory that is absent from the table or documented under the
+wrong package. Stale rows are reported as warnings so this document can be
+pruned when advisories are fixed upstream.
