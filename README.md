@@ -1,17 +1,21 @@
 # askly
 
-multilingual ai chat for campus communication. students ask questions in hindi, english, or regional languages — get instant answers from your docs.
+AI support agent for organizations, grounded in their own documents.
 
 [![license: gpl v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![ask deepwiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/senutpal/askly)
 
 ## what it does
 
-- answers student queries 24/7 in their language
-- pulls answers from your pdfs and circulars (rag)
+- answers user questions 24/7 in their language
+- pulls answers from your own documents (rag)
 - voice calls via vapi
 - embeddable widget (one script tag)
 - real-time analytics dashboard
+
+## who it's for
+
+Any organization with recurring questions and a document library — support teams, internal help desks, and education providers.
 
 ## stack
 
