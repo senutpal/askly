@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { codeExamples } from "../../config/content";
-import { DocLayout } from "../DocLayout";
+import { DocLayout } from "../doc-layout";
 import { ActionCard } from "../shared/action-card";
 import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
 import { SectionHeading } from "../shared/section-heading";

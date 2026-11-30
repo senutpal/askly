@@ -5,8 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ModeToggle } from "@/components/mode-toggle";
 import { documentationNavigation } from "../../config/navigation";
-import { BentoCard } from "../landing/BentoCard";
-import { SectionLink } from "../landing/SectionLink";
+import { BentoCard } from "../landing/bento-card";
+import { SectionLink } from "../landing/section-link";
 
 export const DocsLandingView = () => {
 	return (

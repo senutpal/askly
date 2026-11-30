@@ -18,7 +18,7 @@ import {
 	Workflow,
 	Zap,
 } from "lucide-react";
-import { DocLayout } from "../DocLayout";
+import { DocLayout } from "../doc-layout";
 import { ComponentCard } from "../shared/component-card";
 import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
 import { SectionHeading } from "../shared/section-heading";

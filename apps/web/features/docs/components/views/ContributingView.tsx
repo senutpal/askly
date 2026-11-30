@@ -16,7 +16,7 @@ import {
 	Terminal,
 	Users,
 } from "lucide-react";
-import { DocLayout } from "../DocLayout";
+import { DocLayout } from "../doc-layout";
 import { ContributeCard } from "../shared/contribute-card";
 import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
 import { GuidelineItem } from "../shared/guideline-item";

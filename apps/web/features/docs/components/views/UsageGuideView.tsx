@@ -15,7 +15,7 @@ import {
 	Zap,
 } from "lucide-react";
 import Link from "next/link";
-import { DocLayout } from "../DocLayout";
+import { DocLayout } from "../doc-layout";
 import { AlertBox } from "../shared/alert-box";
 import { BestPracticeItem } from "../shared/best-practice-item";
 import { DetailedInfoCard } from "../shared/detailed-info-card";

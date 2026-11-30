@@ -11,7 +11,7 @@ import {
 	Terminal,
 	Zap,
 } from "lucide-react";
-import { DocLayout } from "../DocLayout";
+import { DocLayout } from "../doc-layout";
 import { ApiCard } from "../shared/api-card";
 import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
 import { InfoBox } from "../shared/info-box";

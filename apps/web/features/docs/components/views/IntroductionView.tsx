@@ -19,7 +19,7 @@ import {
 	Zap,
 } from "lucide-react";
 import Link from "next/link";
-import { DocLayout } from "../DocLayout";
+import { DocLayout } from "../doc-layout";
 import { InfoCard } from "../shared/info-card";
 import { ProblemCard } from "../shared/problem-card";
 import { SectionHeading } from "../shared/section-heading";

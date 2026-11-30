@@ -12,7 +12,7 @@ import {
 	Terminal,
 } from "lucide-react";
 import Link from "next/link";
-import { DocLayout } from "../DocLayout";
+import { DocLayout } from "../doc-layout";
 import { ActionCard } from "../shared/action-card";
 import { ChecklistItem } from "../shared/checklist-item";
 import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
