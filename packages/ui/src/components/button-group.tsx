@@ -26,6 +26,7 @@ function ButtonGroup({
 	...props
 }: React.ComponentProps<"div"> & VariantProps<typeof buttonGroupVariants>) {
 	return (
+		// biome-ignore lint/a11y/useSemanticElements: role=group on div preserves shadcn button spacing; fieldset UA styles would break the layout
 		<div
 			role="group"
 			data-slot="button-group"
