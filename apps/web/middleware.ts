@@ -1,12 +1,13 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
-const isPublicRoute = createRouteMatcher(["/", "/docs(.*)"]);
+const isPublicRoute = createRouteMatcher(["/", "/docs(.*)", "/api/health"]);
 
 const isOrgFreeRoute = createRouteMatcher([
 	"/org-selection(.*)",
 	"/",
 	"/docs(.*)",
+	"/api/health",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
