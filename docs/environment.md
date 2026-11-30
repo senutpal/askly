@@ -48,6 +48,14 @@ Set these with `convex env set` or in the Convex dashboard.
 | `GOOGLE_GENERATIVE_AI_API_KEY` | no       | Gemini key used by the AI SDK.                         |
 | `CONVEX_DEPLOY_KEY`            | no       | Deploy key for CI/production; keep secret.             |
 
+`MASTER_KEY` accepts a single secret or a versioned `v<number>:<secret>` value.
+To rotate, set it to a comma-separated list with the new active key first, such
+as `v2:<new-secret>,v1:<previous-secret>`; an unversioned legacy value is
+represented as `v0:<previous-secret>`. New secrets are encrypted with the active
+key and tagged with its version, while older ciphertext is decrypted with any
+configured key, so stored credentials stay readable across a rotation. Remove a
+retired key only after every stored secret has been re-encrypted.
+
 AI provider and Vapi credentials are stored encrypted per organization through
 Settings → Plugins, not in `.env` files.
 
