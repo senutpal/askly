@@ -1,7 +1,7 @@
 import {
+	type AsklyMessageType,
 	createAsklyMessage,
 	isAsklyMessage,
-	type AsklyMessageType,
 } from "@workspace/shared/post-message";
 import { EMBED_CONFIG } from "./config";
 import { chatBubbleIcon, closeIcon } from "./icons";
