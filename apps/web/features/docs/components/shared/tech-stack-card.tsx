@@ -1,5 +1,3 @@
-"use client";
-
 interface TechStackCardProps {
 	title: string;
 	items: { label: string; desc: string }[];

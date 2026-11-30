@@ -1,5 +1,3 @@
-"use client";
-
 import { AlertCircle, Info, Lightbulb, type LucideIcon } from "lucide-react";
 import type React from "react";
 

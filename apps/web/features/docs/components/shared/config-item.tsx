@@ -1,5 +1,3 @@
-"use client";
-
 interface ConfigItemProps {
 	label: string;
 	value?: string;

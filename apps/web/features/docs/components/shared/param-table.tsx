@@ -1,5 +1,3 @@
-"use client";
-
 interface ParamTableProps {
 	params: { name: string; type: string; desc: string; required?: boolean }[];
 }
