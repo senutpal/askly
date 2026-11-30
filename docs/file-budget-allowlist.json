@@ -44,19 +44,9 @@
 			"reason": "Convex file ingestion and RAG entry management."
 		},
 		{
-			"path": "apps/web/features/docs/components/views/DeploymentView.tsx",
-			"lines": 366,
-			"reason": "Docs deployment guide with inline code samples."
-		},
-		{
 			"path": "apps/web/features/dashboard/components/views/conversation-id-view.tsx",
 			"lines": 357,
 			"reason": "Conversation detail view wiring chat UI and mutations."
-		},
-		{
-			"path": "apps/web/features/docs/components/views/IntegrationView.tsx",
-			"lines": 341,
-			"reason": "Docs integration guide with inline code samples."
 		},
 		{
 			"path": "apps/widget/features/widget/components/screens/widget-chat-screen.tsx",
@@ -67,26 +57,6 @@
 			"path": "packages/backend/convex/private/aiSettings.ts",
 			"lines": 327,
 			"reason": "Convex AI settings queries, mutations and provider checks."
-		},
-		{
-			"path": "apps/web/features/docs/components/views/SetupView.tsx",
-			"lines": 327,
-			"reason": "Docs setup guide with inline code samples."
-		},
-		{
-			"path": "apps/web/features/docs/components/views/CustomizationView.tsx",
-			"lines": 320,
-			"reason": "Docs customization guide with inline code samples."
-		},
-		{
-			"path": "apps/web/features/docs/components/views/UsageGuideView.tsx",
-			"lines": 306,
-			"reason": "Docs usage guide with inline code samples."
-		},
-		{
-			"path": "apps/web/features/docs/components/views/ArchitectureView.tsx",
-			"lines": 306,
-			"reason": "Docs architecture guide with diagrams and inline samples."
 		},
 		{
 			"path": "apps/embed/embed.ts",
