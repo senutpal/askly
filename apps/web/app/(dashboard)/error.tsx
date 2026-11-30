@@ -4,6 +4,8 @@ import { Button } from "@workspace/ui";
 import Link from "next/link";
 import { useEffect } from "react";
 
+import { describeError, logger } from "@/lib/logger";
+
 export default function DashboardError({
 	error,
 	reset,
@@ -12,7 +14,10 @@ export default function DashboardError({
 	reset: () => void;
 }) {
 	useEffect(() => {
-		console.error(error);
+		logger.error("dashboard render error", {
+			error: describeError(error),
+			digest: error.digest ?? "none",
+		});
 	}, [error]);
 
 	return (

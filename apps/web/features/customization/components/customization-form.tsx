@@ -19,6 +19,7 @@ import { useMutation } from "convex/react";
 import { MessageSquare, Sparkles, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { VapiFormField } from "@/features/integrations/components/vapi-form-fields";
+import { describeError, logger } from "@/lib/logger";
 import { type FormSchema, widgetSettingsSchema } from "../schema";
 import { WidgetPreview } from "./widget-preview";
 
@@ -77,7 +78,9 @@ export const CustomizationForm = ({
 			});
 			toast.success("Widget settings saved");
 		} catch (error) {
-			console.error(error);
+			logger.error("widget settings save failed", {
+				error: describeError(error),
+			});
 			toast.error("Something went wrong");
 		}
 	};

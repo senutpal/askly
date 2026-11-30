@@ -24,6 +24,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
+import { describeError, logger } from "@/lib/logger";
 import { type Feature, PluginCard } from "../plugins-card";
 import { VapiConnectedView } from "../vapi-connected-view";
 
@@ -82,7 +83,9 @@ const VapiPluginForm = ({
 			setOpen(false);
 			toast.success("API keys saved successfully!");
 		} catch (err) {
-			console.error(err);
+			logger.error("vapi secret save failed", {
+				error: describeError(err),
+			});
 			toast.error("Something went wrong");
 		}
 	};
@@ -170,7 +173,9 @@ const VapiPluginRemoveForm = ({
 			setOpen(false);
 			toast.success("Vapi Plugin Removed");
 		} catch (err) {
-			console.error(err);
+			logger.error("vapi plugin removal failed", {
+				error: describeError(err),
+			});
 			toast.error("Something went wrong");
 		} finally {
 			setIsSubmitting(false);
