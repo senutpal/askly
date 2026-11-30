@@ -9,6 +9,12 @@ import {
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
+	Empty,
+	EmptyContent,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
 	InfiniteScrollTrigger,
 	Separator,
 	Table,
@@ -164,12 +170,25 @@ export const FilesView = () => {
 												return (
 													<TableRow>
 														<TableCell className="h-64 text-center" colSpan={5}>
-															<div className="flex flex-col items-center justify-center gap-4 text-muted-foreground">
-																<div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-																	<FileText className="h-8 w-8 opacity-50" />
-																</div>
-																<p>No files uploaded yet</p>
-															</div>
+															<Empty className="border-0">
+																<EmptyHeader>
+																	<EmptyMedia variant="icon">
+																		<FileText />
+																	</EmptyMedia>
+																	<EmptyTitle>No documents yet</EmptyTitle>
+																	<EmptyDescription>
+																		Upload a file or crawl a website to build
+																		your knowledge base.
+																	</EmptyDescription>
+																</EmptyHeader>
+																<EmptyContent>
+																	<Button
+																		onClick={() => setUploadDialogOpen(true)}
+																	>
+																		Add your first document
+																	</Button>
+																</EmptyContent>
+															</Empty>
 														</TableCell>
 													</TableRow>
 												);

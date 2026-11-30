@@ -6,6 +6,11 @@ import {
 	ConversationStatusIcon,
 	cn,
 	DiceBearAvatar,
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
 	InfiniteScrollTrigger,
 	ScrollArea,
 	Select,
@@ -26,6 +31,7 @@ import {
 	CheckIcon,
 	CornerUpLeftIcon,
 	ListIcon,
+	MessageSquareIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -188,6 +194,20 @@ export const ConversationsPanel = () => {
 								</Link>
 							);
 						})}
+
+						{conversations.results.length === 0 && (
+							<Empty className="m-4 border-0">
+								<EmptyHeader>
+									<EmptyMedia variant="icon">
+										<MessageSquareIcon />
+									</EmptyMedia>
+									<EmptyTitle>No conversations yet</EmptyTitle>
+									<EmptyDescription>
+										New chats from your widget will appear here.
+									</EmptyDescription>
+								</EmptyHeader>
+							</Empty>
+						)}
 
 						<InfiniteScrollTrigger
 							canLoadMore={canLoadMore}
