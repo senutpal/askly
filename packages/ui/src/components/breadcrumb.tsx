@@ -50,6 +50,8 @@ function BreadcrumbLink({
 
 function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
 	return (
+		// biome-ignore lint/a11y/useFocusableInteractive: the current page is not a link target; aria-current identifies it
+		// biome-ignore lint/a11y/useSemanticElements: shadcn keeps role=link on the current page for BreadcrumbLink API parity
 		<span
 			data-slot="breadcrumb-page"
 			role="link"
