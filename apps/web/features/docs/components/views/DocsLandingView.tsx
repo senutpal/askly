@@ -28,12 +28,6 @@ export const DocsLandingView = () => {
 						>
 							API
 						</Link>
-						<Link
-							href="/changelog"
-							className="hover:text-zinc-900 transition-colors dark:hover:text-zinc-100"
-						>
-							Changelog
-						</Link>
 					</nav>
 
 					<div className="flex items-center gap-3">
@@ -119,26 +113,6 @@ export const DocsLandingView = () => {
 					<p className="text-sm text-zinc-500">
 						© {new Date().getFullYear()} Askly Inc. All rights reserved.
 					</p>
-					<div className="flex gap-6">
-						<a
-							href="/privacy"
-							className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-						>
-							Privacy
-						</a>
-						<a
-							href="/terms"
-							className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-						>
-							Terms
-						</a>
-						<a
-							href="https://twitter.com"
-							className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-						>
-							Twitter
-						</a>
-					</div>
 				</div>
 			</footer>
 		</div>
