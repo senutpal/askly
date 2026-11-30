@@ -1,16 +1,16 @@
 "use client";
 
-import { cn } from "@workspace/ui";
+import { Command as CommandPrimitive } from "cmdk";
+import { SearchIcon } from "lucide-react";
+import type * as React from "react";
+import { cn } from "../lib/utils";
 import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-} from "@workspace/ui/components/dialog";
-import { Command as CommandPrimitive } from "cmdk";
-import { SearchIcon } from "lucide-react";
-import type * as React from "react";
+} from "./dialog";
 
 function Command({
 	className,

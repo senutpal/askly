@@ -1,8 +1,8 @@
 "use client";
 
 import * as TabsPrimitive from "@radix-ui/react-tabs";
-import { cn } from "@workspace/ui";
 import type * as React from "react";
+import { cn } from "../lib/utils";
 
 function Tabs({
 	className,

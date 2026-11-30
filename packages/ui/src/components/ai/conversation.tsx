@@ -1,11 +1,11 @@
 "use client";
 
-import { cn } from "@workspace/ui";
-import { Button } from "@workspace/ui/components/button";
 import { ArrowDownIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 import { useCallback } from "react";
 import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom";
+import { cn } from "../../lib/utils";
+import { Button } from "../button";
 
 export type AIConversationProps = ComponentProps<typeof StickToBottom>;
 

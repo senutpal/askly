@@ -1,7 +1,9 @@
 "use client";
 
-import { Button, cn, ScrollArea, ScrollBar } from "@workspace/ui";
 import type { ComponentProps } from "react";
+import { cn } from "../../lib/utils";
+import { Button } from "../button";
+import { ScrollArea, ScrollBar } from "../scroll-area";
 
 export type AISuggestionsProps = ComponentProps<typeof ScrollArea>;
 

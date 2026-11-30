@@ -1,15 +1,5 @@
 "use client";
 
-import { cn } from "@workspace/ui";
-import { Button } from "@workspace/ui/components/button";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@workspace/ui/components/select";
-import { Textarea } from "@workspace/ui/components/textarea";
 import { Loader2Icon, SendIcon, SquareIcon, XIcon } from "lucide-react";
 import type {
 	ComponentProps,
@@ -17,6 +7,16 @@ import type {
 	KeyboardEventHandler,
 } from "react";
 import { Children, useCallback, useEffect, useRef } from "react";
+import { cn } from "../../lib/utils";
+import { Button } from "../button";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "../select";
+import { Textarea } from "../textarea";
 
 type UseAutoResizeTextareaProps = {
 	minHeight: number;

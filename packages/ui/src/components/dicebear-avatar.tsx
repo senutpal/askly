@@ -2,9 +2,9 @@
 
 import { glass } from "@dicebear/collection";
 import { createAvatar } from "@dicebear/core";
-import { cn } from "@workspace/ui";
-import { Avatar, AvatarImage } from "@workspace/ui/components/avatar";
 import { useMemo } from "react";
+import { cn } from "../lib/utils";
+import { Avatar, AvatarImage } from "./avatar";
 
 interface DicebearAvatarProps {
 	seed: string;

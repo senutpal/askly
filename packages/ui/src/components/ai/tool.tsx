@@ -1,13 +1,6 @@
 "use client";
 
 import {
-	Badge,
-	Collapsible,
-	CollapsibleContent,
-	CollapsibleTrigger,
-	cn,
-} from "@workspace/ui";
-import {
 	CheckCircleIcon,
 	ChevronDownIcon,
 	CircleIcon,
@@ -16,6 +9,13 @@ import {
 	XCircleIcon,
 } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import { cn } from "../../lib/utils";
+import { Badge } from "../badge";
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from "../collapsible";
 
 export type AIToolStatus = "pending" | "running" | "completed" | "error";
 

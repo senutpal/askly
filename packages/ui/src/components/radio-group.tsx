@@ -1,9 +1,9 @@
 "use client";
 
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
-import { cn } from "@workspace/ui";
 import { CircleIcon } from "lucide-react";
 import type * as React from "react";
+import { cn } from "../lib/utils";
 
 function RadioGroup({
 	className,

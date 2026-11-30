@@ -1,9 +1,9 @@
 "use client";
 
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
-import { cn } from "@workspace/ui";
 import { CheckIcon } from "lucide-react";
 import type * as React from "react";
+import { cn } from "../lib/utils";
 
 function Checkbox({
 	className,

@@ -1,7 +1,5 @@
 "use client";
 
-import { cn } from "@workspace/ui";
-import { Button } from "@workspace/ui/components/button";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
 import {
@@ -12,6 +10,8 @@ import {
 	useMemo,
 	useState,
 } from "react";
+import { cn } from "../../lib/utils";
+import { Button } from "../button";
 
 type AIBranchContextType = {
 	currentBranch: number;
