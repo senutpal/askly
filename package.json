@@ -12,6 +12,7 @@
 		"check": "pnpm lint && pnpm typecheck",
 		"check:positioning": "node scripts/check-positioning",
 		"check:secrets": "node scripts/check-secrets.mjs",
+		"check:file-size": "node scripts/check-file-size",
 		"check:freeze": "node scripts/check-freeze",
 		"setup:hooks": "git config core.hooksPath scripts/hooks"
 	},
