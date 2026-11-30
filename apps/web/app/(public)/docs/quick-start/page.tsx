@@ -8,6 +8,6 @@ export const metadata: Metadata = {
 	alternates: { canonical: `${PUBLIC_APP_ORIGIN}/docs/quick-start` },
 };
 
-export default function ArchitecturePage() {
+export default function QuickStartPage() {
 	return <QuickStartView />;
 }

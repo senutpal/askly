@@ -8,6 +8,6 @@ export const metadata: Metadata = {
 	alternates: { canonical: `${PUBLIC_APP_ORIGIN}/docs/features` },
 };
 
-export default function ArchitecturePage() {
+export default function FeaturesPage() {
 	return <FeaturesView />;
 }
