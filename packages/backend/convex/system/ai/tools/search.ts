@@ -1,15 +1,9 @@
 import { createTool } from "@convex-dev/agent";
-import { generateText } from "ai";
 import z from "zod";
 import { internal } from "../../../_generated/api";
 import { isPublicKnowledge } from "../../../lib/knowledgeVisibility";
-import { buildRagContext, validateRagAnswer } from "../../../lib/ragSafety";
-import { supportAgent } from "../agents/supportAgent";
-import { getOrganizationLanguageModel } from "../config";
-import {
-	SEARCH_INTERPRETER_PROMPT,
-	SEARCH_NO_ANSWER_MESSAGE,
-} from "../constants";
+import { buildRagContext } from "../../../lib/ragSafety";
+import { SEARCH_NO_ANSWER_MESSAGE } from "../constants";
 import { createOrganizationRAG } from "../rag";
 
 const PUBLIC_SEARCH_FETCH_LIMIT = 20;
@@ -37,8 +31,10 @@ export const search = createTool({
 			return "Conversation not found";
 		}
 
-		const orgId = conversation.organizationId;
-		const { rag, namespace } = await createOrganizationRAG(ctx, orgId);
+		const { rag, namespace } = await createOrganizationRAG(
+			ctx,
+			conversation.organizationId,
+		);
 
 		const searchResult = await rag.search(ctx, {
 			namespace,
@@ -51,47 +47,16 @@ export const search = createTool({
 			.slice(0, PUBLIC_SEARCH_RESULT_LIMIT);
 
 		if (publicEntries.length === 0) {
-			await supportAgent.saveMessage(ctx, {
-				threadId: ctx.threadId,
-				message: { role: "assistant", content: SEARCH_NO_ANSWER_MESSAGE },
-			});
 			return SEARCH_NO_ANSWER_MESSAGE;
 		}
 
-		const { contextText, canaries } = buildRagContext(
+		const { contextText } = buildRagContext(
 			publicEntries
 				.map((entry) => entry.title)
 				.filter((title): title is string => Boolean(title)),
 			publicEntries.map((entry) => entry.text).join("\n\n---\n\n"),
 		);
 
-		const { model } = await getOrganizationLanguageModel(ctx, orgId);
-
-		const response = await generateText({
-			model,
-			messages: [
-				{
-					role: "system",
-					content: SEARCH_INTERPRETER_PROMPT,
-				},
-				{
-					role: "user",
-					content: `User asked: "${args.query}"\n\nSearch Results:\n${contextText}`,
-				},
-			],
-		});
-
-		const answer =
-			validateRagAnswer(response.text, canaries) ?? SEARCH_NO_ANSWER_MESSAGE;
-
-		await supportAgent.saveMessage(ctx, {
-			threadId: ctx.threadId,
-			message: {
-				role: "assistant",
-				content: answer,
-			},
-		});
-
-		return answer;
+		return contextText;
 	},
 });
