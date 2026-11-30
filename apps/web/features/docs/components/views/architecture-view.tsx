@@ -7,21 +7,15 @@ import {
 	Globe,
 	Layers,
 	LayoutDashboard,
-	Lock,
 	MessageSquare,
 	Search,
 	Server,
-	Share2,
-	ShieldCheck,
 	Workflow,
 	Zap,
 } from "lucide-react";
+import { InfoCard, StepCard } from "../cards";
 import { DocLayout } from "../doc-layout";
-import { ComponentCard } from "../shared/component-card";
-import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
-import { SectionHeading } from "../shared/section-heading";
-import { StepItem } from "../shared/step-item";
-import { TechStackCard } from "../shared/tech-stack-card";
+import { ArchitectureSecuritySection } from "./architecture-security-section";
 
 const asciiDiagram = `┌─────────────────────────────────────────────────────────────┐
 │                    User's Website                           │
@@ -65,29 +59,36 @@ export const ArchitectureView = () => {
 		>
 			<div className="space-y-24">
 				<section>
-					<SectionHeading icon={Layers}>High-Level Overview</SectionHeading>
+					<InfoCard variant="heading" icon={Layers}>
+						High-Level Overview
+					</InfoCard>
 					<p className="text-zinc-600 dark:text-zinc-400 mb-6 leading-relaxed">
 						Askly is engineered as a modern, scalable monorepo comprising three
 						distinct applications unified by a serverless backend. The
 						architecture prioritizes type safety, real-time performance, and
 						strict separation of concerns.
 					</p>
-					<EnhancedCodeBlock
+					<InfoCard
+						variant="code"
 						code={asciiDiagram}
 						filename="system-architecture.txt"
 					/>
 				</section>
 
 				<section>
-					<SectionHeading icon={Code2}>Core Components</SectionHeading>
+					<InfoCard variant="heading" icon={Code2}>
+						Core Components
+					</InfoCard>
 					<div className="grid md:grid-cols-2 gap-6">
-						<ComponentCard
+						<InfoCard
+							variant="component"
 							title="Embed Script"
 							desc="Lightweight Vite build that injects the widget via iframe. Handles parent-window communication and configuration."
 							icon={Globe}
 							items={["apps/embed", "~10KB gzipped", "Zero-dependency"]}
 						/>
-						<ComponentCard
+						<InfoCard
+							variant="component"
 							title="Widget App"
 							desc="The consumer-facing chat interface loaded inside the iframe. Optimized for high interactivity and streaming responses."
 							icon={MessageSquare}
@@ -97,13 +98,15 @@ export const ArchitectureView = () => {
 								"Vapi Voice Integration",
 							]}
 						/>
-						<ComponentCard
+						<InfoCard
+							variant="component"
 							title="Web Dashboard"
 							desc="Administrative interface for managing organizations, knowledge bases, and monitoring conversations."
 							icon={LayoutDashboard}
 							items={["apps/web", "Recharts Analytics", "Settings Management"]}
 						/>
-						<ComponentCard
+						<InfoCard
+							variant="component"
 							title="Convex Backend"
 							desc="Serverless backend handling database operations, vector search, and third-party API orchestration."
 							icon={Server}
@@ -117,48 +120,54 @@ export const ArchitectureView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={ArrowRightLeft}>
+					<InfoCard variant="heading" icon={ArrowRightLeft}>
 						Data Flow Lifecycle
-					</SectionHeading>
+					</InfoCard>
 					<div className="mt-8">
-						<StepItem number="01" title="User Interaction">
+						<StepCard variant="timeline" number="01" title="User Interaction">
 							<p>
 								The user types a message in the Widget interface. The client
 								performs an optimistic update to show the message immediately
 								while sending a mutation to the Convex backend.
 							</p>
-						</StepItem>
+						</StepCard>
 
-						<StepItem number="02" title="Context Retrieval (RAG)">
+						<StepCard
+							variant="timeline"
+							number="02"
+							title="Context Retrieval (RAG)"
+						>
 							<p>
 								The backend receives the message and generates a vector
 								embedding. It performs a cosine similarity search against the
 								stored knowledge base chunks to retrieve relevant institutional
 								context.
 							</p>
-						</StepItem>
+						</StepCard>
 
-						<StepItem number="03" title="AI Generation">
+						<StepCard variant="timeline" number="03" title="AI Generation">
 							<p>
 								The retrieved context, along with conversation history, is
 								injected into the system prompt. This payload is sent to Google
 								Gemini to generate a response grounded in the provided data.
 							</p>
-						</StepItem>
+						</StepCard>
 
-						<StepItem number="04" title="Real-time Sync">
+						<StepCard variant="timeline" number="04" title="Real-time Sync">
 							<p>
 								The AI response is streamed back to Convex, which pushes updates
 								to the Widget via WebSockets. Simultaneously, the Dashboard
 								receives these updates via reactive queries, allowing admins to
 								monitor the chat in real-time.
 							</p>
-						</StepItem>
+						</StepCard>
 					</div>
 				</section>
 
 				<section>
-					<SectionHeading icon={Database}>RAG System Internals</SectionHeading>
+					<InfoCard variant="heading" icon={Database}>
+						RAG System Internals
+					</InfoCard>
 					<div className="bg-zinc-50 dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-1">
 						<div className="grid divide-y md:divide-y-0 md:divide-x divide-zinc-200 dark:divide-zinc-800 md:grid-cols-3">
 							<div className="p-6">
@@ -196,9 +205,12 @@ export const ArchitectureView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={Cpu}>Technology Stack</SectionHeading>
+					<InfoCard variant="heading" icon={Cpu}>
+						Technology Stack
+					</InfoCard>
 					<div className="grid md:grid-cols-2 gap-6">
-						<TechStackCard
+						<InfoCard
+							variant="stack"
 							title="Frontend"
 							items={[
 								{ label: "Next.js 15", desc: "App Router framework" },
@@ -207,7 +219,8 @@ export const ArchitectureView = () => {
 								{ label: "Jotai", desc: "Atomic state management" },
 							]}
 						/>
-						<TechStackCard
+						<InfoCard
+							variant="stack"
 							title="Backend & AI"
 							items={[
 								{ label: "Convex", desc: "Serverless backend & database" },
@@ -216,61 +229,6 @@ export const ArchitectureView = () => {
 								{ label: "Clerk", desc: "Authentication & User Management" },
 							]}
 						/>
-					</div>
-				</section>
-
-				<section>
-					<SectionHeading icon={ShieldCheck}>
-						Security & Isolation
-					</SectionHeading>
-					<div className="grid md:grid-cols-2 gap-6">
-						<div className="p-6 rounded-2xl border border-zinc-200 bg-zinc-50/50 dark:bg-zinc-900/20 dark:border-zinc-800">
-							<div className="flex items-center gap-2 mb-4">
-								<Share2 className="w-5 h-5 text-zinc-900 dark:text-white" />
-								<h4 className="font-medium text-zinc-900 dark:text-white">
-									Multi-Tenancy
-								</h4>
-							</div>
-							<p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4 leading-relaxed">
-								Data isolation is enforced at the database query level. Every
-								operation requires an Organization ID, ensuring complete
-								separation of data between different organizations.
-							</p>
-							<ul className="space-y-2 text-sm text-zinc-500">
-								<li className="flex gap-2">
-									<div className="w-4 h-4 text-green-500">✓</div> Isolated
-									knowledge bases
-								</li>
-								<li className="flex gap-2">
-									<div className="w-4 h-4 text-green-500">✓</div> Separate
-									analytics pipelines
-								</li>
-							</ul>
-						</div>
-
-						<div className="p-6 rounded-2xl border border-zinc-200 bg-zinc-50/50 dark:bg-zinc-900/20 dark:border-zinc-800">
-							<div className="flex items-center gap-2 mb-4">
-								<Lock className="w-5 h-5 text-zinc-900 dark:text-white" />
-								<h4 className="font-medium text-zinc-900 dark:text-white">
-									Security Standards
-								</h4>
-							</div>
-							<p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4 leading-relaxed">
-								All communications are encrypted via TLS. Authentication is
-								handled via Clerk JWTs, and sensitive configuration is encrypted
-								at rest using AES-256-GCM.
-							</p>
-							<ul className="space-y-2 text-sm text-zinc-500">
-								<li className="flex gap-2">
-									<div className="w-4 h-4 text-green-500">✓</div> Zod schema
-									validation
-								</li>
-								<li className="flex gap-2">
-									<div className="w-4 h-4 text-green-500">✓</div> Row-level
-									security policies
-								</li>
-							</ul>
-						</div>
 					</div>
 				</section>
 
@@ -290,6 +248,7 @@ export const ArchitectureView = () => {
 						</div>
 					</div>
 				</div>
+				<ArchitectureSecuritySection />
 			</div>
 		</DocLayout>
 	);

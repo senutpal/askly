@@ -19,10 +19,8 @@ import {
 	Zap,
 } from "lucide-react";
 import Link from "next/link";
+import { FeatureCard, InfoCard } from "../cards";
 import { DocLayout } from "../doc-layout";
-import { FeatureCard } from "../shared/feature-card";
-import { SectionHeading } from "../shared/section-heading";
-import { TechSpecItem } from "../shared/tech-spec-item";
 
 export const FeaturesView = () => {
 	return (
@@ -32,9 +30,12 @@ export const FeaturesView = () => {
 		>
 			<div className="space-y-24 pb-10">
 				<section>
-					<SectionHeading icon={Users}>User Experience</SectionHeading>
+					<InfoCard variant="heading" icon={Users}>
+						User Experience
+					</InfoCard>
 					<div className="grid gap-6 md:grid-cols-2">
 						<FeatureCard
+							variant="points"
 							title="24/7 Instant Support"
 							description="Eliminate queue times. Askly provides immediate answers to user queries regardless of office hours or holidays."
 							icon={Clock}
@@ -45,6 +46,7 @@ export const FeaturesView = () => {
 							]}
 						/>
 						<FeatureCard
+							variant="points"
 							title="Multilingual Voice & Chat"
 							description="Break language barriers with real-time translation and voice synthesis in English, Hindi, and regional languages."
 							icon={Languages}
@@ -55,6 +57,7 @@ export const FeaturesView = () => {
 							]}
 						/>
 						<FeatureCard
+							variant="points"
 							title="Cross-Platform Access"
 							description="A unified experience across all devices. Whether on a library desktop or a mobile phone on the go."
 							icon={Smartphone}
@@ -65,6 +68,7 @@ export const FeaturesView = () => {
 							]}
 						/>
 						<FeatureCard
+							variant="points"
 							title="Context-Aware AI"
 							description="Askly remembers the conversation flow, allowing for natural follow-up questions without repeating context."
 							icon={BrainCircuit}
@@ -78,11 +82,12 @@ export const FeaturesView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={ShieldCheck}>
+					<InfoCard variant="heading" icon={ShieldCheck}>
 						Administrative Control
-					</SectionHeading>
+					</InfoCard>
 					<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 						<FeatureCard
+							variant="points"
 							title="Real-Time Dashboard"
 							description="Monitor support activity with live conversation tracking and query volume metrics."
 							icon={Activity}
@@ -93,6 +98,7 @@ export const FeaturesView = () => {
 							]}
 						/>
 						<FeatureCard
+							variant="points"
 							title="Knowledge Base"
 							description="Ingest institutional data via PDFs and website crawling to ground AI responses in truth."
 							icon={Library}
@@ -103,6 +109,7 @@ export const FeaturesView = () => {
 							]}
 						/>
 						<FeatureCard
+							variant="points"
 							title="Smart Escalation"
 							description="Seamlessly hand off complex or sensitive queries to human staff with full context."
 							icon={ArrowUpRight}
@@ -113,6 +120,7 @@ export const FeaturesView = () => {
 							]}
 						/>
 						<FeatureCard
+							variant="points"
 							title="Deep Analytics"
 							description="Identify knowledge gaps and peak times to optimize administrative resources."
 							icon={BarChart3}
@@ -123,6 +131,7 @@ export const FeaturesView = () => {
 							]}
 						/>
 						<FeatureCard
+							variant="points"
 							title="Multi-Tenancy"
 							description="Manage multiple teams or departments with isolated data environments via Clerk."
 							icon={Building2}
@@ -133,6 +142,7 @@ export const FeaturesView = () => {
 							]}
 						/>
 						<FeatureCard
+							variant="points"
 							title="Widget Studio"
 							description="Customize the look and feel of the chat interface to match your organization's branding."
 							icon={Settings2}
@@ -146,25 +156,31 @@ export const FeaturesView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={Cpu}>Technical Architecture</SectionHeading>
+					<InfoCard variant="heading" icon={Cpu}>
+						Technical Architecture
+					</InfoCard>
 					<div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/30 dark:bg-zinc-900/10 p-2">
 						<div className="grid md:grid-cols-2 gap-2">
-							<TechSpecItem
+							<InfoCard
+								variant="spec"
 								title="Real-Time Sync"
 								description="Powered by Convex Websockets for sub-millisecond message delivery without polling."
 								icon={Zap}
 							/>
-							<TechSpecItem
+							<InfoCard
+								variant="spec"
 								title="Modern Interface"
 								description="Built with Next.js 15, React 19, and Tailwind CSS for best-in-class performance."
 								icon={Palette}
 							/>
-							<TechSpecItem
+							<InfoCard
+								variant="spec"
 								title="Universal Embed"
 								description="Zero-config script tag deployment compatible with WordPress, Drupal, and React apps."
 								icon={Code2}
 							/>
-							<TechSpecItem
+							<InfoCard
+								variant="spec"
 								title="Serverless Scale"
 								description="Auto-scaling backend infrastructure handles thousands of concurrent sessions."
 								icon={Server}

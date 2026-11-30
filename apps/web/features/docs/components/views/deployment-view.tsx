@@ -7,10 +7,8 @@ import {
 	Settings,
 	ShieldCheck,
 } from "lucide-react";
+import { InfoCard, NoticeCard } from "../cards";
 import { DocLayout } from "../doc-layout";
-import { Callout } from "../shared/callout";
-import { ChecklistCard } from "../shared/checklist-card";
-import { SectionHeading } from "../shared/section-heading";
 import { DeploymentPipelineSection } from "./deployment-pipeline-section";
 
 export const DeploymentView = () => {
@@ -27,19 +25,19 @@ export const DeploymentView = () => {
 						but you can use any hosting platform that supports Next.js.
 					</p>
 
-					<Callout variant="info">
+					<NoticeCard variant="callout" tone="info">
 						<strong>Deployment Order:</strong> Always deploy the Convex backend
 						first, then the web apps. This ensures database and API endpoints
 						are available when apps start.
-					</Callout>
+					</NoticeCard>
 				</section>
 
 				<DeploymentPipelineSection />
 
 				<section>
-					<SectionHeading icon={ShieldCheck}>
+					<InfoCard variant="heading" icon={ShieldCheck}>
 						Post-Deployment Verification
-					</SectionHeading>
+					</InfoCard>
 					<div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
 						{[
 							{
@@ -78,14 +76,15 @@ export const DeploymentView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={FileCode}>
+					<InfoCard variant="heading" icon={FileCode}>
 						Environment Variables Checklist
-					</SectionHeading>
+					</InfoCard>
 					<p className="mb-8 text-zinc-600 dark:text-zinc-400">
 						Ensure these keys are present in your production configuration.
 					</p>
 					<div className="grid md:grid-cols-3 gap-6">
-						<ChecklistCard
+						<InfoCard
+							variant="checklist"
 							title="Web Dashboard"
 							items={[
 								"NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
@@ -95,11 +94,13 @@ export const DeploymentView = () => {
 								"CONVEX_DEPLOY_KEY",
 							]}
 						/>
-						<ChecklistCard
+						<InfoCard
+							variant="checklist"
 							title="Widget App"
 							items={["NEXT_PUBLIC_CONVEX_URL"]}
 						/>
-						<ChecklistCard
+						<InfoCard
+							variant="checklist"
 							title="Convex Backend"
 							items={[
 								"CLERK_JWT_ISSUER_DOMAIN",
@@ -113,9 +114,9 @@ export const DeploymentView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={GitBranch}>
+					<InfoCard variant="heading" icon={GitBranch}>
 						Continuous Deployment
-					</SectionHeading>
+					</InfoCard>
 					<div className="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/20">
 						<div className="flex flex-col md:flex-row gap-8">
 							<div className="flex-1">

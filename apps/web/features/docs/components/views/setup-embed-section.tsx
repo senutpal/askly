@@ -1,11 +1,12 @@
 import { Code2, Globe } from "lucide-react";
 import { envExamples } from "../../config/content";
-import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
-import { SectionHeading } from "../shared/section-heading";
+import { InfoCard } from "../cards";
 
 export const SetupEmbedSection = () => (
 	<section>
-		<SectionHeading icon={Code2}>Embed Script</SectionHeading>
+		<InfoCard variant="heading" icon={Code2}>
+			Embed Script
+		</InfoCard>
 		<p className="mb-4 text-zinc-600 dark:text-zinc-400">
 			Create{" "}
 			<code className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-sm font-mono">
@@ -13,9 +14,9 @@ export const SetupEmbedSection = () => (
 			</code>
 			:
 		</p>
-		<EnhancedCodeBlock
+		<InfoCard
+			variant="code"
 			code={envExamples.embed}
-			language="bash"
 			filename="apps/embed/.env"
 		/>
 

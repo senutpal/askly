@@ -3,8 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ModeToggle } from "@/components/mode-toggle";
 import { documentationNavigation } from "../../config/navigation";
-import { BentoCard } from "../landing/bento-card";
-import { SectionLink } from "../landing/section-link";
+import { LinkCard } from "../cards";
 
 export const DocsLandingView = () => {
 	return (
@@ -64,9 +63,9 @@ export const DocsLandingView = () => {
 				</div>
 
 				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-[minmax(200px,auto)]">
-					<BentoCard
+					<LinkCard
+						variant="bento"
 						className="md:col-span-2 lg:col-span-1 lg:row-span-2"
-						delay={0.3}
 					>
 						<div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400">
 							<Rocket className="h-6 w-6" />
@@ -78,15 +77,19 @@ export const DocsLandingView = () => {
 						</p>
 						<div className="space-y-1">
 							{documentationNavigation[0]?.sections.map((section) => (
-								<SectionLink key={section.href} section={section} />
+								<LinkCard
+									variant="section"
+									key={section.href}
+									section={section}
+								/>
 							))}
 						</div>
-					</BentoCard>
+					</LinkCard>
 
-					{documentationNavigation.slice(1).map((group, idx) => (
-						<BentoCard
+					{documentationNavigation.slice(1).map((group) => (
+						<LinkCard
+							variant="bento"
 							key={group.group}
-							delay={0.3 + idx * 0.1}
 							className="flex flex-col"
 						>
 							<div className="flex items-center gap-3 mb-6 border-b border-zinc-100 pb-4 dark:border-white/5">
@@ -94,10 +97,14 @@ export const DocsLandingView = () => {
 							</div>
 							<div className="flex-1 space-y-1">
 								{group.sections.map((section) => (
-									<SectionLink key={section.href} section={section} />
+									<LinkCard
+										variant="section"
+										key={section.href}
+										section={section}
+									/>
 								))}
 							</div>
-						</BentoCard>
+						</LinkCard>
 					))}
 				</div>
 			</main>

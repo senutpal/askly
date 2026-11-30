@@ -17,11 +17,8 @@ import {
 	Zap,
 } from "lucide-react";
 import Link from "next/link";
+import { FeatureCard, InfoCard, NoticeCard } from "../cards";
 import { DocLayout } from "../doc-layout";
-import { InfoCard } from "../shared/info-card";
-import { ProblemCard } from "../shared/problem-card";
-import { SectionHeading } from "../shared/section-heading";
-import { TechStackItem } from "../shared/tech-stack-item";
 
 export const IntroductionView = () => {
 	return (
@@ -57,24 +54,30 @@ export const IntroductionView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={FileText}>The Challenge</SectionHeading>
+					<InfoCard variant="heading" icon={FileText}>
+						The Challenge
+					</InfoCard>
 					<div className="grid md:grid-cols-2 gap-4">
-						<ProblemCard
+						<NoticeCard
+							variant="problem"
 							icon={Languages}
 							title="Language Barriers"
 							description="Most support systems only handle one language, creating accessibility gaps for users comfortable in regional dialects."
 						/>
-						<ProblemCard
+						<NoticeCard
+							variant="problem"
 							icon={FileText}
 							title="Information Silos"
 							description="Critical data is locked inside PDFs and internal documents, making it difficult for people to find specific answers quickly."
 						/>
-						<ProblemCard
+						<NoticeCard
+							variant="problem"
 							icon={MessageCircle}
 							title="Repetitive Strain"
 							description="Administrative staff spend hours answering the same FAQ questions daily, leading to operational bottlenecks."
 						/>
-						<ProblemCard
+						<NoticeCard
+							variant="problem"
 							icon={Clock}
 							title="Limited Availability"
 							description="Questions don't stop at 5 PM, but offices do. This creates long turnaround times for simple answers."
@@ -83,31 +86,33 @@ export const IntroductionView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={Sparkles}>The Solution</SectionHeading>
+					<InfoCard variant="heading" icon={Sparkles}>
+						The Solution
+					</InfoCard>
 					<div className="grid md:grid-cols-2 gap-6 mb-8">
 						<InfoCard
+							variant="intro"
 							title="Multilingual Intelligence"
 							description="Instant translation and response in Hindi, Tamil, Telugu, and more. Users speak naturally; Askly understands perfectly."
 							icon={Globe}
-							delay={0.1}
 						/>
 						<InfoCard
+							variant="intro"
 							title="Context-Aware RAG"
 							description="Powered by Convex vector search, Askly retrieves precise answers from your uploaded documents, policies, and guidelines."
 							icon={BrainCircuit}
-							delay={0.2}
 						/>
 						<InfoCard
+							variant="intro"
 							title="Voice & Text Interface"
 							description="Seamless Vapi integration allows for real-time voice conversations, making support accessible to visually impaired users."
 							icon={Mic}
-							delay={0.3}
 						/>
 						<InfoCard
+							variant="intro"
 							title="Smart Escalation"
 							description="When queries get too complex, the AI gracefully hands off the conversation context to human staff members."
 							icon={ArrowUpRight}
-							delay={0.4}
 						/>
 					</div>
 
@@ -128,7 +133,9 @@ export const IntroductionView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={Zap}>Core Capabilities</SectionHeading>
+					<InfoCard variant="heading" icon={Zap}>
+						Core Capabilities
+					</InfoCard>
 					<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
 						{[
 							{
@@ -181,9 +188,12 @@ export const IntroductionView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={Workflow}>Modern Architecture</SectionHeading>
+					<InfoCard variant="heading" icon={Workflow}>
+						Modern Architecture
+					</InfoCard>
 					<div className="grid md:grid-cols-3 gap-6">
-						<TechStackItem
+						<FeatureCard
+							variant="stack-category"
 							category="Frontend"
 							items={[
 								"Next.js 15 (React 19)",
@@ -192,7 +202,8 @@ export const IntroductionView = () => {
 								"Shadcn/UI",
 							]}
 						/>
-						<TechStackItem
+						<FeatureCard
+							variant="stack-category"
 							category="Backend & AI"
 							items={[
 								"Convex (Serverless)",
@@ -201,7 +212,8 @@ export const IntroductionView = () => {
 								"LangChain",
 							]}
 						/>
-						<TechStackItem
+						<FeatureCard
+							variant="stack-category"
 							category="DevOps"
 							items={[
 								"Turborepo Monorepo",

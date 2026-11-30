@@ -10,12 +10,8 @@ import {
 	Terminal,
 } from "lucide-react";
 import Link from "next/link";
+import { FeatureCard, InfoCard, LinkCard, NoticeCard } from "../cards";
 import { DocLayout } from "../doc-layout";
-import { ActionCard } from "../shared/action-card";
-import { ChecklistItem } from "../shared/checklist-item";
-import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
-import { SectionHeading } from "../shared/section-heading";
-import { SolutionCard } from "../shared/solution-card";
 
 export const TroubleshootingView = () => {
 	return (
@@ -25,16 +21,22 @@ export const TroubleshootingView = () => {
 		>
 			<div className="space-y-24">
 				<section>
-					<SectionHeading icon={Terminal}>Installation Issues</SectionHeading>
+					<InfoCard variant="heading" icon={Terminal}>
+						Installation Issues
+					</InfoCard>
 					<div className="grid md:grid-cols-1 gap-6">
-						<SolutionCard title="pnpm command not found">
+						<NoticeCard variant="solution" title="pnpm command not found">
 							<p className="mb-2">
 								The system cannot locate the package manager.
 							</p>
-							<EnhancedCodeBlock code="npm install -g pnpm" />
-						</SolutionCard>
+							<InfoCard variant="code" code="npm install -g pnpm" />
+						</NoticeCard>
 
-						<SolutionCard title="Node version mismatch" severity="warning">
+						<NoticeCard
+							variant="solution"
+							title="Node version mismatch"
+							severity="warning"
+						>
 							<p className="mb-2">
 								This project requires Node.js{" "}
 								<span className="font-mono font-medium text-zinc-900 dark:text-zinc-200">
@@ -42,17 +44,17 @@ export const TroubleshootingView = () => {
 								</span>{" "}
 								or higher.
 							</p>
-							<EnhancedCodeBlock code="nvm install 20&#10;nvm use 20" />
-						</SolutionCard>
+							<InfoCard variant="code" code="nvm install 20&#10;nvm use 20" />
+						</NoticeCard>
 					</div>
 				</section>
 
 				<section>
-					<SectionHeading icon={Settings}>
+					<InfoCard variant="heading" icon={Settings}>
 						Environment Configuration
-					</SectionHeading>
+					</InfoCard>
 					<div className="grid md:grid-cols-2 gap-6">
-						<SolutionCard title="Missing Convex URL">
+						<NoticeCard variant="solution" title="Missing Convex URL">
 							<p className="mb-4 leading-relaxed">
 								The application cannot connect to the backend. Ensure the
 								variable is defined in your local environment file.
@@ -63,96 +65,112 @@ export const TroubleshootingView = () => {
 							<p className="mt-4 text-xs italic opacity-70">
 								Restart the dev server after changing .env files.
 							</p>
-						</SolutionCard>
+						</NoticeCard>
 
-						<SolutionCard title="Clerk Auth Failed">
+						<NoticeCard variant="solution" title="Clerk Auth Failed">
 							<p className="mb-4 leading-relaxed">
 								Authentication errors usually stem from mismatched API keys or
 								incorrect callback configurations.
 							</p>
 							<div className="space-y-2">
-								<ChecklistItem>Verify keys match Clerk dashboard</ChecklistItem>
-								<ChecklistItem>Check allowed callback URLs</ChecklistItem>
+								<FeatureCard variant="bullet">
+									Verify keys match Clerk dashboard
+								</FeatureCard>
+								<FeatureCard variant="bullet">
+									Check allowed callback URLs
+								</FeatureCard>
 							</div>
-						</SolutionCard>
+						</NoticeCard>
 					</div>
 				</section>
 
 				<section>
-					<SectionHeading icon={Bug}>Widget Behavior</SectionHeading>
+					<InfoCard variant="heading" icon={Bug}>
+						Widget Behavior
+					</InfoCard>
 					<div className="grid md:grid-cols-2 gap-6">
-						<SolutionCard title="Widget Not Appearing">
+						<NoticeCard variant="solution" title="Widget Not Appearing">
 							<div className="space-y-2 mt-2">
-								<ChecklistItem>
+								<FeatureCard variant="bullet">
 									Check browser console for red errors
-								</ChecklistItem>
-								<ChecklistItem>Verify Organization ID is correct</ChecklistItem>
-								<ChecklistItem>
+								</FeatureCard>
+								<FeatureCard variant="bullet">
+									Verify Organization ID is correct
+								</FeatureCard>
+								<FeatureCard variant="bullet">
 									Clear browser cache and local storage
-								</ChecklistItem>
+								</FeatureCard>
 							</div>
-						</SolutionCard>
+						</NoticeCard>
 
-						<SolutionCard title="Messages Not Sending">
+						<NoticeCard variant="solution" title="Messages Not Sending">
 							<div className="space-y-2 mt-2">
-								<ChecklistItem>Verify Convex backend is running</ChecklistItem>
-								<ChecklistItem>
+								<FeatureCard variant="bullet">
+									Verify Convex backend is running
+								</FeatureCard>
+								<FeatureCard variant="bullet">
 									Check{" "}
 									<code className="text-xs bg-zinc-100 dark:bg-zinc-800 px-1 rounded">
 										NEXT_PUBLIC_CONVEX_URL
 									</code>
-								</ChecklistItem>
-								<ChecklistItem>
+								</FeatureCard>
+								<FeatureCard variant="bullet">
 									Review network tab for 500/404 errors
-								</ChecklistItem>
+								</FeatureCard>
 							</div>
-						</SolutionCard>
+						</NoticeCard>
 					</div>
 				</section>
 
 				<section>
-					<SectionHeading icon={Server}>Build & Deploy</SectionHeading>
+					<InfoCard variant="heading" icon={Server}>
+						Build & Deploy
+					</InfoCard>
 					<div className="space-y-6">
-						<SolutionCard title="TypeScript Errors">
+						<NoticeCard variant="solution" title="TypeScript Errors">
 							<p className="mb-2">
 								Run the type checker locally before pushing to catch
 								inconsistencies.
 							</p>
-							<EnhancedCodeBlock code="pnpm typecheck&#10;pnpm build" />
-						</SolutionCard>
+							<InfoCard variant="code" code="pnpm typecheck&#10;pnpm build" />
+						</NoticeCard>
 
-						<SolutionCard title="Vercel Deployment Failed">
+						<NoticeCard variant="solution" title="Vercel Deployment Failed">
 							<div className="grid md:grid-cols-2 gap-4 mt-2">
-								<ChecklistItem>
+								<FeatureCard variant="bullet">
 									Check Environment Variables in Vercel Settings
-								</ChecklistItem>
-								<ChecklistItem>
+								</FeatureCard>
+								<FeatureCard variant="bullet">
 									Verify Build Command is{" "}
 									<code className="text-xs bg-zinc-100 dark:bg-zinc-800 px-1 rounded">
 										pnpm build
 									</code>
-								</ChecklistItem>
-								<ChecklistItem>
+								</FeatureCard>
+								<FeatureCard variant="bullet">
 									Check Root Directory configuration
-								</ChecklistItem>
-								<ChecklistItem>
+								</FeatureCard>
+								<FeatureCard variant="bullet">
 									Review Build Logs for specific error stacks
-								</ChecklistItem>
+								</FeatureCard>
 							</div>
-						</SolutionCard>
+						</NoticeCard>
 					</div>
 				</section>
 
 				<section>
-					<SectionHeading icon={HelpCircle}>Need More Help?</SectionHeading>
+					<InfoCard variant="heading" icon={HelpCircle}>
+						Need More Help?
+					</InfoCard>
 					<div className="grid md:grid-cols-2 gap-4">
-						<ActionCard
+						<LinkCard
+							variant="action"
 							title="GitHub Issues"
 							desc="Search existing issues or report a new bug to the maintainers."
 							href="https://github.com/senutpal/askly/issues"
 							icon={FileWarning}
 						/>
-						<ActionCard
+						<LinkCard
+							variant="action"
 							title="Browser Console"
 							desc="Check F12 Developer Tools for specific error messages."
 							href="#"

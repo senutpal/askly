@@ -1,12 +1,12 @@
 import { Mic } from "lucide-react";
-import { AlertBox } from "../shared/alert-box";
-import { DetailedInfoCard } from "../shared/detailed-info-card";
-import { SectionHeading } from "../shared/section-heading";
+import { InfoCard, NoticeCard } from "../cards";
 
 export const CustomizationVoiceSection = () => (
 	<section>
-		<SectionHeading icon={Mic}>Voice Assistant</SectionHeading>
-		<DetailedInfoCard title="Vapi Integration" icon={Mic}>
+		<InfoCard variant="heading" icon={Mic}>
+			Voice Assistant
+		</InfoCard>
+		<InfoCard variant="detail" title="Vapi Integration" icon={Mic}>
 			<p className="mb-4">
 				Enable real-time voice conversations by connecting a Vapi assistant.
 				This adds a call button to the widget header.
@@ -28,10 +28,10 @@ export const CustomizationVoiceSection = () => (
 					</div>
 				</div>
 			</div>
-			<AlertBox type="warning">
+			<NoticeCard variant="alert" tone="warning">
 				Voice calls require an active Vapi subscription. The call button will
 				auto-hide if no ID is provided.
-			</AlertBox>
-		</DetailedInfoCard>
+			</NoticeCard>
+		</InfoCard>
 	</section>
 );

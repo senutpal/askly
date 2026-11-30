@@ -14,54 +14,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { codeExamples } from "../../config/content";
+import { FeatureCard, InfoCard, LinkCard, StepCard } from "../cards";
 import { DocLayout } from "../doc-layout";
-import { ActionCard } from "../shared/action-card";
-import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
-import { SectionHeading } from "../shared/section-heading";
-import { StepItem } from "../shared/step-item";
-
-const PrerequisiteCard = ({
-	title,
-	icon: Icon,
-	items,
-}: {
-	title: string;
-	icon: LucideIcon;
-	items: { label: string; sub?: string; href?: string }[];
-}) => (
-	<div className="p-6 rounded-2xl border border-zinc-200 bg-zinc-50/50 dark:bg-zinc-900/20 dark:border-zinc-800 backdrop-blur-sm transition-all duration-300">
-		<div className="flex items-center gap-2 mb-4 text-zinc-900 dark:text-white">
-			<Icon className="w-5 h-5" />
-			<h4 className="font-medium">{title}</h4>
-		</div>
-		<ul className="space-y-3">
-			{items.map((item) => (
-				<li
-					key={item.label}
-					className="flex items-start gap-3 text-sm text-zinc-600 dark:text-zinc-400"
-				>
-					<div className="mt-1 w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-600 shrink-0" />
-					<div className="flex flex-col">
-						<span className="font-medium text-zinc-900 dark:text-zinc-200">
-							{item.label}
-							{item.href && (
-								<a
-									href={item.href}
-									target="_blank"
-									rel="noopener"
-									className="ml-1 text-blue-600 hover:underline dark:text-blue-400"
-								>
-									↗
-								</a>
-							)}
-						</span>
-						{item.sub && <span className="text-xs opacity-70">{item.sub}</span>}
-					</div>
-				</li>
-			))}
-		</ul>
-	</div>
-);
 
 export const QuickStartView = () => {
 	return (
@@ -71,9 +25,12 @@ export const QuickStartView = () => {
 		>
 			<div className="space-y-24">
 				<section>
-					<SectionHeading icon={Terminal}>System Requirements</SectionHeading>
+					<InfoCard variant="heading" icon={Terminal}>
+						System Requirements
+					</InfoCard>
 					<div className="grid md:grid-cols-2 gap-6">
-						<PrerequisiteCard
+						<FeatureCard
+							variant="prereq"
 							title="Environment"
 							icon={Cpu}
 							items={[
@@ -94,7 +51,8 @@ export const QuickStartView = () => {
 								},
 							]}
 						/>
-						<PrerequisiteCard
+						<FeatureCard
+							variant="prereq"
 							title="Services & Keys"
 							icon={Key}
 							items={[
@@ -115,16 +73,25 @@ export const QuickStartView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={Code2}>Installation</SectionHeading>
+					<InfoCard variant="heading" icon={Code2}>
+						Installation
+					</InfoCard>
 					<div className="mt-8">
-						<StepItem number="01" title="Clone Repository">
+						<StepCard variant="timeline" number="01" title="Clone Repository">
 							<p className="mb-4">
 								Start by cloning the monorepo to your local machine.
 							</p>
-							<EnhancedCodeBlock code={codeExamples.installCommands.clone} />
-						</StepItem>
+							<InfoCard
+								variant="code"
+								code={codeExamples.installCommands.clone}
+							/>
+						</StepCard>
 
-						<StepItem number="02" title="Install Dependencies">
+						<StepCard
+							variant="timeline"
+							number="02"
+							title="Install Dependencies"
+						>
 							<p className="mb-4">
 								We use{" "}
 								<code className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-sm font-mono">
@@ -133,27 +100,35 @@ export const QuickStartView = () => {
 								for workspace management. This will install packages across all
 								applications.
 							</p>
-							<EnhancedCodeBlock code={codeExamples.installCommands.install} />
+							<InfoCard
+								variant="code"
+								code={codeExamples.installCommands.install}
+							/>
 							<div className="mt-4 p-4 rounded-lg bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 flex gap-3">
 								<AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
 								<p className="text-sm text-blue-700 dark:text-blue-300">
 									First installation may take a moment to cache dependencies.
 								</p>
 							</div>
-						</StepItem>
+						</StepCard>
 
-						<StepItem number="03" title="Initialize Backend">
+						<StepCard variant="timeline" number="03" title="Initialize Backend">
 							<p className="mb-4">
 								Spin up your Convex deployment. This automatically generates
 								your database schema and creates the necessary{" "}
 								<code className="text-xs">.env</code> configurations.
 							</p>
-							<EnhancedCodeBlock
+							<InfoCard
+								variant="code"
 								code={codeExamples.installCommands.setupBackend}
 							/>
-						</StepItem>
+						</StepCard>
 
-						<StepItem number="04" title="Environment Variables">
+						<StepCard
+							variant="timeline"
+							number="04"
+							title="Environment Variables"
+						>
 							<p className="mb-4">
 								Critical step. Create{" "}
 								<code className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-sm font-mono">
@@ -168,14 +143,21 @@ export const QuickStartView = () => {
 								</Link>{" "}
 								for the complete list of keys.
 							</p>
-						</StepItem>
+						</StepCard>
 
-						<StepItem number="05" title="Launch Development Server">
+						<StepCard
+							variant="timeline"
+							number="05"
+							title="Launch Development Server"
+						>
 							<p className="mb-4">
 								Start the turbo pipeline. This boots up the Dashboard, Widget,
 								and Embed script simultaneously.
 							</p>
-							<EnhancedCodeBlock code={codeExamples.installCommands.dev} />
+							<InfoCard
+								variant="code"
+								code={codeExamples.installCommands.dev}
+							/>
 
 							<div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
 								{[
@@ -194,12 +176,14 @@ export const QuickStartView = () => {
 									</div>
 								))}
 							</div>
-						</StepItem>
+						</StepCard>
 					</div>
 				</section>
 
 				<section>
-					<SectionHeading icon={CheckCircle2}>Verify Integrity</SectionHeading>
+					<InfoCard variant="heading" icon={CheckCircle2}>
+						Verify Integrity
+					</InfoCard>
 					<div className="bg-zinc-50 dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-1">
 						<div className="grid divide-y md:divide-y-0 md:divide-x divide-zinc-200 dark:divide-zinc-800 md:grid-cols-3">
 							<div className="p-6">
@@ -234,27 +218,33 @@ export const QuickStartView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={Rocket}>Next Steps</SectionHeading>
+					<InfoCard variant="heading" icon={Rocket}>
+						Next Steps
+					</InfoCard>
 					<div className="grid md:grid-cols-2 gap-4">
-						<ActionCard
+						<LinkCard
+							variant="action"
 							title="Customization"
 							desc="Configure brand colors, greetings, and widget behavior."
 							href="/docs/customization"
 							icon={Layout}
 						/>
-						<ActionCard
+						<LinkCard
+							variant="action"
 							title="Knowledge Base"
 							desc="Upload PDFs and text to train your specific AI model."
 							href="/docs/usage-guide"
 							icon={Database}
 						/>
-						<ActionCard
+						<LinkCard
+							variant="action"
 							title="Embed Widget"
 							desc="Get the script tag to drop Askly into your main site."
 							href="/docs/integration"
 							icon={Code2}
 						/>
-						<ActionCard
+						<LinkCard
+							variant="action"
 							title="Deployment"
 							desc="Best practices for deploying to Vercel or Netlify."
 							href="/docs/deployment"
