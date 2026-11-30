@@ -6,33 +6,32 @@ incrementally without regressing the codebase.
 ## Measurement
 
 - Tool: Biome 2.3.7 (`@biomejs/biome`), pinned in the root `devDependencies`.
-- Measured: 2026-11-30, on `main` at commit `7973670`.
+- Measured: 2026-11-30, on this branch at commit `58e82c9`.
 - Command:
 
   ```sh
   pnpm exec biome ci --formatter-enabled=false --assist-enabled=false --reporter=json .
   ```
 
-- Scope: 379 files scanned (0 changed).
-- Result: **4 diagnostics total** — 4 warnings, 0 errors, 0 infos.
+- Scope: 378 files scanned (0 changed).
+- Result: **1 diagnostic total** — 1 warning, 0 errors, 0 infos.
 
 Counts are taken from `diagnostics[].category` in the JSON report; the report's
-`summary` confirms `warnings: 4` and `errors: 0`. The `--reporter=json` output is
+`summary` confirms `warnings: 1` and `errors: 0`. The `--reporter=json` output is
 experimental and may change between Biome releases, so re-measure with the same
 version before treating a diff as real.
 
 ## Baseline by rule
 
-| Rule                               | Count | Severity | File                                           |
-| ---------------------------------- | ----: | -------- | ---------------------------------------------- |
-| `lint/complexity/useOptionalChain` |     1 | warning  | `packages/ui/src/components/splash-cursor.tsx` |
-| `lint/correctness/noUnusedImports` |     1 | warning  | `packages/ui/src/components/splash-cursor.tsx` |
-| `lint/style/noNonNullAssertion`    |     1 | warning  | `packages/ui/src/components/magnetic-link.tsx` |
-| `lint/suspicious/noDocumentCookie` |     1 | warning  | `packages/ui/src/components/sidebar.tsx`       |
-| **Total**                          | **4** |          |                                                |
+| Rule                               | Count | Severity | File                                     |
+| ---------------------------------- | ----: | -------- | ---------------------------------------- |
+| `lint/suspicious/noDocumentCookie` |     1 | warning  | `packages/ui/src/components/sidebar.tsx` |
+| `lint/style/noNonNullAssertion`    |     0 | error    | —                                        |
+| **Total**                          | **1** |          |                                          |
 
-These are the four known warnings in `packages/ui/src/components`, currently
-tolerated by the `overrides` in `biome.json`.
+`noNonNullAssertion` is enabled globally at `error` and held at zero. The
+`useOptionalChain` and `noUnusedImports` warnings went away when Q-06 deleted
+`splash-cursor.tsx`: the baseline fell from 4 to 2 there, then to 1 here.
 
 ## Rollout rule
 
