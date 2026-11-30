@@ -65,12 +65,17 @@ export function guessMimeType(filename: string): string {
 export async function fetchPageText(
 	url: string,
 	title: string,
+	ctx: ActionCtx,
 ): Promise<string> {
-	const response = await fetchPublicUrl(url, {
-		timeout: 15000,
-		responseType: "text",
-		maxContentLength: 10 * 1024 * 1024,
-	});
+	const response = await fetchPublicUrl(
+		url,
+		{
+			timeout: 15000,
+			responseType: "text",
+			maxContentLength: 10 * 1024 * 1024,
+		},
+		ctx,
+	);
 	const { document } = parseHTML(String(response.data));
 	return extractTextFromPage(document, title);
 }
@@ -148,7 +153,7 @@ export async function importResource(
 	if (resource.type === "text") {
 		const pageText = resource.text
 			? `# ${resource.title}\n\n${resource.text}`
-			: await fetchPageText(resource.url, resource.title);
+			: await fetchPageText(resource.url, resource.title, ctx);
 
 		const titlePrefix = `# ${resource.title}\n\n`;
 		const textOnly = (
@@ -172,11 +177,15 @@ export async function importResource(
 		bytes = new TextEncoder().encode(pageText).buffer as ArrayBuffer;
 		mimeType = "text/plain";
 	} else {
-		const response = await fetchPublicUrl(resource.url, {
-			responseType: "arraybuffer",
-			timeout: 30000,
-			maxContentLength: 10 * 1024 * 1024,
-		});
+		const response = await fetchPublicUrl(
+			resource.url,
+			{
+				responseType: "arraybuffer",
+				timeout: 30000,
+				maxContentLength: 10 * 1024 * 1024,
+			},
+			ctx,
+		);
 		bytes = response.data as ArrayBuffer;
 		mimeType =
 			(response.headers["content-type"] as string | undefined) ||

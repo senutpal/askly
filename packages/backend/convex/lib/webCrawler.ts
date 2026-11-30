@@ -1,4 +1,5 @@
 import type { AxiosResponse } from "axios";
+import type { ActionCtx } from "../_generated/server";
 import {
 	assertPublicUrl,
 	fetchPublicUrl,
@@ -37,6 +38,7 @@ export * from "./webCrawlerTypes";
 
 export async function crawlWebsite(
 	options: CrawlOptions,
+	ctx: ActionCtx,
 	control?: CrawlControl,
 ): Promise<CrawlResult> {
 	const { url, includeImages, includePdfs, includeText } = options;
@@ -47,7 +49,7 @@ export async function crawlWebsite(
 
 	assertPublicUrl(url);
 	const baseUrl = new URL(url);
-	const robots = await fetchRobotsRules(baseUrl.origin);
+	const robots = await fetchRobotsRules(baseUrl.origin, ctx);
 
 	if (!isAllowedByRobots(robots, `${baseUrl.pathname}${baseUrl.search}`)) {
 		throw new Error("This site's robots.txt does not allow crawling this URL");
@@ -84,12 +86,16 @@ export async function crawlWebsite(
 
 		let response: AxiosResponse;
 		try {
-			response = await fetchPublicUrl(current.url, {
-				timeout: CRAWL_TIMEOUT,
-				responseType: "arraybuffer",
-				maxContentLength: MAX_FILE_SIZE,
-				headers: { "User-Agent": "AsklyBot/1.0 (+https://askly.app/bot)" },
-			});
+			response = await fetchPublicUrl(
+				current.url,
+				{
+					timeout: CRAWL_TIMEOUT,
+					responseType: "arraybuffer",
+					maxContentLength: MAX_FILE_SIZE,
+					headers: { "User-Agent": "AsklyBot/1.0 (+https://askly.app/bot)" },
+				},
+				ctx,
+			);
 		} catch {
 			continue;
 		}

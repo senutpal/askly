@@ -1,52 +1,105 @@
-import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
-import { assertPublicHostname, assertPublicHttpUrl } from "./publicUrl";
-import { MAX_REDIRECTS, type RobotsRules } from "./webCrawlerTypes";
+import type { AxiosRequestConfig, AxiosResponse } from "axios";
+import { makeFunctionReference } from "convex/server";
+import type { ActionCtx } from "../_generated/server";
+import { assertPublicHttpUrl } from "./publicUrl";
+import type { RobotsRules } from "./webCrawlerTypes";
 
 export const assertPublicUrl = assertPublicHttpUrl;
+
+type SafeFetchOptions = {
+	timeout?: number;
+	responseType?: "text" | "arraybuffer";
+	maxContentLength?: number;
+	headers?: Record<string, string>;
+};
+
+type SafeFetchResult = {
+	status: number;
+	headers: Record<string, string>;
+	data: string;
+	responseType: string;
+};
+
+const fetchUrl = makeFunctionReference<
+	"action",
+	{ url: string; options: SafeFetchOptions },
+	SafeFetchResult
+>("private:safeFetch:fetchUrl");
+
+function toHeaderRecord(
+	headers: AxiosRequestConfig["headers"],
+): Record<string, string> {
+	const record: Record<string, string> = {};
+	for (const [key, value] of Object.entries(headers ?? {})) {
+		if (typeof value === "string") {
+			record[key] = value;
+		} else if (Array.isArray(value)) {
+			record[key] = value.join(", ");
+		} else if (typeof value === "number") {
+			record[key] = String(value);
+		}
+	}
+	return record;
+}
+
+function toAxiosResponse(result: SafeFetchResult): AxiosResponse {
+	let data: unknown;
+	if (result.responseType === "text") {
+		data = result.data;
+	} else {
+		const binary = atob(result.data);
+		const bytes = new Uint8Array(binary.length);
+		for (let i = 0; i < binary.length; i++) {
+			bytes[i] = binary.charCodeAt(i);
+		}
+		data = bytes.buffer;
+	}
+
+	return {
+		data,
+		status: result.status,
+		statusText: "",
+		headers: result.headers,
+		config: {},
+	} as AxiosResponse;
+}
 
 export async function fetchPublicUrl(
 	url: string,
 	options: Omit<AxiosRequestConfig, "maxRedirects" | "validateStatus"> = {},
+	ctx: ActionCtx,
 ): Promise<AxiosResponse> {
-	let currentUrl = url;
+	const result = await ctx.runAction(fetchUrl, {
+		url,
+		options: {
+			timeout:
+				typeof options.timeout === "number" ? options.timeout : undefined,
+			responseType: options.responseType === "text" ? "text" : "arraybuffer",
+			maxContentLength:
+				typeof options.maxContentLength === "number"
+					? options.maxContentLength
+					: undefined,
+			headers: toHeaderRecord(options.headers),
+		},
+	});
 
-	for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
-		assertPublicUrl(currentUrl);
-		const parsed = new URL(currentUrl);
-		await assertPublicHostname(parsed.hostname);
-
-		const response = await axios.get(currentUrl, {
-			...options,
-			adapter: "fetch",
-			maxRedirects: 0,
-			fetchOptions: { redirect: "manual" },
-			validateStatus: (status) =>
-				(status >= 200 && status < 300) || (status >= 300 && status < 400),
-		});
-
-		const location = response.headers?.location;
-		if (response.status >= 300 && response.status < 400 && location) {
-			try {
-				currentUrl = new URL(String(location), currentUrl).href;
-			} catch {
-				throw new Error("Invalid redirect URL");
-			}
-			continue;
-		}
-
-		return response;
-	}
-
-	throw new Error("Too many redirects");
+	return toAxiosResponse(result);
 }
 
-export async function fetchRobotsRules(origin: string): Promise<RobotsRules> {
+export async function fetchRobotsRules(
+	origin: string,
+	ctx: ActionCtx,
+): Promise<RobotsRules> {
 	try {
-		const response = await fetchPublicUrl(`${origin}/robots.txt`, {
-			timeout: 5000,
-			responseType: "text",
-			headers: { "User-Agent": "AsklyBot/1.0 (+https://askly.app/bot)" },
-		});
+		const response = await fetchPublicUrl(
+			`${origin}/robots.txt`,
+			{
+				timeout: 5000,
+				responseType: "text",
+				headers: { "User-Agent": "AsklyBot/1.0 (+https://askly.app/bot)" },
+			},
+			ctx,
+		);
 		if (typeof response.data !== "string") {
 			return { allow: [], disallow: [] };
 		}
