@@ -5,7 +5,7 @@ import {
 	TooltipContent,
 	TooltipProvider,
 	TooltipTrigger,
-} from "@workspace/ui/components/tooltip";
+} from "./tooltip";
 
 interface HintProps {
 	children: React.ReactNode;

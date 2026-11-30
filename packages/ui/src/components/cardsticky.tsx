@@ -1,8 +1,8 @@
 "use client";
 
-import { cn } from "@workspace/ui";
 import { type HTMLMotionProps, motion } from "motion/react";
 import * as React from "react";
+import { cn } from "../lib/utils";
 
 interface CardStickyProps extends HTMLMotionProps<"div"> {
 	index: number;

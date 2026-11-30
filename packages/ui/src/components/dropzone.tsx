@@ -1,12 +1,12 @@
 "use client";
 
-import { cn } from "@workspace/ui";
-import { Button } from "@workspace/ui/components/button";
 import { UploadIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { createContext, useContext } from "react";
 import type { DropEvent, DropzoneOptions, FileRejection } from "react-dropzone";
 import { useDropzone } from "react-dropzone";
+import { cn } from "../lib/utils";
+import { Button } from "./button";
 
 type DropzoneContextType = {
 	src?: File[];

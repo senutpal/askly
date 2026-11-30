@@ -1,5 +1,6 @@
-import { Avatar, AvatarFallback, AvatarImage, cn } from "@workspace/ui";
 import type { ComponentProps, HTMLAttributes } from "react";
+import { cn } from "../../lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "../avatar";
 
 export type AIMessageProps = HTMLAttributes<HTMLDivElement> & {
 	from: "user" | "assistant";

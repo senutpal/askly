@@ -1,5 +1,5 @@
-import { cn } from "@workspace/ui";
 import { ArrowRightIcon, ArrowUpIcon, CheckIcon } from "lucide-react";
+import { cn } from "../lib/utils";
 
 interface ConversationStatusIconProps {
 	status: "unresolved" | "escalated" | "resolved";

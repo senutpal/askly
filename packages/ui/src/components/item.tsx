@@ -1,8 +1,8 @@
 import { Slot } from "@radix-ui/react-slot";
-import { cn } from "@workspace/ui";
-import { Separator } from "@workspace/ui/components/separator";
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
+import { cn } from "../lib/utils";
+import { Separator } from "./separator";
 
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
 	return (

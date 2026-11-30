@@ -1,5 +1,5 @@
-import { cn } from "@workspace/ui";
-import { Button } from "@workspace/ui/components/button";
+import { cn } from "../lib/utils";
+import { Button } from "./button";
 
 interface InfiniteScrollTriggerProps {
 	canLoadMore: boolean;
