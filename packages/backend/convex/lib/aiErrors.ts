@@ -1,43 +1,44 @@
 import { APICallError, LoadAPIKeyError, RetryError } from "ai";
 import { ConvexError } from "convex/values";
+import { type ErrorCode, ErrorCodes } from "./errors";
 
 export type ProviderFailure = {
-	code: string;
+	code: ErrorCode;
 	message: string;
 };
 
 const statusFailure = (statusCode: number): ProviderFailure | null => {
 	if (statusCode === 401 || statusCode === 403) {
 		return {
-			code: "INVALID_API_KEY",
+			code: ErrorCodes.INVALID_API_KEY,
 			message: "The provider rejected the API key.",
 		};
 	}
 
 	if (statusCode === 404) {
 		return {
-			code: "MODEL_NOT_FOUND",
+			code: ErrorCodes.MODEL_NOT_FOUND,
 			message: "The selected model is not available for this provider.",
 		};
 	}
 
 	if (statusCode === 429) {
 		return {
-			code: "RATE_LIMITED",
+			code: ErrorCodes.RATE_LIMITED,
 			message: "The provider is rate limiting requests. Try again shortly.",
 		};
 	}
 
 	if (statusCode >= 500) {
 		return {
-			code: "PROVIDER_UNAVAILABLE",
+			code: ErrorCodes.PROVIDER_UNAVAILABLE,
 			message: "The provider is temporarily unavailable. Try again shortly.",
 		};
 	}
 
 	if (statusCode >= 400) {
 		return {
-			code: "REQUEST_REJECTED",
+			code: ErrorCodes.REQUEST_REJECTED,
 			message:
 				"The provider rejected the request. Check the model and base URL.",
 		};
@@ -61,13 +62,13 @@ export const describeProviderFailure = (error: unknown): ProviderFailure => {
 
 	if (LoadAPIKeyError.isInstance(error)) {
 		return {
-			code: "MISSING_API_KEY",
+			code: ErrorCodes.MISSING_API_KEY,
 			message: "No API key was provided.",
 		};
 	}
 
 	return {
-		code: "CONNECTION_FAILED",
+		code: ErrorCodes.CONNECTION_FAILED,
 		message:
 			"Could not reach the provider. Check the API key, model, and base URL.",
 	};
