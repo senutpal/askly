@@ -70,21 +70,6 @@
 					"suspicious": { "noAssignInExpressions": "off" }
 				}
 			}
-		},
-		{
-			"includes": ["packages/ui/src/components/**/*.tsx"],
-			"linter": {
-				"rules": {
-					"a11y": {
-						"useSemanticElements": "off",
-						"useFocusableInteractive": "off",
-						"useAriaPropsForRole": "off",
-						"useKeyWithClickEvents": "off",
-						"noStaticElementInteractions": "off",
-						"noSvgWithoutTitle": "off"
-					}
-				}
-			}
 		}
 	]
 }
