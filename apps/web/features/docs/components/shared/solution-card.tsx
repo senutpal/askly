@@ -1,5 +1,3 @@
-"use client";
-
 import { AlertCircle, ShieldAlert } from "lucide-react";
 import type React from "react";
 

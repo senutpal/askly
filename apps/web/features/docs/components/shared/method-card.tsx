@@ -1,5 +1,3 @@
-"use client";
-
 interface MethodCardProps {
 	name: string;
 	desc: string;
