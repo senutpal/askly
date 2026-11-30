@@ -74,6 +74,14 @@
 			"types": "./src/index.ts",
 			"default": "./src/index.ts"
 		},
+		"./components": {
+			"types": "./src/components/index.ts",
+			"default": "./src/components/index.ts"
+		},
+		"./components/*": {
+			"types": "./src/components/*.tsx",
+			"default": "./src/components/*.tsx"
+		},
 		"./primitives": {
 			"types": "./src/components/primitives/index.ts",
 			"default": "./src/components/primitives/index.ts"
@@ -86,9 +94,21 @@
 			"types": "./src/hooks/use-infinite-scroll.ts",
 			"default": "./src/hooks/use-infinite-scroll.ts"
 		},
+		"./hooks/*": {
+			"types": "./src/hooks/*.ts",
+			"default": "./src/hooks/*.ts"
+		},
 		"./utils": {
 			"types": "./src/lib/utils.ts",
 			"default": "./src/lib/utils.ts"
+		},
+		"./lib/utils": {
+			"types": "./src/lib/utils.ts",
+			"default": "./src/lib/utils.ts"
+		},
+		"./lib/*": {
+			"types": "./src/lib/*.ts",
+			"default": "./src/lib/*.ts"
 		},
 		"./postcss.config": "./postcss.config.mjs",
 		"./styles/*": "./src/styles/*"
