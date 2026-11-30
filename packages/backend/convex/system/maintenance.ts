@@ -15,6 +15,7 @@ const CRAWL_STALE_MS = 20 * 60 * 1000;
 const PENDING_JOB_STALE_MS = 10 * 60 * 1000;
 const RATE_LIMIT_RETENTION_MS = 24 * 60 * 60 * 1000;
 const RATE_LIMIT_BATCH = 500;
+const CHALLENGE_SCAN_LIMIT = 200;
 const RESULT_DELETE_BATCH = 10;
 const STATS_COUNT_CHUNK = 512;
 
@@ -162,6 +163,23 @@ export const cleanupRateLimits = internalMutation({
 		}
 
 		return { deleted: stale.length };
+	},
+});
+
+export const cleanupExpiredChallenges = internalMutation({
+	args: {},
+	returns: v.object({ deleted: v.number() }),
+	handler: async (ctx) => {
+		const expired = await ctx.db
+			.query("widgetChallenges")
+			.withIndex("by_expires_at", (q) => q.lt("expiresAt", Date.now()))
+			.take(CHALLENGE_SCAN_LIMIT);
+
+		for (const challenge of expired) {
+			await ctx.db.delete(challenge._id);
+		}
+
+		return { deleted: expired.length };
 	},
 });
 

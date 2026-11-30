@@ -126,4 +126,11 @@ export default defineSchema({
 		promptOrder: v.optional(v.number()),
 		failure: v.optional(providerFailureValidator),
 	}).index("by_thread_and_key", ["threadId", "key"]),
+	widgetChallenges: defineTable({
+		organizationId: v.string(),
+		token: v.string(),
+		expiresAt: v.number(),
+	})
+		.index("by_token", ["token"])
+		.index("by_expires_at", ["expiresAt"]),
 });

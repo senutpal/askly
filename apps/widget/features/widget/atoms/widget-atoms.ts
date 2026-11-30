@@ -15,6 +15,8 @@ export const contactSessionIdAtomFamily = atomFamily((organizationId: string) =>
 	),
 );
 
+export const challengeTokenAtom = atom<string | null>(null);
+
 export const errorMessageAtom = atom<string | null>(null);
 export const loadingMessageAtom = atom<string | null>(null);
 export const widgetOpenAtom = atom(true);
