@@ -134,7 +134,6 @@
 
         if (window.AsklyWidget) {
           window.AsklyWidget.init(config);
-          console.log("Widget reinitialized with config:", config);
         }
       };
 
@@ -155,7 +154,6 @@
       window.destroyWidget = () => {
         if (window.AsklyWidget) {
           window.AsklyWidget.destroy();
-          console.log("Widget destroyed");
         }
       };
     </script>

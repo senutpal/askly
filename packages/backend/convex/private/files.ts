@@ -163,7 +163,6 @@ export const addFile = authedAction({
 		let url: string | null = null;
 
 		if (!created) {
-			console.debug("Entry already exists, skipping upload metadata");
 			await ctx.storage.delete(storageId);
 
 			const existingEntry = await rag.getEntry(ctx, { entryId });

@@ -107,7 +107,7 @@ export const ConversationIdView = ({
 
 			form.setValue("message", response);
 		} catch (error) {
-			console.log(error);
+			console.error(error);
 		} finally {
 			setIsEnhancing(false);
 		}
