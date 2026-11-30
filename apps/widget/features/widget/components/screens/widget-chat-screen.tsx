@@ -14,7 +14,6 @@ import {
 	AIResponse,
 	AISuggestion,
 	AISuggestions,
-	Button,
 	DiceBearAvatar,
 	Form,
 	FormField,
@@ -24,7 +23,6 @@ import {
 import { useAction, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useAtomValue, useSetAtom } from "jotai";
-import { ArrowLeft } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -33,10 +31,9 @@ import {
 	conversationIdAtom,
 	errorMessageAtom,
 	organizationIdAtom,
-	screenAtom,
-	WidgetHeader,
 	widgetSettingsAtom,
 } from "@/features/widget";
+import { WidgetChatHeader } from "./widget-chat-header";
 
 const formSchema = z.object({
 	message: z
@@ -62,8 +59,6 @@ function getErrorMessage(error: unknown, fallback: string): string {
 }
 
 export default function WidgetChatScreen() {
-	const setScreen = useSetAtom(screenAtom);
-	const setConversationId = useSetAtom(conversationIdAtom);
 	const setErrorMessage = useSetAtom(errorMessageAtom);
 	const [sendError, setSendError] = useState<string | null>(null);
 
@@ -118,11 +113,6 @@ export default function WidgetChatScreen() {
 		mode: "onChange",
 	});
 
-	const onBack = () => {
-		setConversationId(null);
-		setScreen("selection");
-	};
-
 	const createMessage = useAction(api.public.messages.create);
 	const onSubmit = async (values: z.infer<typeof formSchema>) => {
 		if (!conversation || !contactSessionId) {
@@ -148,31 +138,7 @@ export default function WidgetChatScreen() {
 
 	return (
 		<div className="flex h-full flex-col bg-white">
-			<WidgetHeader className="px-4 py-3  bg-white/90 backdrop-blur-md sticky top-0 z-20">
-				<div className="flex items-center justify-between w-full">
-					<div className="flex items-center gap-x-2">
-						<Button
-							onClick={onBack}
-							variant="ghost"
-							size="icon"
-							type="button"
-							aria-label="Back to conversations"
-							className="h-9 w-9 rounded-full hover:bg-black/5 transition-colors"
-						>
-							<ArrowLeft className="size-5 text-gray-700" />
-						</Button>
-						<div className="flex items-center">
-							<span className="text-sm font-semibold text-gray-900 mr-2">
-								Askly
-							</span>
-							<span className="text-[10px] font-medium text-green-500 flex items-center gap-1">
-								<span className="block h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-								Online
-							</span>
-						</div>
-					</div>
-				</div>
-			</WidgetHeader>
+			<WidgetChatHeader />
 			<AIConversation className="bg-white">
 				<AIConversationContent className="px-4 py-4 gap-y-6">
 					<InfiniteScrollTrigger
