@@ -1,5 +1,6 @@
-import { ConvexError, v } from "convex/values";
+import { v } from "convex/values";
 import { mutation } from "../_generated/server";
+import { appError, ErrorCodes } from "../lib/errors";
 import { consumeRateLimit, RATE_LIMITS } from "../lib/rateLimit";
 import {
 	contactSessionMetadataValidator,
@@ -22,19 +23,19 @@ export const create = mutation({
 	handler: async (ctx, args) => {
 		const name = args.name.trim();
 		if (!name) {
-			throw new Error("Name is required");
+			throw appError(ErrorCodes.BAD_REQUEST, "Name is required");
 		}
 		if (name.length > MAX_NAME_LENGTH) {
-			throw new Error("Name is too long");
+			throw appError(ErrorCodes.BAD_REQUEST, "Name is too long");
 		}
 
 		const email = args.email.trim().toLowerCase();
 		if (email.length > MAX_EMAIL_LENGTH) {
-			throw new Error("Email is too long");
+			throw appError(ErrorCodes.BAD_REQUEST, "Email is too long");
 		}
 		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 		if (!emailRegex.test(email)) {
-			throw new Error("Invalid email format");
+			throw appError(ErrorCodes.BAD_REQUEST, "Invalid email format");
 		}
 
 		const widgetSettings = await ctx.db
@@ -45,15 +46,12 @@ export const create = mutation({
 			.first();
 
 		if (!widgetSettings) {
-			throw new Error("Organization not found");
+			throw appError(ErrorCodes.NOT_FOUND, "Organization not found");
 		}
 
 		const challengeToken = args.challengeToken.trim();
 		if (!challengeToken) {
-			throw new ConvexError({
-				code: "BAD_REQUEST",
-				message: "Challenge token is required",
-			});
+			throw appError(ErrorCodes.BAD_REQUEST, "Challenge token is required");
 		}
 
 		const challenge = await ctx.db
@@ -66,10 +64,7 @@ export const create = mutation({
 			challenge.organizationId !== args.organizationId ||
 			challenge.expiresAt <= Date.now()
 		) {
-			throw new ConvexError({
-				code: "UNAUTHORIZED",
-				message: "Invalid or expired challenge",
-			});
+			throw appError(ErrorCodes.UNAUTHORIZED, "Invalid or expired challenge");
 		}
 
 		await ctx.db.delete(challenge._id);

@@ -3,6 +3,7 @@
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { internalAction } from "../_generated/server";
+import { appError, ErrorCodes } from "../lib/errors";
 import {
 	isVapiCredentials,
 	pluginServiceValidator,
@@ -51,7 +52,7 @@ export const getByOrganizationIdAndService = internalAction({
 			},
 		);
 		if (!encrypted) {
-			throw new Error("Plugin not found");
+			throw appError(ErrorCodes.NOT_FOUND, "Plugin not found");
 		}
 		const { secretContent, iv, authTag, keyVersion } = encrypted;
 
