@@ -9,6 +9,13 @@ import { internal } from "../_generated/api";
 import { extractTextContent } from "../lib/extractTextContent";
 import { authedAction, authedMutation, authedQuery } from "../lib/functions";
 import { knowledgeVisibility } from "../lib/knowledgeVisibility";
+import { RATE_LIMITS } from "../lib/rateLimit";
+import {
+	fileCountExceededError,
+	fileTooLargeError,
+	MAX_FILE_BYTES,
+	MAX_FILES_PER_ORG,
+} from "../lib/uploadLimits";
 import { fileListValidator, fileUploadValidator } from "../lib/validators";
 import { createOrganizationRAG } from "../system/ai/rag";
 import { resolveAiSettings } from "../system/ai/settings";
@@ -87,9 +94,32 @@ export const addFile = authedAction({
 	returns: fileUploadValidator,
 	handler: async (ctx, args) => {
 		const { bytes, filename, category, isPublic } = args;
+
+		if (bytes.byteLength > MAX_FILE_BYTES) {
+			throw fileTooLargeError();
+		}
+
+		await ctx.runMutation(internal.system.rateLimit.consume, {
+			key: `upload:org:${ctx.orgId}`,
+			...RATE_LIMITS.uploadPerOrganization,
+		});
+
 		const mimeType = args.mimeType || guessMimeType(filename, bytes);
 
 		const { rag, namespace } = await createOrganizationRAG(ctx, ctx.orgId);
+
+		const currentNamespace = await rag.getNamespace(ctx, { namespace });
+
+		if (currentNamespace) {
+			const existing = await rag.list(ctx, {
+				namespaceId: currentNamespace.namespaceId,
+				limit: MAX_FILES_PER_ORG + 1,
+			});
+
+			if (existing.page.length >= MAX_FILES_PER_ORG) {
+				throw fileCountExceededError();
+			}
+		}
 
 		const blob = new Blob([bytes], { type: mimeType });
 		const storageId = await ctx.storage.store(blob);
