@@ -45,9 +45,9 @@ const FAQ = {
 } as const;
 
 export const OrganizationJsonLd = () => (
-	// biome-ignore lint/suspicious/noDangerouslySetInnerHtml: static structured data
 	<script
 		type="application/ld+json"
+		// biome-ignore lint/security/noDangerouslySetInnerHtml: static structured data
 		dangerouslySetInnerHTML={{
 			__html: JSON.stringify(ORGANIZATION).replace(/</g, "\\u003c"),
 		}}
@@ -55,9 +55,9 @@ export const OrganizationJsonLd = () => (
 );
 
 export const FaqJsonLd = () => (
-	// biome-ignore lint/suspicious/noDangerouslySetInnerHtml: static structured data
 	<script
 		type="application/ld+json"
+		// biome-ignore lint/security/noDangerouslySetInnerHtml: static structured data
 		dangerouslySetInnerHTML={{
 			__html: JSON.stringify(FAQ).replace(/</g, "\\u003c"),
 		}}
