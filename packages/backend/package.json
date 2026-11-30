@@ -6,7 +6,7 @@
 		"deploy": "convex deploy",
 		"setup": "convex dev --until-success",
 		"start": "convex dev",
-		"lint": "biome check convex",
+		"lint": "biome ci --error-on-warnings convex",
 		"test": "vitest run",
 		"typecheck": "tsc --noEmit -p convex/tsconfig.json"
 	},

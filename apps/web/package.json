@@ -7,7 +7,7 @@
 		"dev": "next dev --turbo --port 3000",
 		"build": "next build",
 		"start": "next start --port 3000",
-		"lint": "biome check .",
+		"lint": "biome ci --error-on-warnings .",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
