@@ -45,8 +45,7 @@ export const UsageGuideView = () => {
 						<StepItem number="02" title="Create Organization">
 							<p className="mb-4">
 								You will be prompted to create or select an organization. Enter
-								your campus or institution name to complete the initial
-								workspace setup.
+								your organization name to complete the initial workspace setup.
 							</p>
 						</StepItem>
 
@@ -124,9 +123,9 @@ export const UsageGuideView = () => {
 					</div>
 
 					<AlertBox type="tip">
-						<strong>Pro Tip:</strong> Upload admission brochures, fee
-						structures, course catalogs, FAQs, policies, and any other
-						frequently referenced documents to improve AI accuracy.
+						<strong>Pro Tip:</strong> Upload product guides, FAQs, policies,
+						onboarding docs, and any other frequently referenced documents to
+						improve AI accuracy.
 					</AlertBox>
 
 					<AlertBox type="info" title="Embeddings & Provider Compatibility">
@@ -156,10 +155,10 @@ export const UsageGuideView = () => {
 							<p>Add up to 3 quick suggestion buttons for common queries:</p>
 							<div className="space-y-1">
 								<span className="block text-xs bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded text-zinc-600 dark:text-zinc-400">
-									Admission requirements?
+									Where can I find the handbook?
 								</span>
 								<span className="block text-xs bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded text-zinc-600 dark:text-zinc-400">
-									How do I pay fees?
+									How do I contact support?
 								</span>
 							</div>
 						</DetailedInfoCard>
@@ -187,7 +186,7 @@ export const UsageGuideView = () => {
 										Conversations
 									</h4>
 									<p className="text-sm text-zinc-500">
-										View interactions in real-time. See student details, device
+										View interactions in real-time. See user details, device
 										metadata, and AI confidence scores. Take over chats manually
 										when needed.
 									</p>
@@ -286,7 +285,7 @@ export const UsageGuideView = () => {
 						<BestPracticeItem text="Monitor conversations daily to identify issues and opportunities." />
 						<BestPracticeItem text="Review weekly analytics to understand peak usage patterns." />
 						<BestPracticeItem text="Respond promptly when the AI escalates complex queries." />
-						<BestPracticeItem text="Refresh quick suggestions seasonally based on student trends." />
+						<BestPracticeItem text="Refresh quick suggestions seasonally based on user trends." />
 					</div>
 				</section>
 

@@ -69,7 +69,7 @@ export const QuickStartView = () => {
 	return (
 		<DocLayout
 			title="Quick Start"
-			description="Get your AI-powered campus assistant running locally in under 5 minutes. Follow this guide to set up your development environment"
+			description="Get your AI support agent running locally in under 5 minutes. Follow this guide to set up your development environment"
 		>
 			<div className="space-y-24">
 				{/* Prerequisites Grid */}

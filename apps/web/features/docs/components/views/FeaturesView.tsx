@@ -10,7 +10,6 @@ import {
 	Clock,
 	Code2,
 	Cpu,
-	GraduationCap,
 	Languages,
 	Library,
 	Palette,
@@ -18,6 +17,7 @@ import {
 	Settings2,
 	ShieldCheck,
 	Smartphone,
+	Users,
 	Zap,
 } from "lucide-react";
 import Link from "next/link";
@@ -30,18 +30,15 @@ export const FeaturesView = () => {
 	return (
 		<DocLayout
 			title="Platform Features"
-			description="Explore the intelligent capabilities that power the Askly campus experience."
+			description="Explore the intelligent capabilities that power the Askly support experience."
 		>
 			<div className="space-y-24 pb-10">
-				{/* Student Experience Section */}
 				<section>
-					<SectionHeading icon={GraduationCap}>
-						Student Experience
-					</SectionHeading>
+					<SectionHeading icon={Users}>User Experience</SectionHeading>
 					<div className="grid gap-6 md:grid-cols-2">
 						<FeatureCard
 							title="24/7 Instant Support"
-							description="Eliminate queue times. Askly provides immediate answers to student queries regardless of office hours or holidays."
+							description="Eliminate queue times. Askly provides immediate answers to user queries regardless of office hours or holidays."
 							icon={Clock}
 							points={[
 								"Immediate responses to FAQs",
@@ -90,7 +87,7 @@ export const FeaturesView = () => {
 					<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 						<FeatureCard
 							title="Real-Time Dashboard"
-							description="Monitor campus pulse with live conversation tracking and query volume metrics."
+							description="Monitor support activity with live conversation tracking and query volume metrics."
 							icon={Activity}
 							points={[
 								"Live conversation monitoring",
@@ -130,7 +127,7 @@ export const FeaturesView = () => {
 						/>
 						<FeatureCard
 							title="Multi-Tenancy"
-							description="Manage multiple campuses or departments with isolated data environments via Clerk."
+							description="Manage multiple teams or departments with isolated data environments via Clerk."
 							icon={Building2}
 							points={[
 								"Isolated workspaces",
@@ -140,7 +137,7 @@ export const FeaturesView = () => {
 						/>
 						<FeatureCard
 							title="Widget Studio"
-							description="Customize the look and feel of the chat interface to match university branding."
+							description="Customize the look and feel of the chat interface to match your organization's branding."
 							icon={Settings2}
 							points={[
 								"Custom greeting messages",
@@ -173,7 +170,7 @@ export const FeaturesView = () => {
 							/>
 							<TechSpecItem
 								title="Serverless Scale"
-								description="Auto-scaling backend infrastructure handles thousands of concurrent student sessions."
+								description="Auto-scaling backend infrastructure handles thousands of concurrent sessions."
 								icon={Server}
 							/>
 						</div>
@@ -186,11 +183,11 @@ export const FeaturesView = () => {
 					<div className="relative p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
 						<div className="space-y-2">
 							<h3 className="text-2xl font-semibold text-zinc-900 dark:text-white">
-								Ready to upgrade your campus?
+								Ready to upgrade your support?
 							</h3>
 							<p className="text-zinc-500 dark:text-zinc-400 max-w-md">
-								Get started with Askly today and transform how your students
-								interact with institutional knowledge.
+								Get started with Askly today and transform how your team answers
+								questions.
 							</p>
 						</div>
 						<Link

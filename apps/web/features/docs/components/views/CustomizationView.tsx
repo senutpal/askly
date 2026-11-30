@@ -37,7 +37,7 @@ export const CustomizationView = () => {
 					<p className="text-zinc-600 dark:text-zinc-400 leading-relaxed mb-6">
 						Customize your Askly widget directly from the dashboard. These
 						settings allow you to align the visual identity and interaction
-						model with your institutional brand. Navigate to{" "}
+						model with your organization's brand. Navigate to{" "}
 						<strong>Customization</strong> in your dashboard sidebar to access
 						these controls.
 					</p>
@@ -57,12 +57,12 @@ export const CustomizationView = () => {
 									Examples
 								</h5>
 								<div className="p-3 rounded bg-white dark:bg-black/40 border border-zinc-200 dark:border-zinc-800 text-sm italic">
-									"Hi! I am here to help answer your questions about our campus.
-									What would you like to know?"
+									"Hi! I am here to help answer your questions about our
+									products. What would you like to know?"
 								</div>
 								<div className="p-3 rounded bg-white dark:bg-black/40 border border-zinc-200 dark:border-zinc-800 text-sm italic">
-									"Welcome to campus support. Ask me anything about admissions,
-									courses, fees, or facilities."
+									"Welcome to support. Ask me anything about our policies,
+									processes, or FAQs."
 								</div>
 							</div>
 
@@ -107,7 +107,7 @@ export const CustomizationView = () => {
 								</h4>
 								<div className="flex flex-wrap gap-2">
 									<span className="px-3 py-1.5 text-xs rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300">
-										Admission requirements?
+										Where can I find the handbook?
 									</span>
 									<span className="px-3 py-1.5 text-xs rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300">
 										How do I pay fees?
@@ -167,12 +167,12 @@ export const CustomizationView = () => {
 					<div className="grid md:grid-cols-2 gap-6">
 						<DetailedInfoCard title="File Uploads" icon={FileText}>
 							<p className="mb-4">
-								Upload static documents such as PDF brochures, fee structures,
-								and course catalogs.
+								Upload static documents such as product guides, policies, and
+								FAQs.
 							</p>
 							<ul className="space-y-2 text-sm text-zinc-500">
-								<li>• Admission Brochures</li>
-								<li>• Campus Maps</li>
+								<li>• Product Brochures</li>
+								<li>• Office Locations</li>
 								<li>• Policy Documents</li>
 							</ul>
 						</DetailedInfoCard>
@@ -202,7 +202,7 @@ export const CustomizationView = () => {
 									<h4 className="font-medium text-sm">Identity</h4>
 								</div>
 								<p className="text-sm text-zinc-500">
-									Set your institution's name as it appears in the dashboard
+									Set your organization's name as it appears in the dashboard
 									header.
 								</p>
 							</div>
