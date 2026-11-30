@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+
+const targets = [
+	"README.md",
+	"apps/web/app/layout.tsx",
+	"apps/widget/app/layout.tsx",
+	"apps/web/features/docs/config/navigation.ts",
+];
+
+const bannedWords = [
+	"campus",
+	"campuses",
+	"student",
+	"students",
+	"circular",
+	"circulars",
+	"university",
+	"universities",
+	"college",
+	"colleges",
+	"hindi",
+];
+
+const failures = [];
+
+for (const target of targets) {
+	const contents = fs.readFileSync(path.join(root, target), "utf8");
+	for (const word of bannedWords) {
+		const match = new RegExp(`\\b${word}\\b`, "i").exec(contents);
+		if (match) {
+			const line = contents.slice(0, match.index).split("\n").length;
+			failures.push(`${target}:${line} contains banned word "${word}"`);
+		}
+	}
+}
+
+const source = fs.readFileSync(
+	path.join(root, "packages/shared/src/config/positioning.ts"),
+	"utf8",
+);
+const statement = /POSITIONING_STATEMENT\s*=\s*"([^"]+)"/.exec(source)?.[1];
+if (!statement) {
+	failures.push(
+		"packages/shared/src/config/positioning.ts is missing POSITIONING_STATEMENT",
+	);
+} else if (
+	!fs.readFileSync(path.join(root, "README.md"), "utf8").includes(statement)
+) {
+	failures.push("README.md does not use the canonical positioning statement");
+}
+
+if (failures.length > 0) {
+	console.error("Positioning check failed:");
+	for (const failure of failures) {
+		console.error(`  - ${failure}`);
+	}
+	process.exit(1);
+}
+
+console.log("Positioning check passed.");

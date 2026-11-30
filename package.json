@@ -10,6 +10,7 @@
 		"format": "biome format . --write",
 		"typecheck": "turbo typecheck",
 		"check": "pnpm lint && pnpm typecheck",
+		"check:positioning": "node scripts/check-positioning",
 		"check:secrets": "node scripts/check-secrets.mjs"
 	},
 	"devDependencies": {
