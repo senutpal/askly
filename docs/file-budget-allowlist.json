@@ -9,19 +9,9 @@
 			"reason": "Legacy WebGL cursor animation; deleted by Q-06."
 		},
 		{
-			"path": "packages/backend/convex/private/webCrawl.ts",
-			"lines": 966,
-			"reason": "Convex crawl action combining fetching, parsing and RAG ingestion; pending decomposition."
-		},
-		{
 			"path": "packages/ui/src/components/sidebar.tsx",
 			"lines": 744,
 			"reason": "Shared sidebar with many navigation branches and inline variants."
-		},
-		{
-			"path": "packages/backend/convex/lib/webCrawler.ts",
-			"lines": 505,
-			"reason": "HTTP crawler holding fetch, parsing and URL-safety logic."
 		},
 		{
 			"path": "apps/web/features/files/components/web-crawler-dialog/index.tsx",
@@ -39,11 +29,6 @@
 			"reason": "Dashboard overview assembling several query-driven sections."
 		},
 		{
-			"path": "packages/backend/convex/private/files.ts",
-			"lines": 369,
-			"reason": "Convex file ingestion and RAG entry management."
-		},
-		{
 			"path": "apps/web/features/dashboard/components/views/conversation-id-view.tsx",
 			"lines": 357,
 			"reason": "Conversation detail view wiring chat UI and mutations."
@@ -54,19 +39,9 @@
 			"reason": "Embedded widget chat screen composing message rendering and input."
 		},
 		{
-			"path": "packages/backend/convex/private/aiSettings.ts",
-			"lines": 327,
-			"reason": "Convex AI settings queries, mutations and provider checks."
-		},
-		{
 			"path": "apps/embed/embed.ts",
 			"lines": 306,
 			"reason": "Standalone embed script holding the postMessage protocol and DOM wiring."
-		},
-		{
-			"path": "packages/backend/convex/lib/validators.ts",
-			"lines": 302,
-			"reason": "Shared Convex validators for provider and conversation data."
 		}
 	]
 }
