@@ -132,8 +132,6 @@ export const WidgetLoadingScreen = ({
 			return;
 		}
 
-		// Voice credentials are scoped to a valid contact session. Without one,
-		// keep voice options hidden and continue to the normal routing step.
 		if (!contactSessionId || !sessionValid) {
 			setVapiSecrets(null);
 			setStep("done");

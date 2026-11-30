@@ -68,8 +68,6 @@ export const useVapi = () => {
 		};
 	}, [vapiSecrets]);
 
-	// When the host page closes the widget, end any active call so the microphone
-	// is released even though the iframe is only hidden (not destroyed).
 	useEffect(() => {
 		if (!isWidgetOpen && vapi) {
 			vapi.stop();

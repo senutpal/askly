@@ -1,9 +1,5 @@
 "use client";
 
-/**
- * Minimal, typed postMessage protocol shared with the embed loader.
- * Only these three control messages are recognised on either side.
- */
 export const ASKLY_MESSAGE_TYPES = [
 	"askly:open",
 	"askly:close",
@@ -27,19 +23,15 @@ export const isAsklyMessage = (data: unknown): data is AsklyMessage => {
 	);
 };
 
-/** Best-effort origin of the embedding page for use as a postMessage target. */
 export const getParentOrigin = (): string => {
 	try {
 		if (document.referrer) {
 			return new URL(document.referrer).origin;
 		}
-	} catch {
-		// Fall through to a wildcard target; the payload carries no secrets.
-	}
+	} catch {}
 	return "*";
 };
 
-/** Ask the host page's embed loader to open/close/toggle the widget. */
 export const postToParent = (type: AsklyMessageType): void => {
 	if (typeof window === "undefined" || window.parent === window) {
 		return;
