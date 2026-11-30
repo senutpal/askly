@@ -10,6 +10,7 @@ export const RATE_LIMITS = {
 	messagePerSession: { limit: 20, windowMs: 60_000 },
 	messagePerOrganization: { limit: 600, windowMs: 60_000 },
 	contactSessionPerOrganization: { limit: 300, windowMs: 60_000 },
+	orgValidation: { limit: 20, windowMs: 60_000 },
 	conversationPerSession: { limit: 10, windowMs: 60_000 },
 	crawlStartPerOrganization: { limit: 10, windowMs: 3_600_000 },
 	crawlImportPerOrganization: { limit: 20, windowMs: 3_600_000 },
