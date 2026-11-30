@@ -5,9 +5,6 @@ const nextConfig = {
 		"@workspace/ui",
 		"@workspace/backend",
 	],
-	eslint: {
-		ignoreDuringBuilds: true,
-	},
 };
 
 export default nextConfig;
