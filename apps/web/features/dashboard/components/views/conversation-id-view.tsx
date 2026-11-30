@@ -16,12 +16,17 @@ import {
 	AIResponse,
 	Button,
 	DiceBearAvatar,
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
 	Form,
 	FormField,
 	InfiniteScrollTrigger,
 	Skeleton,
 } from "@workspace/ui";
-import { MoreHorizontalIcon, Wand2Icon } from "lucide-react";
+import { MessageSquareIcon, MoreHorizontalIcon, Wand2Icon } from "lucide-react";
 import { ConversationStatusButton } from "../conversation-status-button";
 import { MessageSkeletons } from "./conversation-skeleton";
 import { useConversationView } from "./use-conversation-view";
@@ -85,6 +90,19 @@ export const ConversationIdView = ({
 								onLoadMore={handleLoadMore}
 								ref={topElementRef}
 							/>
+							{messages.results && messages.results.length === 0 && (
+								<Empty className="min-h-64 border-0">
+									<EmptyHeader>
+										<EmptyMedia variant="icon">
+											<MessageSquareIcon />
+										</EmptyMedia>
+										<EmptyTitle>No messages yet</EmptyTitle>
+										<EmptyDescription>
+											Messages from the visitor will appear here.
+										</EmptyDescription>
+									</EmptyHeader>
+								</Empty>
+							)}
 							{toUIMessages(messages.results ?? [])
 								?.filter(
 									(message) => message.text && message.text.trim().length > 0,
