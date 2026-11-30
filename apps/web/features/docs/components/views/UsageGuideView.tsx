@@ -29,7 +29,6 @@ export const UsageGuideView = () => {
 			description="Complete guide for administrators to manage Askly. From setting up your organization to monitoring conversations and analytics."
 		>
 			<div className="space-y-24">
-				{/* Introduction Section */}
 				<section>
 					<SectionHeading icon={Building2}>
 						Creating Your Organization
@@ -62,7 +61,6 @@ export const UsageGuideView = () => {
 					</div>
 				</section>
 
-				{/* Knowledge Base Section */}
 				<section>
 					<SectionHeading icon={Database}>
 						Managing Knowledge Base
@@ -137,7 +135,6 @@ export const UsageGuideView = () => {
 					</AlertBox>
 				</section>
 
-				{/* Widget Settings */}
 				<section>
 					<SectionHeading icon={Settings}>Widget Configuration</SectionHeading>
 					<div className="grid md:grid-cols-3 gap-6">
@@ -172,7 +169,6 @@ export const UsageGuideView = () => {
 					</div>
 				</section>
 
-				{/* Monitoring & Analytics */}
 				<section>
 					<SectionHeading icon={BarChart3}>
 						Monitoring & Analytics
@@ -216,7 +212,6 @@ export const UsageGuideView = () => {
 					</div>
 				</section>
 
-				{/* Team & Security */}
 				<section>
 					<SectionHeading icon={Shield}>Team & Security</SectionHeading>
 					<div className="grid md:grid-cols-2 gap-6">
@@ -277,7 +272,6 @@ export const UsageGuideView = () => {
 					</div>
 				</section>
 
-				{/* Best Practices */}
 				<section>
 					<SectionHeading icon={CheckCircle2}>Best Practices</SectionHeading>
 					<div className="grid md:grid-cols-2 gap-4">
@@ -289,7 +283,6 @@ export const UsageGuideView = () => {
 					</div>
 				</section>
 
-				{/* Footer Help */}
 				<div className="mt-20 pt-8 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-sm text-zinc-500">
 					<p>Need assistance?</p>
 					<Link

@@ -25,7 +25,6 @@ import { SectionHeading } from "../shared/SectionHeading";
 import { StepItem } from "../shared/StepItem";
 import { TechStackCard } from "../shared/TechStackCard";
 
-// --- ASCII Diagram Content ---
 const asciiDiagram = `┌─────────────────────────────────────────────────────────────┐
 │                    User's Website                           │
 │  ┌──────────────────────────────────────────────────────┐   │
@@ -67,7 +66,6 @@ export const ArchitectureView = () => {
 			description="Deep dive into the technical design, data flow, and component structure of the Askly platform."
 		>
 			<div className="space-y-24">
-				{/* High Level Overview */}
 				<section>
 					<SectionHeading icon={Layers}>High-Level Overview</SectionHeading>
 					<p className="text-zinc-600 dark:text-zinc-400 mb-6 leading-relaxed">
@@ -82,7 +80,6 @@ export const ArchitectureView = () => {
 					/>
 				</section>
 
-				{/* Core Components Grid */}
 				<section>
 					<SectionHeading icon={Code2}>Core Components</SectionHeading>
 					<div className="grid md:grid-cols-2 gap-6">
@@ -121,7 +118,6 @@ export const ArchitectureView = () => {
 					</div>
 				</section>
 
-				{/* Data Flow Timeline */}
 				<section>
 					<SectionHeading icon={ArrowRightLeft}>
 						Data Flow Lifecycle
@@ -163,7 +159,6 @@ export const ArchitectureView = () => {
 					</div>
 				</section>
 
-				{/* RAG System Breakdown */}
 				<section>
 					<SectionHeading icon={Database}>RAG System Internals</SectionHeading>
 					<div className="bg-zinc-50 dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-1">
@@ -202,7 +197,6 @@ export const ArchitectureView = () => {
 					</div>
 				</section>
 
-				{/* Technology Stack */}
 				<section>
 					<SectionHeading icon={Cpu}>Technology Stack</SectionHeading>
 					<div className="grid md:grid-cols-2 gap-6">
@@ -227,7 +221,6 @@ export const ArchitectureView = () => {
 					</div>
 				</section>
 
-				{/* Multi-Tenancy & Security */}
 				<section>
 					<SectionHeading icon={ShieldCheck}>
 						Security & Isolation
@@ -283,7 +276,6 @@ export const ArchitectureView = () => {
 					</div>
 				</section>
 
-				{/* Scalability Note */}
 				<div className="p-6 rounded-xl bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30">
 					<div className="flex gap-4">
 						<Workflow className="w-6 h-6 text-blue-600 dark:text-blue-400 shrink-0" />

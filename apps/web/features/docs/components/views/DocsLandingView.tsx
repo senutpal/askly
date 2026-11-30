@@ -29,7 +29,7 @@ export const DocsLandingView = () => {
 							API
 						</Link>
 						<Link
-							href="/changelog" // TODO: Add changelog page
+							href="/changelog"
 							className="hover:text-zinc-900 transition-colors dark:hover:text-zinc-100"
 						>
 							Changelog
@@ -47,7 +47,6 @@ export const DocsLandingView = () => {
 			</header>
 
 			<main className="relative z-10 mx-auto max-w-7xl px-6 py-12 md:py-20">
-				{/* Hero Section - Compact & Impactful */}
 				<div className="mb-16 grid gap-8 lg:grid-cols-3">
 					<div className="lg:col-span-2">
 						<h1 className="text-5xl font-bold tracking-tight sm:text-6xl mb-6 bg-clip-text text-transparent bg-gradient-to-br from-zinc-900 to-zinc-500 dark:from-white dark:to-zinc-500">
@@ -76,9 +75,7 @@ export const DocsLandingView = () => {
 					</div>
 				</div>
 
-				{/* The Bento Grid Navigation */}
 				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-[minmax(200px,auto)]">
-					{/* Primary Group: Getting Started (Spans 2 cols) */}
 					<BentoCard
 						className="md:col-span-2 lg:col-span-1 lg:row-span-2"
 						delay={0.3}
@@ -98,7 +95,6 @@ export const DocsLandingView = () => {
 						</div>
 					</BentoCard>
 
-					{/* Secondary Groups */}
 					{documentationNavigation.slice(1).map((group, idx) => (
 						<BentoCard
 							key={group.group}
@@ -118,7 +114,6 @@ export const DocsLandingView = () => {
 				</div>
 			</main>
 
-			{/* Compact Footer */}
 			<footer className="mt-20 border-t border-zinc-200 bg-white py-10 dark:border-white/5 dark:bg-[#050505]">
 				<div className="mx-auto max-w-7xl px-6 flex flex-col md:flex-row items-center justify-between gap-6">
 					<p className="text-sm text-zinc-500">
@@ -126,19 +121,19 @@ export const DocsLandingView = () => {
 					</p>
 					<div className="flex gap-6">
 						<a
-							href="/privacy" // TODO: Add privacy page
+							href="/privacy"
 							className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
 						>
 							Privacy
 						</a>
 						<a
-							href="/terms" // TODO: Add terms page
+							href="/terms"
 							className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
 						>
 							Terms
 						</a>
 						<a
-							href="https://twitter.com" // TODO: Add twitter link
+							href="https://twitter.com"
 							className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
 						>
 							Twitter

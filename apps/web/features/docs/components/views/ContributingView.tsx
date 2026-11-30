@@ -30,7 +30,6 @@ export const ContributingView = () => {
 			description="Help us make Askly better. Whether you're fixing bugs, improving docs, or adding features, we welcome your contribution."
 		>
 			<div className="space-y-24">
-				{/* Intro */}
 				<section className="border-b border-zinc-200 dark:border-zinc-800 pb-12">
 					<p className="text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed">
 						Thank you for your interest in contributing to Askly! This project
@@ -43,7 +42,6 @@ export const ContributingView = () => {
 					</p>
 				</section>
 
-				{/* Ways to Contribute Grid */}
 				<section>
 					<SectionHeading icon={Heart}>Ways to Contribute</SectionHeading>
 					<div className="grid md:grid-cols-2 gap-4">
@@ -74,7 +72,6 @@ export const ContributingView = () => {
 					</div>
 				</section>
 
-				{/* Development Flow Timeline */}
 				<section>
 					<SectionHeading icon={Terminal}>Development Setup</SectionHeading>
 					<div className="mt-8">
@@ -126,7 +123,6 @@ cd askly`}
 					</div>
 				</section>
 
-				{/* Pull Request Process */}
 				<section>
 					<SectionHeading icon={GitPullRequest}>
 						Submitting Pull Requests
@@ -184,7 +180,6 @@ git push origin feature/your-feature-name`}
 					</div>
 				</section>
 
-				{/* Commit Convention */}
 				<section>
 					<SectionHeading icon={GitMerge}>Commit Convention</SectionHeading>
 					<p className="mb-6 text-zinc-600 dark:text-zinc-400">
@@ -204,11 +199,9 @@ chore: update dependencies`}
 					</div>
 				</section>
 
-				{/* License & Community */}
 				<section>
 					<SectionHeading icon={Users}>Community & License</SectionHeading>
 					<div className="grid md:grid-cols-2 gap-6">
-						{/* License Card */}
 						<div className="p-6 rounded-2xl border border-zinc-200 bg-zinc-50/50 dark:bg-zinc-900/20 dark:border-zinc-800">
 							<div className="flex items-center gap-2 mb-4">
 								<Scale className="w-5 h-5 text-zinc-900 dark:text-white" />
@@ -231,7 +224,6 @@ chore: update dependencies`}
 							</a>
 						</div>
 
-						{/* Community Card */}
 						<div className="p-6 rounded-2xl border border-zinc-200 bg-zinc-50/50 dark:bg-zinc-900/20 dark:border-zinc-800">
 							<div className="flex items-center gap-2 mb-4">
 								<MessageSquare className="w-5 h-5 text-zinc-900 dark:text-white" />

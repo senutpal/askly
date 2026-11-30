@@ -95,11 +95,9 @@ export const CustomizationForm = ({
 
 	return (
 		<div className="grid gap-8 lg:grid-cols-2">
-			{/* Left Column: Form */}
 			<div className="space-y-6">
 				<Form {...form}>
 					<form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
-						{/* General Settings Card */}
 						<div className="rounded-3xl border border-white/10 bg-white/5 p-1 backdrop-blur-xl dark:bg-black/20">
 							<div className="rounded-[1.4rem] bg-background/50 p-6">
 								<div className="mb-6 flex items-center gap-3">
@@ -142,7 +140,6 @@ export const CustomizationForm = ({
 							</div>
 						</div>
 
-						{/* Suggestions Card */}
 						<div className="rounded-3xl border border-white/10 bg-white/5 p-1 backdrop-blur-xl dark:bg-black/20">
 							<div className="rounded-[1.4rem] bg-background/50 p-6">
 								<div className="mb-6 flex items-center gap-3">
@@ -184,7 +181,6 @@ export const CustomizationForm = ({
 							</div>
 						</div>
 
-						{/* Voice Settings Card */}
 						{hasVapiPlugin && (
 							<div className="rounded-3xl border border-white/10 bg-white/5 p-1 backdrop-blur-xl dark:bg-black/20">
 								<div className="rounded-[1.4rem] bg-background/50 p-6">
@@ -221,7 +217,6 @@ export const CustomizationForm = ({
 				</Form>
 			</div>
 
-			{/* Right Column: Preview */}
 			<div className="relative hidden lg:block">
 				<div className="sticky top-15">
 					<WidgetPreview data={watchedValues} />

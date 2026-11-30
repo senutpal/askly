@@ -30,7 +30,6 @@ export const IntegrationView = () => {
 			description="Embed the Askly chat widget on any website with a simple script tag or programmatic API."
 		>
 			<div className="space-y-24">
-				{/* Basic Integration */}
 				<section>
 					<SectionHeading icon={Globe}>Basic Integration</SectionHeading>
 					<p className="text-zinc-600 dark:text-zinc-400 mb-6 leading-relaxed">
@@ -77,7 +76,6 @@ export const IntegrationView = () => {
 					</div>
 				</section>
 
-				{/* Programmatic Control */}
 				<section>
 					<SectionHeading icon={Cpu}>Programmatic Control</SectionHeading>
 					<p className="text-zinc-600 dark:text-zinc-400 mb-6">
@@ -110,12 +108,10 @@ export const IntegrationView = () => {
 					</div>
 				</section>
 
-				{/* Framework Examples */}
 				<section>
 					<SectionHeading icon={Code2}>Framework Specifics</SectionHeading>
 
 					<div className="space-y-12">
-						{/* React */}
 						<div>
 							<div className="flex items-center gap-2 mb-3">
 								<div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
@@ -137,7 +133,6 @@ export const IntegrationView = () => {
 							/>
 						</div>
 
-						{/* Next.js */}
 						<div>
 							<div className="flex items-center gap-2 mb-3">
 								<div className="w-1.5 h-1.5 rounded-full bg-zinc-900 dark:bg-zinc-100" />
@@ -167,7 +162,6 @@ export const IntegrationView = () => {
 							</div>
 						</div>
 
-						{/* Vue */}
 						<div>
 							<div className="flex items-center gap-2 mb-3">
 								<div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
@@ -202,7 +196,6 @@ export default {
 					</div>
 				</section>
 
-				{/* Positioning */}
 				<section>
 					<SectionHeading icon={Layout}>Positioning</SectionHeading>
 					<p className="text-zinc-600 dark:text-zinc-400 mb-6">
@@ -251,7 +244,6 @@ export default {
 					</div>
 				</section>
 
-				{/* Testing Section */}
 				<section>
 					<SectionHeading icon={CheckCircle2}>
 						Testing Integration
@@ -292,7 +284,6 @@ export default {
 					</div>
 				</section>
 
-				{/* Best Practices */}
 				<section>
 					<SectionHeading icon={Layers}>Best Practices</SectionHeading>
 					<div className="grid sm:grid-cols-2 gap-4">
@@ -324,7 +315,6 @@ export default {
 					</div>
 				</section>
 
-				{/* Footer Help */}
 				<div className="pt-8 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-sm text-zinc-500">
 					<p>Having issues with the widget?</p>
 					<Link

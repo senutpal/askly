@@ -21,7 +21,6 @@ export const EnhancedCodeBlock = ({
 
 	return (
 		<div className="group relative my-6 overflow-hidden rounded-xl bg-[#0D0D0D] border border-white/10 shadow-2xl">
-			{/* macOS-style Window Controls */}
 			<div className="flex items-center justify-between px-4 py-3 bg-white/5 border-b border-white/5">
 				<div className="flex items-center gap-2">
 					<div className="w-3 h-3 rounded-full bg-[#FF5F56]" />

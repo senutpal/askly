@@ -24,10 +24,8 @@ import { ResultsSelectionStep } from "./results-selection-step";
 
 type CrawlStep = "input" | "crawling" | "results" | "importing" | "complete";
 
-/** Mirrors MAX_RESOURCES_PER_JOB in the backend crawler. */
 const MAX_IMPORT_RESOURCES = 100;
 
-/** Surface the backend's friendly ConvexError message when there is one. */
 function getErrorMessage(error: unknown, fallback: string): string {
 	if (error instanceof ConvexError) {
 		const data = error.data;
@@ -141,8 +139,6 @@ export const WebCrawlerDialog = ({
 		if (results.status === "LoadingFirstPage") return;
 
 		setAutoSelected(true);
-		// Preselect small result sets. Larger crawls start with nothing
-		// selected so one click can never import hundreds of pages by accident.
 		const total = job?.resourcesFound ?? results.results.length;
 		if (total > 0 && total <= 50) {
 			setSelectedResourceIds(new Set(results.results.map((r) => r._id)));

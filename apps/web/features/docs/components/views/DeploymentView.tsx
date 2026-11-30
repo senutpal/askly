@@ -26,7 +26,6 @@ export const DeploymentView = () => {
 			description="Deploy Askly to production with Vercel and Convex. A step-by-step guide to going live."
 		>
 			<div className="space-y-24">
-				{/* Overview */}
 				<section>
 					<p className="text-lg text-zinc-600 dark:text-zinc-400 mb-6 leading-relaxed">
 						This guide covers deploying all Askly applications to production. We
@@ -41,11 +40,9 @@ export const DeploymentView = () => {
 					</Callout>
 				</section>
 
-				{/* Main Deployment Pipeline */}
 				<section>
 					<SectionHeading icon={Terminal}>Deployment Pipeline</SectionHeading>
 					<div className="mt-8">
-						{/* Step 1: Backend */}
 						<StepItem number="01" title="Deploy Convex Backend">
 							<p className="mb-4">
 								The Convex backend must be deployed first as all other apps
@@ -96,7 +93,6 @@ export const DeploymentView = () => {
 							</div>
 						</StepItem>
 
-						{/* Step 2: Web Dashboard */}
 						<StepItem number="02" title="Deploy Web Dashboard">
 							<p className="mb-4">
 								We recommend Vercel for the main application dashboard.
@@ -151,7 +147,6 @@ export const DeploymentView = () => {
 							</div>
 						</StepItem>
 
-						{/* Step 3: Widget */}
 						<StepItem number="03" title="Deploy Widget">
 							<p className="mb-4">Deploy the standalone widget application.</p>
 							<EnhancedCodeBlock
@@ -179,7 +174,6 @@ export const DeploymentView = () => {
 							</div>
 						</StepItem>
 
-						{/* Step 4: Embed Script */}
 						<StepItem number="04" title="Deploy Embed Script">
 							<p className="mb-4">
 								The embed script is the bridge between your client's website and
@@ -222,7 +216,6 @@ export const DeploymentView = () => {
 					</div>
 				</section>
 
-				{/* Post Deployment Checklist */}
 				<section>
 					<SectionHeading icon={ShieldCheck}>
 						Post-Deployment Verification
@@ -264,7 +257,6 @@ export const DeploymentView = () => {
 					</div>
 				</section>
 
-				{/* Env Vars Checklist */}
 				<section>
 					<SectionHeading icon={FileCode}>
 						Environment Variables Checklist
@@ -300,7 +292,6 @@ export const DeploymentView = () => {
 					</div>
 				</section>
 
-				{/* CI/CD */}
 				<section>
 					<SectionHeading icon={GitBranch}>
 						Continuous Deployment

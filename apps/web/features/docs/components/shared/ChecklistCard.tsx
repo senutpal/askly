@@ -18,7 +18,6 @@ export const ChecklistCard = ({ title, items }: ChecklistCardProps) => (
 				>
 					<div className="mt-0.5 p-0.5 rounded border border-zinc-300 dark:border-zinc-700">
 						<Check className="w-3 h-3 text-transparent" />{" "}
-						{/* Empty state visual */}
 					</div>
 					<span className="font-mono text-xs">{item}</span>
 				</li>

@@ -53,7 +53,6 @@ export const DocLayout = ({ children, title, description }: DocLayoutProps) => {
 			}
 		>
 			<div className="relative flex min-h-screen w-full">
-				{/* Fixed Header at the very top */}
 				<header className="fixed top-0 left-0 right-0 z-50 flex h-14 items-center justify-between gap-4 border-b bg-background/95 px-4 md:px-6 backdrop-blur supports-[backdrop-filter]:bg-background/60">
 					<div className="flex items-center gap-3">
 						<Link href="/" className="flex items-center space-x-2">
@@ -102,7 +101,6 @@ export const DocLayout = ({ children, title, description }: DocLayoutProps) => {
 					</div>
 
 					<div className="flex items-center gap-3">
-						{/* Search Button */}
 						<Button
 							variant="outline"
 							className="relative h-9 w-9 md:w-64 justify-center md:justify-start bg-background/50 text-sm font-normal text-muted-foreground shadow-sm hover:bg-accent/50 px-0 md:px-4"
@@ -189,15 +187,12 @@ export const DocLayout = ({ children, title, description }: DocLayoutProps) => {
 						})}
 					</SidebarContent>
 
-					{/* Bottom Rail for collapse action */}
 					<SidebarRail />
 				</Sidebar>
 
 				<SidebarInset className="pt-14">
-					{/* Content Area */}
 					<main className="relative flex-1 overflow-hidden px-6 py-10 md:px-12 lg:px-16 lg:py-14">
 						<div className="mx-auto w-full max-w-4xl">
-							{/* Title Section with subtle animation entry */}
 							<div className="mb-10 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500 ease-out">
 								<h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl">
 									{title}
@@ -209,7 +204,6 @@ export const DocLayout = ({ children, title, description }: DocLayoutProps) => {
 								)}
 							</div>
 
-							{/* The actual MDX/Page Content */}
 							<div
 								className="
                 prose prose-slate max-w-none dark:prose-invert
@@ -226,10 +220,7 @@ export const DocLayout = ({ children, title, description }: DocLayoutProps) => {
 								{children}
 							</div>
 
-							{/* Footer Navigation (Optional but Premium Touch) */}
-							<div className="mt-16 flex justify-between border-t pt-8">
-								{/* Logic for Next/Prev page would go here */}
-							</div>
+							<div className="mt-16 flex justify-between border-t pt-8"></div>
 						</div>
 					</main>
 				</SidebarInset>

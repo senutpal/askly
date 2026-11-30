@@ -79,7 +79,6 @@ export const FeaturesView = () => {
 					</div>
 				</section>
 
-				{/* Administrative Tools Section */}
 				<section>
 					<SectionHeading icon={ShieldCheck}>
 						Administrative Control
@@ -148,7 +147,6 @@ export const FeaturesView = () => {
 					</div>
 				</section>
 
-				{/* Technical Architecture Section */}
 				<section>
 					<SectionHeading icon={Cpu}>Technical Architecture</SectionHeading>
 					<div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/30 dark:bg-zinc-900/10 p-2">
@@ -177,7 +175,6 @@ export const FeaturesView = () => {
 					</div>
 				</section>
 
-				{/* CTA Section */}
 				<section className="relative overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
 					<div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
 					<div className="relative p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8">

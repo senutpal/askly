@@ -32,7 +32,6 @@ export const IntroductionView = () => {
 			description="Learn what Askly is and how it transforms support through AI."
 		>
 			<div className="space-y-20 pb-10">
-				{/* Hero / Definition */}
 				<section>
 					<div className="relative overflow-hidden rounded-2xl border bg-gradient-to-b from-zinc-50 to-white p-8  dark:from-zinc-900/50 dark:to-zinc-950">
 						<div className="relative z-10">
@@ -55,12 +54,10 @@ export const IntroductionView = () => {
 								organization with a document library can use it.
 							</p>
 						</div>
-						{/* Subtle background decoration */}
 						<div className="absolute top-0 right-0 -mr-16 -mt-16 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl dark:bg-blue-500/20" />
 					</div>
 				</section>
 
-				{/* The Problem Section */}
 				<section>
 					<SectionHeading icon={FileText}>The Challenge</SectionHeading>
 					<div className="grid md:grid-cols-2 gap-4">
@@ -87,7 +84,6 @@ export const IntroductionView = () => {
 					</div>
 				</section>
 
-				{/* The Solution Section */}
 				<section>
 					<SectionHeading icon={Sparkles}>The Solution</SectionHeading>
 					<div className="grid md:grid-cols-2 gap-6 mb-8">
@@ -117,7 +113,6 @@ export const IntroductionView = () => {
 						/>
 					</div>
 
-					{/* Impact Highlight */}
 					<div className="flex items-center gap-4 p-6 rounded-xl border border-emerald-200 bg-emerald-50/50 dark:border-emerald-900 dark:bg-emerald-900/10">
 						<div className="shrink-0 p-3 rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-400">
 							<BarChart3 className="w-6 h-6" />
@@ -134,7 +129,6 @@ export const IntroductionView = () => {
 					</div>
 				</section>
 
-				{/* Core Capabilities Grid */}
 				<section>
 					<SectionHeading icon={Zap}>Core Capabilities</SectionHeading>
 					<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -188,7 +182,6 @@ export const IntroductionView = () => {
 					</div>
 				</section>
 
-				{/* Tech Stack */}
 				<section>
 					<SectionHeading icon={Workflow}>Modern Architecture</SectionHeading>
 					<div className="grid md:grid-cols-3 gap-6">
@@ -222,7 +215,6 @@ export const IntroductionView = () => {
 					</div>
 				</section>
 
-				{/* CTA Section */}
 				<section className="mt-16 pt-10 border-t ">
 					<div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-zinc-50 dark:bg-zinc-900/50 p-8 rounded-2xl border ">
 						<div>

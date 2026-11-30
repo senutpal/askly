@@ -31,7 +31,6 @@ export const CustomizationView = () => {
 			description="Configure appearance, behavior, and intelligence settings to match your brand and requirements."
 		>
 			<div className="space-y-24">
-				{/* Widget Settings Intro */}
 				<section>
 					<SectionHeading icon={Settings}>Widget Settings</SectionHeading>
 					<p className="text-zinc-600 dark:text-zinc-400 leading-relaxed mb-6">
@@ -43,7 +42,6 @@ export const CustomizationView = () => {
 					</p>
 				</section>
 
-				{/* Greeting Message */}
 				<section>
 					<SectionHeading icon={MessageSquare}>Greeting Message</SectionHeading>
 					<div className="grid gap-6">
@@ -74,7 +72,6 @@ export const CustomizationView = () => {
 					</div>
 				</section>
 
-				{/* Quick Suggestions */}
 				<section>
 					<SectionHeading icon={Zap}>Quick Suggestions</SectionHeading>
 					<div className="grid md:grid-cols-2 gap-6">
@@ -125,7 +122,6 @@ export const CustomizationView = () => {
 					</div>
 				</section>
 
-				{/* Voice Assistant */}
 				<section>
 					<SectionHeading icon={Mic}>Voice Assistant</SectionHeading>
 					<DetailedInfoCard title="Vapi Integration" icon={Mic}>
@@ -157,7 +153,6 @@ export const CustomizationView = () => {
 					</DetailedInfoCard>
 				</section>
 
-				{/* Knowledge Base */}
 				<section>
 					<SectionHeading icon={Database}>Knowledge Base</SectionHeading>
 					<p className="text-zinc-600 dark:text-zinc-400 mb-6">
@@ -191,7 +186,6 @@ export const CustomizationView = () => {
 					</div>
 				</section>
 
-				{/* Organization Branding */}
 				<section>
 					<SectionHeading icon={Building}>Organization Settings</SectionHeading>
 					<div className="bg-zinc-50 dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-1">
@@ -230,7 +224,6 @@ export const CustomizationView = () => {
 					</div>
 				</section>
 
-				{/* Widget Positioning */}
 				<section>
 					<SectionHeading icon={Move}>Widget Positioning</SectionHeading>
 					<p className="text-zinc-600 dark:text-zinc-400 mb-6">
@@ -255,7 +248,6 @@ export const CustomizationView = () => {
 					</div>
 				</section>
 
-				{/* Advanced Customization */}
 				<section>
 					<SectionHeading icon={Code2}>Advanced Configuration</SectionHeading>
 					<div className="space-y-4">
@@ -288,7 +280,6 @@ export const CustomizationView = () => {
 					</div>
 				</section>
 
-				{/* Testing Changes */}
 				<section>
 					<SectionHeading icon={PlayCircle}>Verifying Changes</SectionHeading>
 					<div className="mt-8">
