@@ -1,8 +1,6 @@
 "use client";
 
 import { toUIMessages } from "@convex-dev/agent/react";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { api } from "@workspace/backend/api";
 import type { Id } from "@workspace/backend/types";
 import {
 	AIConversation,
@@ -17,156 +15,38 @@ import {
 	AIMessage,
 	AIResponse,
 	Button,
-	cn,
 	DiceBearAvatar,
 	Form,
 	FormField,
 	InfiniteScrollTrigger,
 	Skeleton,
-	useInfiniteScroll,
 } from "@workspace/ui";
-import { useAction, useMutation } from "convex/react";
-import { useQuery } from "convex-helpers/react/cache/hooks";
 import { MoreHorizontalIcon, Wand2Icon } from "lucide-react";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { useCachedThreadMessages } from "@/hooks/use-cached-thread-messages";
 import { ConversationStatusButton } from "../conversation-status-button";
-
-const formSchema = z.object({
-	message: z.string().min(1, "Message is required"),
-});
-
-const skeletonWidths = ["w-48", "w-60", "w-72"];
-
-const MessageRowSkeleton = ({ index }: { index: number }) => {
-	const isFromCustomer = index % 2 === 1;
-
-	return (
-		<div
-			className={cn(
-				"flex w-full items-end gap-2 py-2 [&>div]:max-w-[80%]",
-				isFromCustomer ? "flex-row-reverse justify-end" : "justify-end",
-			)}
-		>
-			<Skeleton
-				className={cn(
-					"h-4 rounded bg-neutral-200 dark:bg-gray-600",
-					skeletonWidths[index % skeletonWidths.length],
-				)}
-			/>
-			{isFromCustomer && (
-				<Skeleton className="size-8 rounded-full bg-neutral-200 dark:bg-gray-600" />
-			)}
-		</div>
-	);
-};
+import { MessageSkeletons } from "./conversation-skeleton";
+import { useConversationView } from "./use-conversation-view";
 
 export const ConversationIdView = ({
 	conversationId,
 }: {
 	conversationId: Id<"conversations">;
 }) => {
-	const conversation = useQuery(api.private.conversations.getOne, {
-		conversationId,
-	});
-
-	const messagesArgs = conversation?.threadId
-		? { threadId: conversation.threadId }
-		: "skip";
-
-	const messages = useCachedThreadMessages(
-		api.private.messages.getMany,
-		messagesArgs,
-		{ initialNumItems: 10 },
-	);
-	const { topElementRef, handleLoadMore, canLoadMore, isLoadingMore } =
-		useInfiniteScroll({
-			status: messages.status,
-			loadMore: messages.loadMore,
-			loadSize: 10,
-		});
-
-	const form = useForm<z.infer<typeof formSchema>>({
-		resolver: zodResolver(formSchema),
-		defaultValues: {
-			message: "",
-		},
-		mode: "onChange",
-	});
-	const [isEnhancing, setIsEnhancing] = useState(false);
-	const enhanceResponse = useAction(api.private.messages.enhanceResponse);
-	const handleEnhanceResponse = async () => {
-		setIsEnhancing(true);
-		const currentValue = form.getValues("message");
-		try {
-			const response = await enhanceResponse({
-				prompt: currentValue,
-			});
-
-			form.setValue("message", response);
-		} catch (error) {
-			console.error(error);
-		} finally {
-			setIsEnhancing(false);
-		}
-	};
-
-	const createMessage = useMutation(api.private.messages.create);
-	const [pendingMessage, setPendingMessage] = useState<string | null>(null);
-	const [messageError, setMessageError] = useState<string | null>(null);
-
-	const onSubmit = async (values: z.infer<typeof formSchema>) => {
-		setPendingMessage(values.message);
-		setMessageError(null);
-		try {
-			await createMessage({
-				conversationId,
-				prompt: values.message,
-			});
-			form.reset();
-			setPendingMessage(null);
-		} catch (error) {
-			console.error(error);
-			setPendingMessage(null);
-			setMessageError("Message could not be sent. Please try again.");
-		}
-	};
-
-	const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
-
-	const updateConversationStatus = useMutation(
-		api.private.conversations.updateStatus,
-	);
-
-	const handleToggleStatus = async () => {
-		if (!conversation) {
-			return;
-		}
-
-		setIsUpdatingStatus(true);
-
-		let newStatus: "unresolved" | "resolved" | "escalated";
-		if (conversation.status === "unresolved") {
-			newStatus = "escalated";
-		} else if (conversation.status === "escalated") {
-			newStatus = "resolved";
-		} else {
-			newStatus = "unresolved";
-		}
-
-		try {
-			await updateConversationStatus({
-				conversationId,
-				status: newStatus,
-			});
-		} catch (error) {
-			console.error(error);
-		} finally {
-			setIsUpdatingStatus(false);
-		}
-	};
+	const {
+		conversation,
+		messages,
+		topElementRef,
+		handleLoadMore,
+		canLoadMore,
+		isLoadingMore,
+		form,
+		isEnhancing,
+		handleEnhanceResponse,
+		pendingMessage,
+		messageError,
+		onSubmit,
+		isUpdatingStatus,
+		handleToggleStatus,
+	} = useConversationView(conversationId);
 
 	if (conversation === null) {
 		return (
@@ -196,18 +76,7 @@ export const ConversationIdView = ({
 			<AIConversation className="min-h-[calc(100vh-180px)] max-h-[calc(100vh-180px)]">
 				<AIConversationContent>
 					{messages.status === "LoadingFirstPage" ? (
-						[
-							"skeleton-1",
-							"skeleton-2",
-							"skeleton-3",
-							"skeleton-4",
-							"skeleton-5",
-							"skeleton-6",
-							"skeleton-7",
-							"skeleton-8",
-						].map((skeletonId, index) => (
-							<MessageRowSkeleton index={index} key={skeletonId} />
-						))
+						<MessageSkeletons />
 					) : (
 						<>
 							<InfiniteScrollTrigger
@@ -326,18 +195,7 @@ export const ConversationIdViewLoading = () => {
 			</header>
 			<AIConversation className="max-h-[calc(100vh-180px)] min-h-[calc(100vh-180px)]">
 				<AIConversationContent>
-					{[
-						"skeleton-1",
-						"skeleton-2",
-						"skeleton-3",
-						"skeleton-4",
-						"skeleton-5",
-						"skeleton-6",
-						"skeleton-7",
-						"skeleton-8",
-					].map((skeletonId, index) => (
-						<MessageRowSkeleton index={index} key={skeletonId} />
-					))}
+					<MessageSkeletons />
 				</AIConversationContent>
 			</AIConversation>
 			<div className=" p-2">

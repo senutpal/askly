@@ -19,11 +19,6 @@
 			"reason": "Dashboard overview assembling several query-driven sections."
 		},
 		{
-			"path": "apps/web/features/dashboard/components/views/conversation-id-view.tsx",
-			"lines": 357,
-			"reason": "Conversation detail view wiring chat UI and mutations."
-		},
-		{
 			"path": "apps/widget/features/widget/components/screens/widget-chat-screen.tsx",
 			"lines": 328,
 			"reason": "Embedded widget chat screen composing message rendering and input."
