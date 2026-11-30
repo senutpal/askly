@@ -2,8 +2,8 @@
 
 import { toUIMessages } from "@convex-dev/agent/react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { api } from "@workspace/backend/_generated/api";
-import type { Id } from "@workspace/backend/_generated/dataModel";
+import { api } from "@workspace/backend/api";
+import type { Id } from "@workspace/backend/types";
 import {
 	AIConversation,
 	AIConversationContent,

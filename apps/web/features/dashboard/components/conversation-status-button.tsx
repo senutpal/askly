@@ -1,4 +1,4 @@
-import type { Doc } from "@workspace/backend/_generated/dataModel";
+import type { Doc } from "@workspace/backend/types";
 import { Button, Hint } from "@workspace/ui";
 import { ArrowRightIcon, ArrowUpIcon, CheckIcon } from "lucide-react";
 

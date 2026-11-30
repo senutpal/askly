@@ -1,6 +1,6 @@
 "use client";
 
-import type { Doc } from "@workspace/backend/_generated/dataModel";
+import type { Doc } from "@workspace/backend/types";
 import {
 	Accordion,
 	AccordionContent,

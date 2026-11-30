@@ -1,13 +1,13 @@
 "use client";
 
-import { api } from "@workspace/backend/_generated/api";
 import {
 	AI_PROVIDERS,
-	type AiProvider,
 	getEmbeddingConfig,
 	getProviderDefinition,
 	requiresReembed,
-} from "@workspace/backend/lib/aiProviders";
+} from "@workspace/backend/aiProviders";
+import { api } from "@workspace/backend/api";
+import type { AiProvider } from "@workspace/backend/types";
 import {
 	Alert,
 	AlertDescription,

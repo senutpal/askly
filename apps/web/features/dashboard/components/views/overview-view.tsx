@@ -1,8 +1,8 @@
 "use client";
 
 import { OrganizationSwitcher } from "@clerk/nextjs";
-import { api } from "@workspace/backend/_generated/api";
-import type { Doc, Id } from "@workspace/backend/_generated/dataModel";
+import { api } from "@workspace/backend/api";
+import type { Doc, Id } from "@workspace/backend/types";
 import { Button, DiceBearAvatar, SidebarTrigger } from "@workspace/ui";
 import { cn } from "@workspace/ui/lib/utils";
 import { useQuery } from "convex-helpers/react/cache/hooks";

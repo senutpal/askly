@@ -1,4 +1,4 @@
-import type { Doc, Id } from "@workspace/backend/_generated/dataModel";
+import type { Doc, Id } from "@workspace/backend/types";
 import { atom } from "jotai";
 import { atomFamily, atomWithStorage } from "jotai/utils";
 import { CONTACT_SESSION_KEY } from "../constants";

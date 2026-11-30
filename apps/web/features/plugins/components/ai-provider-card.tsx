@@ -1,6 +1,6 @@
 "use client";
 
-import type { AiProviderDefinition } from "@workspace/backend/lib/aiProviders";
+import type { AiProviderDefinition } from "@workspace/backend/types";
 import { cn } from "@workspace/ui";
 import { CheckCircle2 } from "lucide-react";
 

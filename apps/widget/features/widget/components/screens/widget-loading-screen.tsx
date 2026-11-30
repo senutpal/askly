@@ -1,6 +1,6 @@
 "use client";
 
-import { api } from "@workspace/backend/_generated/api";
+import { api } from "@workspace/backend/api";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { LoaderIcon } from "lucide-react";

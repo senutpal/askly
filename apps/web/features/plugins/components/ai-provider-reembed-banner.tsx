@@ -1,7 +1,7 @@
 "use client";
 
-import { api } from "@workspace/backend/_generated/api";
-import type { EmbeddingConfig } from "@workspace/backend/lib/aiProviders";
+import { api } from "@workspace/backend/api";
+import type { EmbeddingConfig } from "@workspace/backend/types";
 import {
 	Alert,
 	AlertDescription,

@@ -1,4 +1,4 @@
-import type { Id } from "@workspace/backend/_generated/dataModel";
+import type { Id } from "@workspace/backend/types";
 import { ConversationIdView } from "@/features/dashboard/components/views/conversation-id-view";
 
 const Page = async ({

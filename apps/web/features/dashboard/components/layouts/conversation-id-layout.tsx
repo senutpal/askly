@@ -1,7 +1,7 @@
 "use client";
 
-import { api } from "@workspace/backend/_generated/api";
-import type { Id } from "@workspace/backend/_generated/dataModel";
+import { api } from "@workspace/backend/api";
+import type { Id } from "@workspace/backend/types";
 import {
 	ResizableHandle,
 	ResizablePanel,

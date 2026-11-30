@@ -1,6 +1,6 @@
 import { toUIMessages, useThreadMessages } from "@convex-dev/agent/react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { api } from "@workspace/backend/_generated/api";
+import { api } from "@workspace/backend/api";
 import {
 	AIConversation,
 	AIConversationContent,

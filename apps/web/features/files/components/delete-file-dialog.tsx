@@ -1,7 +1,7 @@
 "use client";
 
-import { api } from "@workspace/backend/_generated/api";
-import type { PublicFile } from "@workspace/backend/private/files";
+import { api } from "@workspace/backend/api";
+import type { PublicFile } from "@workspace/backend/types";
 import {
 	Button,
 	Dialog,
