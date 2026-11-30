@@ -15,6 +15,7 @@ export const RATE_LIMITS = {
 	crawlStartPerOrganization: { limit: 10, windowMs: 3_600_000 },
 	crawlImportPerOrganization: { limit: 20, windowMs: 3_600_000 },
 	challengePerOrganization: { limit: 30, windowMs: 60_000 },
+	uploadPerOrganization: { limit: 60, windowMs: 60_000 },
 	rollingMessagePerOrganization: { limit: 2_000, windowMs: 86_400_000 },
 } as const satisfies Record<string, RateLimitRule>;
 
