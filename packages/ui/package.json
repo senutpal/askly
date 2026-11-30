@@ -4,7 +4,7 @@
 	"type": "module",
 	"private": true,
 	"scripts": {
-		"lint": "biome check .",
+		"lint": "biome ci --error-on-warnings .",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {

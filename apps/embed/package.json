@@ -6,7 +6,7 @@
 	"scripts": {
 		"dev": "vite --port 3002",
 		"build": "vite build",
-		"lint": "biome check .",
+		"lint": "biome ci --error-on-warnings .",
 		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {
