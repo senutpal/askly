@@ -11,6 +11,7 @@ import {
 	type EmbeddingConfig,
 	getEmbeddingConfig,
 } from "../lib/aiProviders";
+import type { KnowledgeVisibility } from "../lib/knowledgeVisibility";
 import { createRagForEmbedding } from "../system/ai/rag";
 
 export const resolveFileNamespace = async (
@@ -63,6 +64,7 @@ export type EntryMetadata = {
 	uploadedBy: string;
 	filename: string;
 	category: string | null;
+	visibility?: KnowledgeVisibility;
 };
 
 export function isEntryMetadata(value: unknown): value is EntryMetadata {
