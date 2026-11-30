@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const statePath = path.join(root, "docs", "feature-freeze.state.json");
+
+let state;
+try {
+	state = JSON.parse(fs.readFileSync(statePath, "utf8"));
+} catch (error) {
+	console.error("Freeze check could not read feature-freeze state:");
+	console.error(`  - ${statePath}: ${error.message}`);
+	console.error("Treat the freeze as active until the state is readable.");
+	process.exit(2);
+}
+
+if (!state || typeof state.active !== "boolean") {
+	console.error("Freeze check could not validate feature-freeze state:");
+	console.error(`  - ${statePath} must contain a boolean "active" field`);
+	console.error("Treat the freeze as active until the state is valid.");
+	process.exit(2);
+}
+
+if (state.active) {
+	console.error("Feature freeze is active: no new feature branches or PRs.");
+	console.error("Lift it when Q-09's static gates pass on main, then set");
+	console.error('  docs/feature-freeze.state.json "active" to false.');
+	console.error("See docs/feature-freeze.md for scope and exit criteria.");
+	process.exit(1);
+}
+
+console.log("Feature freeze check passed: feature work is allowed.");
