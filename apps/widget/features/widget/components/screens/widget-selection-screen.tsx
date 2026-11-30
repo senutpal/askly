@@ -18,6 +18,7 @@ import {
 } from "../../atoms/widget-atoms";
 import { WidgetFooter } from "../widget-footer";
 import { WidgetHeader } from "../widget-header";
+import { WidgetPrivacyControls } from "../widget-privacy-controls";
 
 export const WidgetSelectionScreen = () => {
 	const setScreen = useSetAtom(screenAtom);
@@ -157,6 +158,9 @@ export const WidgetSelectionScreen = () => {
 				)}
 			</div>
 
+			{contactSessionId && (
+				<WidgetPrivacyControls contactSessionId={contactSessionId} />
+			)}
 			<WidgetFooter />
 		</>
 	);
