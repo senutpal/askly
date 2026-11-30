@@ -67,6 +67,7 @@ packages/
 ## contributing
 
 - [Code budget](docs/code-budget.md) — the 300-line soft limit, the allowlist, and the Q-11 guard.
+- [shadcn generation target](docs/shadcn-generation-target.md) — alias resolution and where generators write files.
 
 ## license
 
