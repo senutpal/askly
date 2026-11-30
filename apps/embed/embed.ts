@@ -112,7 +112,7 @@ const isAsklyMessage = (data: unknown): data is { type: AsklyMessageType } => {
       max-width: calc(100vw - 40px);
       max-height: calc(100vh - 110px);
       z-index: 999998;
-      border-radius: 32px;
+      border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
       display: none;
