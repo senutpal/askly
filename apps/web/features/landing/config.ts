@@ -1,4 +1,6 @@
-export const SITE_URL = "https://asklyxsen.vercel.app";
+import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
+
+export const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || PUBLIC_APP_ORIGIN;
 
 export const LANDING_TITLE = "Askly";
 
