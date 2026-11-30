@@ -29,6 +29,8 @@ export type AiProviderDefinition = {
 	keyPlaceholder: string;
 	keyUrl: string;
 	defaultModel: string;
+	supportsImages: boolean;
+	supportsPdfs: boolean;
 	models: readonly AiModelDefinition[];
 };
 
@@ -50,6 +52,8 @@ export const AI_PROVIDERS: readonly AiProviderDefinition[] = [
 		keyPlaceholder: "AIza...",
 		keyUrl: "https://aistudio.google.com/app/apikey",
 		defaultModel: DEFAULT_AI_MODEL,
+		supportsImages: true,
+		supportsPdfs: true,
 		models: [
 			{
 				id: "gemini-3.5-flash-lite",
@@ -81,6 +85,8 @@ export const AI_PROVIDERS: readonly AiProviderDefinition[] = [
 		keyPlaceholder: "sk-...",
 		keyUrl: "https://platform.openai.com/api-keys",
 		defaultModel: "gpt-6.2-sol",
+		supportsImages: true,
+		supportsPdfs: false,
 		models: [
 			{
 				id: "gpt-6-luna",
@@ -112,6 +118,8 @@ export const AI_PROVIDERS: readonly AiProviderDefinition[] = [
 		keyPlaceholder: "sk-ant-...",
 		keyUrl: "https://console.anthropic.com/settings/keys",
 		defaultModel: "claude-sonnet-5-5",
+		supportsImages: true,
+		supportsPdfs: false,
 		models: [
 			{
 				id: "claude-haiku-5-5",

@@ -1,8 +1,9 @@
-import { generateText } from "ai";
+import { generateText, type LanguageModel } from "ai";
 import type { StorageActionWriter } from "convex/server";
-import { assert } from "convex-helpers";
+import { ConvexError } from "convex/values";
 import type { Id } from "../_generated/dataModel";
 import type { ActionCtx } from "../_generated/server";
+import { getProviderDefinition } from "../lib/aiProviders";
 import { getOrganizationLanguageModel } from "../system/ai/config";
 
 const SUPPORTED_IMAGE_TYPES = [
@@ -30,28 +31,37 @@ export type ExtractTextContentArgs = {
 	organizationId: string;
 };
 
+type ActionStorageCtx = { storage: StorageActionWriter } & ActionCtx;
+
 export async function extractTextContent(
-	ctx: { storage: StorageActionWriter } & ActionCtx,
+	ctx: ActionStorageCtx,
 	args: ExtractTextContentArgs,
 ): Promise<string> {
 	const { storageId, filename, bytes, mimeType, organizationId } = args;
-	const url = await ctx.storage.getUrl(storageId);
-	assert(url, "Failed to get storage url");
-
 	const mediaType = mediaTypeOf(mimeType);
+	const isImage = SUPPORTED_IMAGE_TYPES.some((type) => type === mediaType);
+	const isPdf = mediaType.includes("pdf");
 
-	if (SUPPORTED_IMAGE_TYPES.some((type) => type === mediaType)) {
-		return extractImageText(ctx, organizationId, url);
-	}
-
-	if (mediaType.includes("pdf")) {
-		return extractPdfText(
+	if (isImage || isPdf) {
+		const { settings, model } = await getOrganizationLanguageModel(
 			ctx,
 			organizationId,
-			url,
-			"application/pdf",
-			filename,
 		);
+		const provider = getProviderDefinition(settings.provider);
+		const supported = isImage ? provider.supportsImages : provider.supportsPdfs;
+
+		if (!supported) {
+			throw new ConvexError({
+				code: "UNSUPPORTED_MEDIA_TYPE",
+				message: `${provider.name} does not support ${isImage ? "image" : "PDF"} extraction.`,
+			});
+		}
+
+		const data = await readFileBase64(ctx, storageId, bytes);
+
+		return isImage
+			? extractImageText(model, data, mediaType)
+			: extractPdfText(model, data, filename);
 	}
 
 	if (mimeType.toLowerCase().includes("text")) {
@@ -67,8 +77,23 @@ export async function extractTextContent(
 	throw new Error(`Unsupported MIME type ${mimeType}`);
 }
 
+async function readFileBase64(
+	ctx: ActionStorageCtx,
+	storageId: Id<"_storage">,
+	bytes: ArrayBuffer | undefined,
+): Promise<string> {
+	const arrayBuffer =
+		bytes || (await (await ctx.storage.get(storageId))?.arrayBuffer());
+
+	if (!arrayBuffer) {
+		throw new Error("Failed to get file content");
+	}
+
+	return Buffer.from(arrayBuffer).toString("base64");
+}
+
 async function extractTextFileContent(
-	ctx: { storage: StorageActionWriter } & ActionCtx,
+	ctx: ActionStorageCtx,
 	organizationId: string,
 	storageId: Id<"_storage">,
 	bytes: ArrayBuffer | undefined,
@@ -112,13 +137,10 @@ async function extractTextFileContent(
 }
 
 async function extractPdfText(
-	ctx: ActionCtx,
-	organizationId: string,
-	url: string,
-	mimeType: string,
+	model: LanguageModel,
+	data: string,
 	filename: string,
 ): Promise<string> {
-	const { model } = await getOrganizationLanguageModel(ctx, organizationId);
 	const result = await generateText({
 		model,
 		system: SYSTEM_PROMPTS.pdf,
@@ -128,8 +150,8 @@ async function extractPdfText(
 				content: [
 					{
 						type: "file",
-						data: new URL(url),
-						mediaType: mimeType,
+						data,
+						mediaType: "application/pdf",
 						filename,
 					},
 					{
@@ -145,18 +167,17 @@ async function extractPdfText(
 }
 
 async function extractImageText(
-	ctx: ActionCtx,
-	organizationId: string,
-	url: string,
+	model: LanguageModel,
+	data: string,
+	mediaType: string,
 ): Promise<string> {
-	const { model } = await getOrganizationLanguageModel(ctx, organizationId);
 	const result = await generateText({
 		model,
 		system: SYSTEM_PROMPTS.images,
 		messages: [
 			{
 				role: "user",
-				content: [{ type: "image", image: new URL(url) }],
+				content: [{ type: "image", image: data, mediaType }],
 			},
 		],
 	});
