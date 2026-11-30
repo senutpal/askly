@@ -129,8 +129,7 @@ export const DeploymentView = () => {
 											"CLERK_SECRET_KEY",
 											"NEXT_PUBLIC_CONVEX_URL",
 											"CONVEX_DEPLOYMENT",
-											"NEXT_PUBLIC_WIDGET_URL",
-											"NEXT_PUBLIC_APP_URL",
+											"CONVEX_DEPLOY_KEY",
 										].map((v) => (
 											<code
 												key={v}
@@ -172,9 +171,8 @@ export const DeploymentView = () => {
 											<code className="text-xs">
 												https://widget.yourdomain.com
 											</code>
-											) and go back to update{" "}
-											<code className="text-xs">NEXT_PUBLIC_WIDGET_URL</code> in
-											your Web Dashboard environment variables.
+											) and set <code className="text-xs">VITE_WIDGET_URL</code>{" "}
+											in the Embed app environment.
 										</p>
 									</div>
 								</div>
@@ -282,25 +280,21 @@ export const DeploymentView = () => {
 								"CLERK_SECRET_KEY",
 								"NEXT_PUBLIC_CONVEX_URL",
 								"CONVEX_DEPLOYMENT",
-								"NEXT_PUBLIC_WIDGET_URL",
-								"NEXT_PUBLIC_APP_URL",
+								"CONVEX_DEPLOY_KEY",
 							]}
 						/>
 						<ChecklistCard
 							title="Widget App"
-							items={[
-								"NEXT_PUBLIC_CONVEX_URL",
-								"NEXT_PUBLIC_VAPI_PUBLIC_KEY",
-								"VAPI_PRIVATE_KEY",
-							]}
+							items={["NEXT_PUBLIC_CONVEX_URL"]}
 						/>
 						<ChecklistCard
 							title="Convex Backend"
 							items={[
-								"GOOGLE_GENERATIVE_AI_API_KEY",
-								"VAPI_API_KEY",
+								"CLERK_JWT_ISSUER_DOMAIN",
 								"CLERK_SECRET_KEY",
 								"MASTER_KEY",
+								"GOOGLE_GENERATIVE_AI_API_KEY",
+								"CONVEX_DEPLOY_KEY",
 							]}
 						/>
 					</div>
