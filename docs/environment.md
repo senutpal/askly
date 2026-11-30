@@ -18,6 +18,8 @@ check itself does not require environment variables to be present at build time.
 | `NEXT_PUBLIC_CONVEX_URL`            | yes      | Convex deployment URL.                         |
 | `CONVEX_DEPLOYMENT`                 | no       | Deployment selector for `convex dev`.          |
 | `CONVEX_DEPLOY_KEY`                 | no       | Deploy key for CI/production; keep secret.     |
+| `NEXT_PUBLIC_APP_URL`               | no       | Public app origin; defaults to the hosted app. |
+| `NEXT_PUBLIC_WIDGET_URL`            | no       | Public widget origin used in install snippets. |
 
 ## apps/widget — `.env.local`
 
@@ -57,4 +59,3 @@ These names appeared in older examples and are intentionally gone:
   are managed in Settings → Plugins → Vapi. A private key must never appear in a
   widget env example or a `NEXT_PUBLIC_*` variable.
 - `GOOGLE_API_KEY` — use `GOOGLE_GENERATIVE_AI_API_KEY`.
-- `NEXT_PUBLIC_WIDGET_URL`, `NEXT_PUBLIC_APP_URL` — not read by any code.
