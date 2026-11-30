@@ -10,9 +10,9 @@ export default function NotFound() {
 				<p className="text-sm text-muted-foreground">
 					We couldn&apos;t find the page you&apos;re looking for.
 				</p>
-				<Link href="/">
-					<Button>Go Home</Button>
-				</Link>
+				<Button asChild>
+					<Link href="/">Go Home</Link>
+				</Button>
 			</div>
 		</div>
 	);
