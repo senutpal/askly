@@ -1,6 +1,6 @@
 "use client";
 
-import { api } from "@workspace/backend/_generated/api";
+import { api } from "@workspace/backend/api";
 import { Separator } from "@workspace/ui";
 import { useQuery } from "convex-helpers/react/cache/hooks";
 import { Loader2Icon } from "lucide-react";

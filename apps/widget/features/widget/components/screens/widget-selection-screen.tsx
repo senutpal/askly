@@ -1,6 +1,6 @@
 "use client";
 
-import { api } from "@workspace/backend/_generated/api";
+import { api } from "@workspace/backend/api";
 import { Button } from "@workspace/ui";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";

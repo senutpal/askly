@@ -1,4 +1,4 @@
-import type { Doc } from "@workspace/backend/_generated/dataModel";
+import type { Doc } from "@workspace/backend/types";
 import { atomWithStorage } from "jotai/utils";
 import { STATUS_FILTER_KEY } from "./constants";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { api } from "@workspace/backend/_generated/api";
+import { api } from "@workspace/backend/api";
 import {
 	Button,
 	ConversationStatusIcon,

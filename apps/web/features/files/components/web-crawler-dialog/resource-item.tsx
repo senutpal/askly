@@ -1,6 +1,6 @@
 "use client";
 
-import type { Id } from "@workspace/backend/_generated/dataModel";
+import type { Id } from "@workspace/backend/types";
 import { Badge, Checkbox, cn } from "@workspace/ui";
 import {
 	CheckCircleIcon,

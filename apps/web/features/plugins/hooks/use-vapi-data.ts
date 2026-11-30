@@ -1,5 +1,5 @@
 "use client";
-import { api } from "@workspace/backend/_generated/api";
+import { api } from "@workspace/backend/api";
 import { useAction } from "convex/react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";

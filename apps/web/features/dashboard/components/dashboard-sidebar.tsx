@@ -1,7 +1,7 @@
 "use client";
 
 import { OrganizationSwitcher, UserButton } from "@clerk/nextjs";
-import { api } from "@workspace/backend/_generated/api";
+import { api } from "@workspace/backend/api";
 import {
 	cn,
 	Sidebar,

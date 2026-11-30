@@ -1,7 +1,7 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { api } from "@workspace/backend/_generated/api";
-import type { Doc } from "@workspace/backend/_generated/dataModel";
+import { api } from "@workspace/backend/api";
+import type { Doc } from "@workspace/backend/types";
 import {
 	Button,
 	Form,
