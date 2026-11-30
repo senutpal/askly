@@ -1,11 +1,12 @@
 import { Code2 } from "lucide-react";
 import { codeExamples } from "../../config/content";
-import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
-import { SectionHeading } from "../shared/section-heading";
+import { InfoCard } from "../cards";
 
 export const IntegrationFrameworksSection = () => (
 	<section>
-		<SectionHeading icon={Code2}>Framework Specifics</SectionHeading>
+		<InfoCard variant="heading" icon={Code2}>
+			Framework Specifics
+		</InfoCard>
 
 		<div className="space-y-12">
 			<div>
@@ -22,9 +23,9 @@ export const IntegrationFrameworksSection = () => (
 					</code>{" "}
 					hook to load the widget when the component mounts.
 				</p>
-				<EnhancedCodeBlock
+				<InfoCard
+					variant="code"
 					code={codeExamples.embedReact}
-					language="javascript"
 					filename="App.jsx"
 				/>
 			</div>
@@ -43,9 +44,9 @@ export const IntegrationFrameworksSection = () => (
 					</code>{" "}
 					component.
 				</p>
-				<EnhancedCodeBlock
+				<InfoCard
+					variant="code"
 					code={codeExamples.embedNextjs}
-					language="javascript"
 					filename="layout.js"
 				/>
 				<div className="mt-4 text-sm text-zinc-500">
@@ -64,7 +65,8 @@ export const IntegrationFrameworksSection = () => (
 						Vue.js
 					</h3>
 				</div>
-				<EnhancedCodeBlock
+				<InfoCard
+					variant="code"
 					code={`<template>
   <div id="app">
     <!-- Your app content -->
@@ -84,7 +86,6 @@ export default {
   }
 }
 </script>`}
-					language="html"
 					filename="App.vue"
 				/>
 			</div>

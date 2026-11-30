@@ -13,12 +13,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { codeExamples } from "../../config/content";
+import { FeatureCard, InfoCard, NoticeCard } from "../cards";
 import { DocLayout } from "../doc-layout";
-import { AlertBox } from "../shared/alert-box";
-import { ConfigItem } from "../shared/config-item";
-import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
-import { MethodCard } from "../shared/method-card";
-import { SectionHeading } from "../shared/section-heading";
 import { IntegrationFrameworksSection } from "./integration-frameworks-section";
 
 export const IntegrationView = () => {
@@ -29,7 +25,9 @@ export const IntegrationView = () => {
 		>
 			<div className="space-y-24">
 				<section>
-					<SectionHeading icon={Globe}>Basic Integration</SectionHeading>
+					<InfoCard variant="heading" icon={Globe}>
+						Basic Integration
+					</InfoCard>
 					<p className="text-zinc-600 dark:text-zinc-400 mb-6 leading-relaxed">
 						The easiest way to add Askly to your website is with a single script
 						tag. Add this to your HTML before the closing{" "}
@@ -39,7 +37,7 @@ export const IntegrationView = () => {
 						tag.
 					</p>
 
-					<EnhancedCodeBlock code={codeExamples.embedBasic} language="html" />
+					<InfoCard variant="code" code={codeExamples.embedBasic} />
 
 					<div className="mt-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 overflow-hidden">
 						<div className="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/20 flex items-center gap-2">
@@ -49,15 +47,18 @@ export const IntegrationView = () => {
 							</h3>
 						</div>
 						<div>
-							<ConfigItem
+							<FeatureCard
+								variant="config-row"
 								label="src"
 								desc="URL to your deployed embed script."
 							/>
-							<ConfigItem
+							<FeatureCard
+								variant="config-row"
 								label="data-organization-id"
 								desc="Your unique Clerk organization ID. Required for authentication."
 							/>
-							<ConfigItem
+							<FeatureCard
+								variant="config-row"
 								label="data-position"
 								desc="Controls where the widget appears on the screen. Defaults to bottom-right."
 							/>
@@ -65,41 +66,48 @@ export const IntegrationView = () => {
 					</div>
 
 					<div className="mt-6">
-						<AlertBox type="info" title="Finding Your Organization ID">
+						<NoticeCard
+							variant="alert"
+							tone="info"
+							title="Finding Your Organization ID"
+						>
 							Go to your Askly dashboard, then navigate to{" "}
 							<strong>Configurations → Integrations</strong>. Copy the
 							Organization ID shown there to connect the widget to your
 							knowledge base.
-						</AlertBox>
+						</NoticeCard>
 					</div>
 				</section>
 
 				<section>
-					<SectionHeading icon={Cpu}>Programmatic Control</SectionHeading>
+					<InfoCard variant="heading" icon={Cpu}>
+						Programmatic Control
+					</InfoCard>
 					<p className="text-zinc-600 dark:text-zinc-400 mb-6">
 						Once the script is loaded, you can control the widget
 						programmatically using the global window object.
 					</p>
 
-					<EnhancedCodeBlock
-						code={codeExamples.programmaticControl}
-						language="javascript"
-					/>
+					<InfoCard variant="code" code={codeExamples.programmaticControl} />
 
 					<div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-						<MethodCard
+						<InfoCard
+							variant="method"
 							name="init(config)"
 							desc="Initialize or re-initialize with new settings. Accepts organizationId and position."
 						/>
-						<MethodCard
+						<InfoCard
+							variant="method"
 							name="show()"
 							desc="Manually opens the chat widget interface."
 						/>
-						<MethodCard
+						<InfoCard
+							variant="method"
 							name="hide()"
 							desc="Minimizes or closes the chat widget interface."
 						/>
-						<MethodCard
+						<InfoCard
+							variant="method"
 							name="destroy()"
 							desc="Completely removes the widget from the DOM and cleans up event listeners."
 						/>
@@ -109,7 +117,9 @@ export const IntegrationView = () => {
 				<IntegrationFrameworksSection />
 
 				<section>
-					<SectionHeading icon={Layout}>Positioning</SectionHeading>
+					<InfoCard variant="heading" icon={Layout}>
+						Positioning
+					</InfoCard>
 					<p className="text-zinc-600 dark:text-zinc-400 mb-6">
 						Control the widget placement using the{" "}
 						<code className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 rounded text-sm font-mono">
@@ -157,9 +167,9 @@ export const IntegrationView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={CheckCircle2}>
+					<InfoCard variant="heading" icon={CheckCircle2}>
 						Testing Integration
-					</SectionHeading>
+					</InfoCard>
 					<div className="bg-zinc-50 dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-1">
 						<div className="grid divide-y md:divide-y-0 md:divide-x divide-zinc-200 dark:divide-zinc-800 md:grid-cols-2 lg:grid-cols-4">
 							{[
@@ -197,7 +207,9 @@ export const IntegrationView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={Layers}>Best Practices</SectionHeading>
+					<InfoCard variant="heading" icon={Layers}>
+						Best Practices
+					</InfoCard>
 					<div className="grid sm:grid-cols-2 gap-4">
 						{[
 							{

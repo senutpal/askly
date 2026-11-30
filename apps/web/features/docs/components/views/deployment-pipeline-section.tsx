@@ -1,19 +1,19 @@
 import { Cloud, Database, Globe, Terminal } from "lucide-react";
-import { Callout } from "../shared/callout";
-import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
-import { SectionHeading } from "../shared/section-heading";
-import { StepItem } from "../shared/step-item";
+import { InfoCard, NoticeCard, StepCard } from "../cards";
 
 export const DeploymentPipelineSection = () => (
 	<section>
-		<SectionHeading icon={Terminal}>Deployment Pipeline</SectionHeading>
+		<InfoCard variant="heading" icon={Terminal}>
+			Deployment Pipeline
+		</InfoCard>
 		<div className="mt-8">
-			<StepItem number="01" title="Deploy Convex Backend">
+			<StepCard variant="timeline" number="01" title="Deploy Convex Backend">
 				<p className="mb-4">
 					The Convex backend must be deployed first as all other apps depend on
 					it.
 				</p>
-				<EnhancedCodeBlock
+				<InfoCard
+					variant="code"
 					code={`cd packages/backend\nnpx convex deploy`}
 					filename="Terminal"
 				/>
@@ -39,14 +39,14 @@ export const DeploymentPipelineSection = () => (
 						</ul>
 					</div>
 
-					<Callout variant="warning">
+					<NoticeCard variant="callout" tone="warning">
 						<strong>Critical:</strong> Ensure all environment variables are set
 						in{" "}
 						<code className="px-1 py-0.5 bg-black/5 dark:bg-white/10 rounded font-mono text-xs">
 							packages/backend/convex/.env
 						</code>{" "}
 						before deploying.
-					</Callout>
+					</NoticeCard>
 
 					<p className="text-sm text-zinc-500 mt-2">
 						After deployment, copy the production URL (e.g.,{" "}
@@ -56,9 +56,9 @@ export const DeploymentPipelineSection = () => (
 						) and update it in all app .env files.
 					</p>
 				</div>
-			</StepItem>
+			</StepCard>
 
-			<StepItem number="02" title="Deploy Web Dashboard">
+			<StepCard variant="timeline" number="02" title="Deploy Web Dashboard">
 				<p className="mb-4">
 					We recommend Vercel for the main application dashboard.
 				</p>
@@ -71,7 +71,8 @@ export const DeploymentPipelineSection = () => (
 							</span>
 							Install Vercel CLI & Deploy
 						</div>
-						<EnhancedCodeBlock
+						<InfoCard
+							variant="code"
 							code={`pnpm add -g vercel\ncd apps/web\nvercel --prod`}
 							filename="Terminal"
 						/>
@@ -110,11 +111,12 @@ export const DeploymentPipelineSection = () => (
 						URLs in your Clerk Dashboard.
 					</p>
 				</div>
-			</StepItem>
+			</StepCard>
 
-			<StepItem number="03" title="Deploy Widget">
+			<StepCard variant="timeline" number="03" title="Deploy Widget">
 				<p className="mb-4">Deploy the standalone widget application.</p>
-				<EnhancedCodeBlock
+				<InfoCard
+					variant="code"
 					code={`cd apps/widget\nvercel --prod`}
 					filename="Terminal"
 				/>
@@ -135,9 +137,9 @@ export const DeploymentPipelineSection = () => (
 						</div>
 					</div>
 				</div>
-			</StepItem>
+			</StepCard>
 
-			<StepItem number="04" title="Deploy Embed Script">
+			<StepCard variant="timeline" number="04" title="Deploy Embed Script">
 				<p className="mb-4">
 					The embed script is the bridge between your client's website and the
 					Askly widget.
@@ -175,7 +177,7 @@ export const DeploymentPipelineSection = () => (
 						</p>
 					</div>
 				</div>
-			</StepItem>
+			</StepCard>
 		</div>
 	</section>
 );

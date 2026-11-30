@@ -14,12 +14,8 @@ import {
 	Users,
 	Zap,
 } from "lucide-react";
+import { InfoCard, NoticeCard, StepCard } from "../cards";
 import { DocLayout } from "../doc-layout";
-import { AlertBox } from "../shared/alert-box";
-import { DetailedInfoCard } from "../shared/detailed-info-card";
-import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
-import { SectionHeading } from "../shared/section-heading";
-import { StepItem } from "../shared/step-item";
 import { CustomizationVoiceSection } from "./customization-voice-section";
 
 export const CustomizationView = () => {
@@ -30,7 +26,9 @@ export const CustomizationView = () => {
 		>
 			<div className="space-y-24">
 				<section>
-					<SectionHeading icon={Settings}>Widget Settings</SectionHeading>
+					<InfoCard variant="heading" icon={Settings}>
+						Widget Settings
+					</InfoCard>
 					<p className="text-zinc-600 dark:text-zinc-400 leading-relaxed mb-6">
 						Customize your Askly widget directly from the dashboard. These
 						settings allow you to align the visual identity and interaction
@@ -41,9 +39,11 @@ export const CustomizationView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={MessageSquare}>Greeting Message</SectionHeading>
+					<InfoCard variant="heading" icon={MessageSquare}>
+						Greeting Message
+					</InfoCard>
 					<div className="grid gap-6">
-						<DetailedInfoCard title="Configuration" icon={Info}>
+						<InfoCard variant="detail" title="Configuration" icon={Info}>
 							<p className="mb-4">
 								The first message users see when they open the widget. Make it
 								welcoming, concise, and indicative of the bot's capabilities.
@@ -62,16 +62,18 @@ export const CustomizationView = () => {
 								</div>
 							</div>
 
-							<AlertBox type="tip">
+							<NoticeCard variant="alert" tone="tip">
 								Keep it concise (1-2 sentences) and clearly indicate what topics
 								the AI is trained on.
-							</AlertBox>
-						</DetailedInfoCard>
+							</NoticeCard>
+						</InfoCard>
 					</div>
 				</section>
 
 				<section>
-					<SectionHeading icon={Zap}>Quick Suggestions</SectionHeading>
+					<InfoCard variant="heading" icon={Zap}>
+						Quick Suggestions
+					</InfoCard>
 					<div className="grid md:grid-cols-2 gap-6">
 						<div>
 							<p className="text-zinc-600 dark:text-zinc-400 mb-6">
@@ -112,10 +114,10 @@ export const CustomizationView = () => {
 									</span>
 								</div>
 							</div>
-							<AlertBox type="tip">
+							<NoticeCard variant="alert" tone="tip">
 								Use your analytics dashboard to identify top queries and convert
 								them into suggestions.
-							</AlertBox>
+							</NoticeCard>
 						</div>
 					</div>
 				</section>
@@ -123,13 +125,15 @@ export const CustomizationView = () => {
 				<CustomizationVoiceSection />
 
 				<section>
-					<SectionHeading icon={Database}>Knowledge Base</SectionHeading>
+					<InfoCard variant="heading" icon={Database}>
+						Knowledge Base
+					</InfoCard>
 					<p className="text-zinc-600 dark:text-zinc-400 mb-6">
 						The intelligence of your AI relies on the data you provide. We
 						support two primary methods of ingestion.
 					</p>
 					<div className="grid md:grid-cols-2 gap-6">
-						<DetailedInfoCard title="File Uploads" icon={FileText}>
+						<InfoCard variant="detail" title="File Uploads" icon={FileText}>
 							<p className="mb-4">
 								Upload static documents such as product guides, policies, and
 								FAQs.
@@ -139,9 +143,9 @@ export const CustomizationView = () => {
 								<li>• Office Locations</li>
 								<li>• Policy Documents</li>
 							</ul>
-						</DetailedInfoCard>
+						</InfoCard>
 
-						<DetailedInfoCard title="Web Crawling" icon={Globe}>
+						<InfoCard variant="detail" title="Web Crawling" icon={Globe}>
 							<p className="mb-4">
 								Automatically index your public website content. The crawler
 								respects standard robots.txt rules.
@@ -151,12 +155,14 @@ export const CustomizationView = () => {
 								<li>• Select content types</li>
 								<li>• Automatic re-indexing</li>
 							</ul>
-						</DetailedInfoCard>
+						</InfoCard>
 					</div>
 				</section>
 
 				<section>
-					<SectionHeading icon={Building}>Organization Settings</SectionHeading>
+					<InfoCard variant="heading" icon={Building}>
+						Organization Settings
+					</InfoCard>
 					<div className="bg-zinc-50 dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-1">
 						<div className="grid divide-y md:divide-y-0 md:divide-x divide-zinc-200 dark:divide-zinc-800 md:grid-cols-3">
 							<div className="p-6">
@@ -194,7 +200,9 @@ export const CustomizationView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={Move}>Widget Positioning</SectionHeading>
+					<InfoCard variant="heading" icon={Move}>
+						Widget Positioning
+					</InfoCard>
 					<p className="text-zinc-600 dark:text-zinc-400 mb-6">
 						Control the widget's placement on your site using the{" "}
 						<code className="text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono">
@@ -208,17 +216,19 @@ export const CustomizationView = () => {
 							<h4 className="text-sm font-medium mb-2">
 								Bottom Right (Default)
 							</h4>
-							<EnhancedCodeBlock code='data-position="bottom-right"' />
+							<InfoCard variant="code" code='data-position="bottom-right"' />
 						</div>
 						<div>
 							<h4 className="text-sm font-medium mb-2">Bottom Left</h4>
-							<EnhancedCodeBlock code='data-position="bottom-left"' />
+							<InfoCard variant="code" code='data-position="bottom-left"' />
 						</div>
 					</div>
 				</section>
 
 				<section>
-					<SectionHeading icon={Code2}>Advanced Configuration</SectionHeading>
+					<InfoCard variant="heading" icon={Code2}>
+						Advanced Configuration
+					</InfoCard>
 					<div className="space-y-4">
 						<div className="p-6 rounded-xl border border-zinc-200 bg-white dark:bg-zinc-900/40 dark:border-zinc-800">
 							<h4 className="font-medium mb-2 flex items-center gap-2">
@@ -250,28 +260,30 @@ export const CustomizationView = () => {
 				</section>
 
 				<section>
-					<SectionHeading icon={PlayCircle}>Verifying Changes</SectionHeading>
+					<InfoCard variant="heading" icon={PlayCircle}>
+						Verifying Changes
+					</InfoCard>
 					<div className="mt-8">
-						<StepItem number="1" title="Save Configuration">
+						<StepCard variant="timeline" number="1" title="Save Configuration">
 							<p>
 								Ensure all changes are saved in the dashboard. Settings are
 								propagated instantly to the database.
 							</p>
-						</StepItem>
+						</StepCard>
 
-						<StepItem number="2" title="Clear Cache">
+						<StepCard variant="timeline" number="2" title="Clear Cache">
 							<p>
 								If the widget is cached, perform a hard refresh (Cmd+Shift+R) on
 								your website to fetch the latest configuration.
 							</p>
-						</StepItem>
+						</StepCard>
 
-						<StepItem number="3" title="Functional Test">
+						<StepCard variant="timeline" number="3" title="Functional Test">
 							<p>
 								Open the widget. Verify the greeting message matches your update
 								and that suggestion buttons are responsive.
 							</p>
-						</StepItem>
+						</StepCard>
 					</div>
 				</section>
 			</div>
