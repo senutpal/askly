@@ -4,29 +4,9 @@
 	"exclusions": "Files under any _generated directory and test files (*.test.ts, *.test.tsx, *.spec.ts, *.spec.tsx, __tests__/, __mocks__/) are not scanned. packages/backend/convex/lib/aiSettings.test.ts is a legacy test file that Phase 2 will remove.",
 	"entries": [
 		{
-			"path": "packages/ui/src/components/splash-cursor.tsx",
-			"lines": 1550,
-			"reason": "Legacy WebGL cursor animation; deleted by Q-06."
-		},
-		{
-			"path": "apps/web/features/files/components/web-crawler-dialog/index.tsx",
-			"lines": 499,
-			"reason": "Crawler dialog with multi-step form state and result handling."
-		},
-		{
-			"path": "apps/web/features/dashboard/components/views/overview-view.tsx",
-			"lines": 456,
-			"reason": "Dashboard overview assembling several query-driven sections."
-		},
-		{
 			"path": "apps/widget/features/widget/components/screens/widget-chat-screen.tsx",
 			"lines": 328,
 			"reason": "Embedded widget chat screen composing message rendering and input."
-		},
-		{
-			"path": "apps/embed/embed.ts",
-			"lines": 306,
-			"reason": "Standalone embed script holding the postMessage protocol and DOM wiring."
 		}
 	]
 }
