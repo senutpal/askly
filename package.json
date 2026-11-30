@@ -17,6 +17,7 @@
 		"check:secrets": "node scripts/check-secrets.mjs",
 		"check:file-size": "node scripts/check-file-size",
 		"check:freeze": "node scripts/check-freeze",
+		"report:bundle": "node scripts/report-bundle.mjs",
 		"setup:hooks": "git config core.hooksPath scripts/hooks"
 	},
 	"devDependencies": {
