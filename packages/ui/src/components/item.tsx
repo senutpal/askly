@@ -6,6 +6,7 @@ import type * as React from "react";
 
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
 	return (
+		// biome-ignore lint/a11y/useSemanticElements: items render as divs rather than li, so role=list preserves the shadcn ItemGroup API
 		<div
 			role="list"
 			data-slot="item-group"

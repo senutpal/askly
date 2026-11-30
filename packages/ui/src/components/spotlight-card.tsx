@@ -23,6 +23,7 @@ export const SpotlightCard = React.memo<SpotlightCardProps>(
 		);
 
 		return (
+			// biome-ignore lint/a11y/noStaticElementInteractions: onMouseMove only drives a visual spotlight, so no keyboard equivalent is needed
 			<div
 				className={cn(
 					"group relative border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 overflow-hidden rounded-3xl",
