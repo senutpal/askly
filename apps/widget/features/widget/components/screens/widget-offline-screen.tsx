@@ -50,11 +50,7 @@ export const WidgetOfflineScreen = ({ onRetry }: { onRetry: () => void }) => {
 				<h3 className="text-lg font-semibold tracking-tight">
 					You&apos;re offline
 				</h3>
-				<p
-					role="status"
-					aria-live="polite"
-					className="text-sm leading-relaxed text-muted-foreground"
-				>
+				<p className="text-sm leading-relaxed text-muted-foreground">
 					{isOnline
 						? "Connection restored. Getting the chat ready..."
 						: "We couldn't reach the chat service. We'll keep trying while you wait."}
@@ -63,7 +59,9 @@ export const WidgetOfflineScreen = ({ onRetry }: { onRetry: () => void }) => {
 			<Button onClick={onRetry} variant="outline" className="rounded-xl">
 				Try again
 			</Button>
-			<p className="text-xs text-muted-foreground">{status}</p>
+			<output aria-live="polite" className="text-xs text-muted-foreground">
+				{status}
+			</output>
 		</div>
 	);
 };
