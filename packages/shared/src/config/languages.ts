@@ -1,7 +1,3 @@
-/**
- * Language configuration
- */
-
 import type {
 	LanguageConfig,
 	SupportedLanguage,
@@ -65,30 +61,18 @@ export const SUPPORTED_LANGUAGES: Record<SupportedLanguage, LanguageConfig> = {
 	},
 };
 
-/**
- * Get language configuration by code
- */
 export function getLanguageConfig(code: SupportedLanguage): LanguageConfig {
 	return SUPPORTED_LANGUAGES[code];
 }
 
-/**
- * Get all available language codes
- */
 export function getLanguageCodes(): SupportedLanguage[] {
 	return Object.keys(SUPPORTED_LANGUAGES) as SupportedLanguage[];
 }
 
-/**
- * Get all language configurations as array
- */
 export function getAllLanguages(): LanguageConfig[] {
 	return Object.values(SUPPORTED_LANGUAGES);
 }
 
-/**
- * Check if a language code is supported
- */
 export function isLanguageSupported(code: string): code is SupportedLanguage {
 	return code in SUPPORTED_LANGUAGES;
 }

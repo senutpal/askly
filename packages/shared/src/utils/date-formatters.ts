@@ -1,10 +1,3 @@
-/**
- * Date formatting utilities
- */
-
-/**
- * Format a timestamp to a human-readable date string
- */
 export function formatDate(
 	timestamp: number,
 	locale: string = "en-US",
@@ -17,9 +10,6 @@ export function formatDate(
 	}).format(date);
 }
 
-/**
- * Format a timestamp to a relative time string (e.g., "2 hours ago")
- */
 export function formatRelativeTime(
 	timestamp: number,
 	locale: string = "en-US",
@@ -49,9 +39,6 @@ export function formatRelativeTime(
 	return "just now";
 }
 
-/**
- * Format a timestamp to time only (e.g., "2:30 PM")
- */
 export function formatTime(
 	timestamp: number,
 	locale: string = "en-US",
@@ -63,9 +50,6 @@ export function formatTime(
 	}).format(date);
 }
 
-/**
- * Format a timestamp to date and time
- */
 export function formatDateTime(
 	timestamp: number,
 	locale: string = "en-US",

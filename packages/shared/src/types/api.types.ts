@@ -1,7 +1,3 @@
-/**
- * API-related types
- */
-
 export interface ApiError {
 	message: string;
 	code: string;
@@ -22,7 +18,6 @@ export interface ApiRequestConfig {
 	params?: Record<string, string | number | boolean>;
 }
 
-/** Webhook types */
 export interface WebhookPayload<T = unknown> {
 	type: string;
 	id: string;
