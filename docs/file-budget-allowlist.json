@@ -9,11 +9,6 @@
 			"reason": "Legacy WebGL cursor animation; deleted by Q-06."
 		},
 		{
-			"path": "packages/ui/src/components/sidebar.tsx",
-			"lines": 744,
-			"reason": "Shared sidebar with many navigation branches and inline variants."
-		},
-		{
 			"path": "apps/web/features/files/components/web-crawler-dialog/index.tsx",
 			"lines": 499,
 			"reason": "Crawler dialog with multi-step form state and result handling."
