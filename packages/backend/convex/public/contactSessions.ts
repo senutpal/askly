@@ -1,6 +1,7 @@
 import { v } from "convex/values";
-import { mutation } from "../_generated/server";
+import { mutation, query } from "../_generated/server";
 import { appError, ErrorCodes } from "../lib/errors";
+import { limitContactSessionMetadata } from "../lib/piiLimits";
 import { consumeRateLimit, RATE_LIMITS } from "../lib/rateLimit";
 import {
 	contactSessionMetadataValidator,
@@ -10,6 +11,11 @@ import {
 const SESSION_DURATION = 24 * 60 * 60 * 1000;
 const MAX_NAME_LENGTH = 120;
 const MAX_EMAIL_LENGTH = 254;
+
+const privacyResultValidator = v.object({
+	ok: v.boolean(),
+	data: v.optional(v.string()),
+});
 
 export const create = mutation({
 	args: {
@@ -83,7 +89,7 @@ export const create = mutation({
 			email,
 			organizationId: args.organizationId,
 			expiresAt,
-			metadata: args.metadata,
+			metadata: limitContactSessionMetadata(args.metadata),
 		});
 
 		return contactSessionId;
@@ -114,5 +120,65 @@ export const validate = mutation({
 				expiresAt: contactSession.expiresAt,
 			},
 		};
+	},
+});
+
+export const exportData = query({
+	args: {
+		contactSessionId: v.id("contactSessions"),
+	},
+	returns: privacyResultValidator,
+	handler: async (ctx, args) => {
+		const session = await ctx.db.get(args.contactSessionId);
+		if (!session) {
+			return { ok: true };
+		}
+
+		const conversations = await ctx.db
+			.query("conversations")
+			.withIndex("by_contact_session_id", (q) =>
+				q.eq("contactSessionId", session._id),
+			)
+			.collect();
+
+		return {
+			ok: true,
+			data: JSON.stringify({
+				name: session.name,
+				email: session.email,
+				createdAt: session._creationTime,
+				metadata: session.metadata,
+				conversations: conversations.map((conversation) => ({
+					id: conversation._id,
+					status: conversation.status,
+					createdAt: conversation._creationTime,
+					lastMessage: conversation.lastMessage,
+				})),
+			}),
+		};
+	},
+});
+
+export const requestErasure = mutation({
+	args: {
+		contactSessionId: v.id("contactSessions"),
+	},
+	returns: v.object({ ok: v.boolean() }),
+	handler: async (ctx, args) => {
+		const session = await ctx.db.get(args.contactSessionId);
+		if (session) {
+			const conversations = await ctx.db
+				.query("conversations")
+				.withIndex("by_contact_session_id", (q) =>
+					q.eq("contactSessionId", session._id),
+				)
+				.collect();
+			await Promise.all(
+				conversations.map((conversation) => ctx.db.delete(conversation._id)),
+			);
+			await ctx.db.delete(session._id);
+		}
+
+		return { ok: true };
 	},
 });
