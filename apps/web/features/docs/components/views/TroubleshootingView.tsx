@@ -26,7 +26,6 @@ export const TroubleshootingView = () => {
 			description="Diagnose and resolve common issues encountered during installation, configuration, and deployment."
 		>
 			<div className="space-y-24">
-				{/* Installation Section */}
 				<section>
 					<SectionHeading icon={Terminal}>Installation Issues</SectionHeading>
 					<div className="grid md:grid-cols-1 gap-6">
@@ -50,7 +49,6 @@ export const TroubleshootingView = () => {
 					</div>
 				</section>
 
-				{/* Environment Section */}
 				<section>
 					<SectionHeading icon={Settings}>
 						Environment Configuration
@@ -82,7 +80,6 @@ export const TroubleshootingView = () => {
 					</div>
 				</section>
 
-				{/* Widget Section */}
 				<section>
 					<SectionHeading icon={Bug}>Widget Behavior</SectionHeading>
 					<div className="grid md:grid-cols-2 gap-6">
@@ -115,7 +112,6 @@ export const TroubleshootingView = () => {
 					</div>
 				</section>
 
-				{/* Build Section */}
 				<section>
 					<SectionHeading icon={Server}>Build & Deploy</SectionHeading>
 					<div className="space-y-6">
@@ -149,7 +145,6 @@ export const TroubleshootingView = () => {
 					</div>
 				</section>
 
-				{/* Help Section */}
 				<section>
 					<SectionHeading icon={HelpCircle}>Need More Help?</SectionHeading>
 					<div className="grid md:grid-cols-2 gap-4">
@@ -182,7 +177,6 @@ export const TroubleshootingView = () => {
 					</div>
 				</section>
 
-				{/* Navigation Footer */}
 				<div className="pt-8 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-sm text-zinc-500">
 					<p>Resolved your issue?</p>
 					<Link

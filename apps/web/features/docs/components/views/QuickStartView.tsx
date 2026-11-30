@@ -72,7 +72,6 @@ export const QuickStartView = () => {
 			description="Get your AI support agent running locally in under 5 minutes. Follow this guide to set up your development environment"
 		>
 			<div className="space-y-24">
-				{/* Prerequisites Grid */}
 				<section>
 					<SectionHeading icon={Terminal}>System Requirements</SectionHeading>
 					<div className="grid md:grid-cols-2 gap-6">
@@ -117,7 +116,6 @@ export const QuickStartView = () => {
 					</div>
 				</section>
 
-				{/* Installation Steps - Vertical Timeline */}
 				<section>
 					<SectionHeading icon={Code2}>Installation</SectionHeading>
 					<div className="mt-8">
@@ -202,7 +200,6 @@ export const QuickStartView = () => {
 					</div>
 				</section>
 
-				{/* Verification Section */}
 				<section>
 					<SectionHeading icon={CheckCircle2}>Verify Integrity</SectionHeading>
 					<div className="bg-zinc-50 dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-1">
@@ -238,7 +235,6 @@ export const QuickStartView = () => {
 					</div>
 				</section>
 
-				{/* Next Steps Cards */}
 				<section>
 					<SectionHeading icon={Rocket}>Next Steps</SectionHeading>
 					<div className="grid md:grid-cols-2 gap-4">
@@ -269,7 +265,6 @@ export const QuickStartView = () => {
 					</div>
 				</section>
 
-				{/* Footer Help */}
 				<div className="mt-20 pt-8 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-sm text-zinc-500">
 					<p>Stuck? We're here to help.</p>
 					<Link

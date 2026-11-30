@@ -77,7 +77,6 @@ export const IntegrationsView = () => {
 
 			<div className="min-h-screen w-full bg-background dark:bg-neutral-900 p-6 md:p-12">
 				<div className="mx-auto w-full max-w-6xl space-y-12">
-					{/* Header Section */}
 					<div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
 						<div className="space-y-4">
 							<h1 className="text-4xl font-bold tracking-tight md:text-6xl">
@@ -92,7 +91,6 @@ export const IntegrationsView = () => {
 							</p>
 						</div>
 
-						{/* Organization ID Card */}
 						<div className="w-full max-w-md rounded-2xl border border-border/50 bg-card/50 p-6 backdrop-blur-sm">
 							<Label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
 								Organization ID
@@ -116,7 +114,6 @@ export const IntegrationsView = () => {
 
 					<Separator className="bg-border/50" />
 
-					{/* Search and Grid */}
 					<div className="space-y-8">
 						<div className="relative max-w-md">
 							<Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

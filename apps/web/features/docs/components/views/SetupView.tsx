@@ -26,7 +26,6 @@ export const SetupView = () => {
 			description="Detailed configuration and environment setup guide for all Askly application services."
 		>
 			<div className="space-y-16">
-				{/* Overview */}
 				<section>
 					<p className="text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed">
 						Askly operates as a monorepo requiring specific environment
@@ -36,7 +35,6 @@ export const SetupView = () => {
 					</p>
 				</section>
 
-				{/* Web Dashboard */}
 				<section>
 					<SectionHeading icon={Layout}>Web Dashboard</SectionHeading>
 					<p className="mb-4 text-zinc-600 dark:text-zinc-400">
@@ -86,7 +84,6 @@ export const SetupView = () => {
 					</div>
 				</section>
 
-				{/* Widget */}
 				<section>
 					<SectionHeading icon={MessageSquare}>Chat Widget</SectionHeading>
 					<p className="mb-4 text-zinc-600 dark:text-zinc-400">
@@ -108,7 +105,6 @@ export const SetupView = () => {
 					</p>
 				</section>
 
-				{/* Embed */}
 				<section>
 					<SectionHeading icon={Code2}>Embed Script</SectionHeading>
 					<p className="mb-4 text-zinc-600 dark:text-zinc-400">
@@ -137,7 +133,6 @@ export const SetupView = () => {
 					</div>
 				</section>
 
-				{/* Backend */}
 				<section>
 					<SectionHeading icon={Server}>Backend & Intelligence</SectionHeading>
 					<p className="mb-4 text-zinc-600 dark:text-zinc-400">
@@ -190,7 +185,6 @@ export const SetupView = () => {
 					</div>
 				</section>
 
-				{/* Clerk Setup Guide */}
 				<section>
 					<SectionHeading icon={Lock}>
 						Clerk Authentication Setup
@@ -237,7 +231,6 @@ export const SetupView = () => {
 					</div>
 				</section>
 
-				{/* Convex Setup Guide */}
 				<section>
 					<SectionHeading icon={Database}>Convex Setup</SectionHeading>
 					<div className="grid md:grid-cols-2 gap-6 mt-6">
@@ -291,7 +284,6 @@ export const SetupView = () => {
 					</div>
 				</section>
 
-				{/* Security Warning */}
 				<section>
 					<div className="rounded-xl border border-amber-200 bg-amber-50/50 dark:bg-amber-900/10 dark:border-amber-900/30 p-6">
 						<div className="flex items-start gap-4">

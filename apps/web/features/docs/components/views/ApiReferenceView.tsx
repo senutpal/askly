@@ -95,7 +95,6 @@ export const ApiReferenceView = () => {
 					</ApiCard>
 				</section>
 
-				{/* Convex Backend API */}
 				<section>
 					<SectionHeading icon={Server}>Convex Backend API</SectionHeading>
 					<p className="mb-8 text-zinc-600 dark:text-zinc-400 leading-relaxed">
@@ -139,7 +138,6 @@ export const ApiReferenceView = () => {
 					</div>
 				</section>
 
-				{/* Data Models */}
 				<section>
 					<SectionHeading icon={Database}>Data Models</SectionHeading>
 
@@ -186,7 +184,6 @@ export const ApiReferenceView = () => {
 					</div>
 				</section>
 
-				{/* Webhooks & Integration */}
 				<section>
 					<SectionHeading icon={Globe}>Webhooks (Beta)</SectionHeading>
 					<div className="bg-zinc-50 dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-1">
@@ -222,7 +219,6 @@ export const ApiReferenceView = () => {
 					</div>
 				</section>
 
-				{/* Error Handling */}
 				<section>
 					<SectionHeading icon={AlertCircle}>
 						Error Handling & Limits

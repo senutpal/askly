@@ -87,7 +87,6 @@ export const FilesView = () => {
 				/>
 				<div className="min-h-screen p-6 md:p-12">
 					<div className="space-y-12">
-						{/* Header Section */}
 						<div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
 							<div className="space-y-4">
 								<h1 className="text-4xl font-bold tracking-tight md:text-6xl">
@@ -125,7 +124,6 @@ export const FilesView = () => {
 
 						<Separator className="bg-border/50" />
 
-						{/* Files Table */}
 						<div className="overflow-hidden rounded-3xl border border-white/10 bg-white/5 dark:bg-black/20">
 							<div className="bg-background/50">
 								<Table>

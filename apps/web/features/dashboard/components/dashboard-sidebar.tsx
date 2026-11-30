@@ -161,7 +161,6 @@ export const DashboardSidebar = () => {
 			collapsible="icon"
 			className="border-r border-border/50 bg-sidebar/95 backdrop-blur-xl supports-[backdrop-filter]:bg-sidebar/60"
 		>
-			{/* Header: Organization Switcher */}
 			<SidebarHeader className="h-[53px] justify-center border-b border-border/40 group-data-[collapsible=icon]:mx-auto px-2 transition-all">
 				<SidebarMenu>
 					<SidebarMenuItem>
@@ -194,7 +193,6 @@ export const DashboardSidebar = () => {
 				</SidebarMenu>
 			</SidebarHeader>
 
-			{/* Content: Navigation */}
 			<SidebarContent className="group-data-[collapsible=icon]:mx-auto px-2 py-4 gap-6 scrollbar-none">
 				{navigationGroups.map((group) => (
 					<SidebarGroup
@@ -221,7 +219,7 @@ export const DashboardSidebar = () => {
 												tooltip={item.title}
 												className={cn(
 													"relative h-10 transition-all duration-200 ease-[cubic-bezier(0.2,0.0,0,1.0)] overflow-hidden rounded-lg",
-													"hover:pl-3 hover:bg-sidebar-accent/40", // Micro-interaction: subtle shift right on hover
+													"hover:pl-3 hover:bg-sidebar-accent/40",
 													active
 														? "!bg-sidebar-accent !text-sidebar-accent-foreground shadow-sm font-medium"
 														: "text-sidebar-foreground/80 opacity-80 hover:opacity-100",
@@ -237,20 +235,18 @@ export const DashboardSidebar = () => {
 														className={cn(
 															"size-[18px] transition-transform duration-300",
 															active ? "text-blue-600 dark:text-blue-400" : "",
-															"group-hover:scale-110", // Subtle icon pop on hover
+															"group-hover:scale-110",
 														)}
 													/>
 
 													<span className="truncate">{item.title}</span>
 
-													{/* Optional Badge Logic */}
 													{item.badge && !isCollapsed && (
 														<span className="ml-6 flex size-5 items-center justify-center rounded-full bg-blue-100 text-[10px] font-bold text-blue-700 dark:bg-blue-500/20 dark:text-blue-400">
 															{item.badge}
 														</span>
 													)}
 
-													{/* Chevron for "Go" indication on active/hover */}
 													{!isCollapsed && active && (
 														<ChevronRight className="ml-auto size-3.5 opacity-50" />
 													)}

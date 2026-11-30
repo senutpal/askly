@@ -25,12 +25,10 @@ export const PluginCard = ({
 }: PluginCardProps) => {
 	return (
 		<div className="relative w-full overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl dark:bg-black/20">
-			{/* Background Glow */}
 			<div className="absolute -right-20 -top-20 h-96 w-96 rounded-full bg-primary/10 blur-3xl" />
 			<div className="absolute -left-20 -bottom-20 h-96 w-96 rounded-full bg-blue-500/10 blur-3xl" />
 
 			<div className="relative z-10 flex flex-col items-center gap-8 lg:flex-row lg:items-start lg:gap-12">
-				{/* Left Side: Connection Visual */}
 				<div className="flex flex-col items-center gap-6 lg:w-1/3">
 					<div className="flex items-center gap-4">
 						<div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-white/10 bg-white/10 shadow-2xl backdrop-blur-md transition-transform hover:scale-105 dark:bg-black/40">
@@ -43,7 +41,6 @@ export const PluginCard = ({
 							/>
 						</div>
 
-						{/* Connection Line */}
 						<div className="relative flex w-16 items-center justify-center">
 							<div className="h-1 w-full rounded-full bg-border/50" />
 							<div className="absolute h-2 w-2 rounded-full bg-primary shadow-[0_0_10px_rgba(var(--primary),0.5)]" />
@@ -78,7 +75,6 @@ export const PluginCard = ({
 					</Button>
 				</div>
 
-				{/* Right Side: Features Grid */}
 				<div className="flex-1">
 					<div className="grid gap-4 sm:grid-cols-2">
 						{features.map((feature) => (
