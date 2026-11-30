@@ -33,6 +33,10 @@
 			},
 			"suspicious": {
 				"noArrayIndexKey": "error",
+				"noConsole": {
+					"level": "error",
+					"options": { "allow": ["error", "warn"] }
+				},
 				"noEmptyBlockStatements": "error",
 				"noExplicitAny": "error",
 				"useAwait": "error"
