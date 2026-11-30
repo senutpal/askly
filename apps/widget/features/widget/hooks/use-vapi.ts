@@ -100,13 +100,13 @@ export const useVapi = () => {
 	}, [isWidgetOpen, vapi]);
 
 	const startCall = () => {
-		if (!vapiSecrets || !widgetSettings?.vapiSettings?.assistantId) {
+		if (!vapiSecrets || !widgetSettings?.vapiSettings?.assistantId || !vapi) {
 			return;
 		}
 		setIsConnecting(true);
-		if (vapi) {
-			vapi.start(widgetSettings.vapiSettings.assistantId);
-		}
+		void vapi.start(widgetSettings.vapiSettings.assistantId).catch(() => {
+			setIsConnecting(false);
+		});
 	};
 
 	const endCall = () => {
