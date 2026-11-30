@@ -32,4 +32,4 @@ if (state.active) {
 	process.exit(1);
 }
 
-console.log("Feature freeze check passed: feature work is allowed.");
+process.stdout.write("Feature freeze check passed: feature work is allowed.\n");

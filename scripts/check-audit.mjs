@@ -53,8 +53,8 @@ for (const advisory of Object.values(report.advisories)) {
 }
 
 for (const [name, count] of [...allowed].sort()) {
-	console.log(
-		`Audit: ${count} critical/high advisory(ies) for ${name} allowed (documented in docs/security-audit-triage.md).`,
+	process.stdout.write(
+		`Audit: ${count} critical/high advisory(ies) for ${name} allowed (documented in docs/security-audit-triage.md).\n`,
 	);
 }
 
@@ -69,4 +69,6 @@ if (blocking.length > 0) {
 	process.exit(1);
 }
 
-console.log("Audit check passed: no unexpected critical/high advisories.");
+process.stdout.write(
+	"Audit check passed: no unexpected critical/high advisories.\n",
+);
