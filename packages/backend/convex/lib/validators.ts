@@ -115,6 +115,7 @@ export const pluginDocValidator = v.object({
 	secretContent: v.string(),
 	iv: v.string(),
 	authTag: v.string(),
+	keyVersion: v.optional(v.string()),
 });
 
 export const pluginSummaryValidator = v.object({

@@ -9,6 +9,7 @@ export const upsert = internalMutation({
 		secretContent: v.string(),
 		iv: v.string(),
 		authTag: v.string(),
+		keyVersion: v.optional(v.string()),
 	},
 	returns: v.null(),
 	async handler(ctx, args) {
@@ -19,19 +20,20 @@ export const upsert = internalMutation({
 			)
 			.first();
 
+		const encrypted = {
+			secretContent: args.secretContent,
+			iv: args.iv,
+			authTag: args.authTag,
+			...(args.keyVersion === undefined ? {} : { keyVersion: args.keyVersion }),
+		};
+
 		if (existingPlugin) {
-			await ctx.db.patch(existingPlugin._id, {
-				secretContent: args.secretContent,
-				iv: args.iv,
-				authTag: args.authTag,
-			});
+			await ctx.db.patch(existingPlugin._id, encrypted);
 		} else {
 			await ctx.db.insert("plugins", {
 				organizationId: args.organizationId,
 				service: args.service,
-				secretContent: args.secretContent,
-				iv: args.iv,
-				authTag: args.authTag,
+				...encrypted,
 			});
 		}
 

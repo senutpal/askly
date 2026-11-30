@@ -23,12 +23,13 @@ export const upsert = internalAction({
 		const textToEncrypt =
 			typeof args.text === "string" ? args.text : JSON.stringify(args.text);
 
-		const { content, iv, authTag } = encrypt(textToEncrypt);
+		const { content, iv, authTag, keyVersion } = encrypt(textToEncrypt);
 		await ctx.runMutation(internal.system.plugins.upsert, {
 			service: args.service,
 			secretContent: content,
 			iv,
 			authTag,
+			keyVersion,
 			organizationId: args.organizationId,
 		});
 		return { status: "success" };
@@ -52,9 +53,9 @@ export const getByOrganizationIdAndService = internalAction({
 		if (!encrypted) {
 			throw new Error("Plugin not found");
 		}
-		const { secretContent, iv, authTag } = encrypted;
+		const { secretContent, iv, authTag, keyVersion } = encrypted;
 
-		const decrypted = decrypt(iv, secretContent, authTag);
+		const decrypted = decrypt(iv, secretContent, authTag, keyVersion);
 
 		try {
 			const parsed: unknown = JSON.parse(decrypted);
