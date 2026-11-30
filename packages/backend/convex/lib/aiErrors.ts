@@ -1,4 +1,5 @@
 import { APICallError, LoadAPIKeyError, RetryError } from "ai";
+import { ConvexError } from "convex/values";
 
 export type ProviderFailure = {
 	code: string;
@@ -71,3 +72,24 @@ export const describeProviderFailure = (error: unknown): ProviderFailure => {
 			"Could not reach the provider. Check the API key, model, and base URL.",
 	};
 };
+
+const isProviderFailure = (data: unknown): data is ProviderFailure =>
+	typeof data === "object" &&
+	data !== null &&
+	"code" in data &&
+	typeof data.code === "string" &&
+	"message" in data &&
+	typeof data.message === "string";
+
+export const providerFailure = (error: unknown): ProviderFailure => {
+	if (error instanceof ConvexError && isProviderFailure(error.data)) {
+		return error.data;
+	}
+
+	return describeProviderFailure(error);
+};
+
+export const chatFailureError = (
+	error: unknown,
+): ConvexError<ProviderFailure> =>
+	new ConvexError<ProviderFailure>(providerFailure(error));

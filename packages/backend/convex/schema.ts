@@ -7,6 +7,7 @@ import {
 	defaultSuggestionsValidator,
 	lastMessageValidator,
 	pluginServiceValidator,
+	providerFailureValidator,
 	vapiSettingsValidator,
 } from "./lib/validators";
 
@@ -111,4 +112,18 @@ export default defineSchema({
 	})
 		.index("by_key", ["key"])
 		.index("by_window_start", ["windowStart"]),
+
+	messageRequests: defineTable({
+		threadId: v.string(),
+		key: v.string(),
+		contactSessionId: v.id("contactSessions"),
+		status: v.union(
+			v.literal("pending"),
+			v.literal("completed"),
+			v.literal("failed"),
+		),
+		claimedAt: v.number(),
+		promptOrder: v.optional(v.number()),
+		failure: v.optional(providerFailureValidator),
+	}).index("by_thread_and_key", ["threadId", "key"]),
 });

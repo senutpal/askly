@@ -162,6 +162,11 @@ export const aiConnectionTestValidator = v.object({
 	message: v.string(),
 });
 
+export const providerFailureValidator = v.object({
+	code: v.string(),
+	message: v.string(),
+});
+
 export const defaultSuggestionsValidator = v.object({
 	suggestion1: v.optional(v.string()),
 	suggestion2: v.optional(v.string()),
