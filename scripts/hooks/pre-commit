@@ -1,0 +1,36 @@
+#!/usr/bin/env node
+"use strict";
+
+const { execFileSync } = require("node:child_process");
+
+const root = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+	encoding: "utf8",
+}).trim();
+
+const staged = execFileSync(
+	"git",
+	["diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"],
+	{ cwd: root, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 },
+)
+	.split("\0")
+	.filter(Boolean);
+
+if (staged.length === 0) process.exit(0);
+
+try {
+	execFileSync(
+		"pnpm",
+		[
+			"exec",
+			"biome",
+			"ci",
+			"--error-on-warnings",
+			"--no-errors-on-unmatched",
+			"--",
+			...staged,
+		],
+		{ cwd: root, stdio: "inherit" },
+	);
+} catch (error) {
+	process.exit(error.status ?? 1);
+}
