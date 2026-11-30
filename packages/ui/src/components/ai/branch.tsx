@@ -4,7 +4,14 @@ import { cn } from "@workspace/ui";
 import { Button } from "@workspace/ui/components/button";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import {
+	Children,
+	createContext,
+	useContext,
+	useEffect,
+	useMemo,
+	useState,
+} from "react";
 
 type AIBranchContextType = {
 	currentBranch: number;
@@ -94,13 +101,12 @@ export const AIBranchMessages = ({ children }: AIBranchMessagesProps) => {
 		}
 	}, [childrenArray, branches, setBranches]);
 
-	return childrenArray.map((branch, index) => (
+	return Children.map(childrenArray, (branch, index) => (
 		<div
 			className={cn(
 				"grid gap-2 [&>div]:pb-0",
 				index === currentBranch ? "block" : "hidden",
 			)}
-			key={index}
 		>
 			{branch}
 		</div>
