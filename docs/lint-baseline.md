@@ -6,8 +6,7 @@ incrementally without regressing the codebase.
 ## Measurement
 
 - Tool: Biome 2.3.7 (`@biomejs/biome`), pinned in the root `devDependencies`.
-- Measured: 2026-11-30, on this branch at commit `8c27671`
-  (after the Q-04 console cleanup).
+- Measured: 2026-11-30, re-measured after the Q-05 a11y rollout.
 - Command:
 
   ```sh
@@ -26,6 +25,12 @@ the same version before treating a diff as real.
 
 | Rule                                         | Count | Severity | File |
 | -------------------------------------------- | ----: | -------- | ---- |
+| `lint/a11y/noSvgWithoutTitle`                |     0 | error    | —    |
+| `lint/a11y/noStaticElementInteractions`      |     0 | error    | —    |
+| `lint/a11y/useAriaPropsForRole`              |     0 | error    | —    |
+| `lint/a11y/useFocusableInteractive`          |     0 | error    | —    |
+| `lint/a11y/useKeyWithClickEvents`            |     0 | error    | —    |
+| `lint/a11y/useSemanticElements`              |     0 | error    | —    |
 | `lint/complexity/noForEach`                  |     0 | error    | —    |
 | `lint/complexity/noUselessCatch`             |     0 | error    | —    |
 | `lint/correctness/noUnusedVariables`         |     0 | error    | —    |
@@ -60,6 +65,32 @@ ingestion, and the audit check's two `console.log` calls moved to
 `process.stdout.write` so its CLI output is unchanged. The three extensionless
 guard scripts, which Biome does not parse, were converted the same way. No
 `console.log` or `console.debug` calls remain in tracked source files.
+
+## A11y rollout
+
+Q-05 removed the `packages/ui/src/components/**/*.tsx` override that disabled
+`noSvgWithoutTitle`, `noStaticElementInteractions`, `useAriaPropsForRole`,
+`useFocusableInteractive`, `useKeyWithClickEvents` and `useSemanticElements`.
+All six rules are now enabled globally at `error` and measured at zero.
+
+The decorative glow SVG in `animated-badge.tsx` was fixed with
+`aria-hidden="true"` rather than suppressed. Every remaining exception is a
+targeted `biome-ignore` with a reason on the exact element; the two existing
+a11y suppressions (`widget-chat-screen.tsx`, `resource-item.tsx`) are unchanged.
+
+| Rule                                    | Exceptions | Intent                                 |
+| --------------------------------------- | ---------: | -------------------------------------- |
+| `lint/a11y/noStaticElementInteractions` |          1 | mouse-only visual spotlight            |
+| `lint/a11y/useAriaPropsForRole`         |          1 | non-focusable OTP separator            |
+| `lint/a11y/useFocusableInteractive`     |          2 | current breadcrumb page, OTP separator |
+| `lint/a11y/useKeyWithClickEvents`       |          1 | addon click focuses the sibling input  |
+| `lint/a11y/useSemanticElements`         |         11 | shadcn `role`/tag composition          |
+| `lint/a11y/noSvgWithoutTitle`           |          0 | fixed with `aria-hidden`               |
+| **Total**                               |     **16** |                                        |
+
+These counts are the number of documented per-file exceptions, not outstanding
+diagnostics. `pnpm lint` remains at zero diagnostics; a new violation or an
+unused suppression fails the build.
 
 ## Rollout rule
 
