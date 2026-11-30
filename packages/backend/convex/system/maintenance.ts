@@ -1,7 +1,10 @@
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { internalMutation } from "../_generated/server";
-import { countConversations } from "../lib/conversationStats";
+import {
+	emptyConversationCounts,
+	upsertConversationStats,
+} from "../lib/conversationStats";
 
 const SESSION_SCAN_LIMIT = 200;
 const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -12,6 +15,13 @@ const CRAWL_STALE_MS = 20 * 60 * 1000;
 const RATE_LIMIT_RETENTION_MS = 24 * 60 * 60 * 1000;
 const RATE_LIMIT_BATCH = 500;
 const RESULT_DELETE_BATCH = 10;
+const STATS_COUNT_CHUNK = 512;
+
+const conversationCountsValidator = v.object({
+	unresolved: v.number(),
+	escalated: v.number(),
+	resolved: v.number(),
+});
 
 export const cleanupExpiredContactSessions = internalMutation({
 	args: {},
@@ -148,49 +158,79 @@ export const cleanupRateLimits = internalMutation({
 });
 
 export const reconcileConversationStats = internalMutation({
-	args: { cursor: v.optional(v.union(v.string(), v.null())) },
-	returns: v.object({ created: v.number() }),
+	args: { afterOrganizationId: v.optional(v.string()) },
+	returns: v.object({ started: v.boolean() }),
 	handler: async (ctx, args) => {
-		const organizations = await ctx.db.query("widgetSettings").paginate({
-			numItems: 1,
-			cursor: args.cursor ?? null,
-		});
+		const after = args.afterOrganizationId;
+		const next = after
+			? await ctx.db
+					.query("conversations")
+					.withIndex("by_organization_id", (q) => q.gt("organizationId", after))
+					.first()
+			: await ctx.db
+					.query("conversations")
+					.withIndex("by_organization_id")
+					.first();
 
-		let created = 0;
-		for (const settings of organizations.page) {
-			const existing = await ctx.db
-				.query("conversationStats")
-				.withIndex("by_organization_id", (q) =>
-					q.eq("organizationId", settings.organizationId),
-				)
-				.unique();
+		if (!next) return { started: false };
 
-			if (existing) continue;
+		await ctx.scheduler.runAfter(
+			0,
+			internal.system.maintenance.reconcileOrganizationStats,
+			{
+				organizationId: next.organizationId,
+				counts: emptyConversationCounts(),
+				conversationCursor: null,
+			},
+		);
 
-			const { counts, approximate } = await countConversations(
-				ctx.db,
-				settings.organizationId,
-			);
+		return { started: true };
+	},
+});
 
-			await ctx.db.insert("conversationStats", {
-				organizationId: settings.organizationId,
-				unresolved: counts.unresolved,
-				escalated: counts.escalated,
-				resolved: counts.resolved,
-				approximate,
-				updatedAt: Date.now(),
+export const reconcileOrganizationStats = internalMutation({
+	args: {
+		organizationId: v.string(),
+		counts: conversationCountsValidator,
+		conversationCursor: v.union(v.string(), v.null()),
+	},
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const page = await ctx.db
+			.query("conversations")
+			.withIndex("by_organization_id", (q) =>
+				q.eq("organizationId", args.organizationId),
+			)
+			.paginate({
+				cursor: args.conversationCursor,
+				numItems: STATS_COUNT_CHUNK,
 			});
-			created += 1;
+
+		const counts = { ...args.counts };
+		for (const conversation of page.page) {
+			counts[conversation.status] += 1;
 		}
 
-		if (!organizations.isDone) {
+		if (!page.isDone) {
 			await ctx.scheduler.runAfter(
 				0,
-				internal.system.maintenance.reconcileConversationStats,
-				{ cursor: organizations.continueCursor },
+				internal.system.maintenance.reconcileOrganizationStats,
+				{
+					organizationId: args.organizationId,
+					counts,
+					conversationCursor: page.continueCursor,
+				},
 			);
+			return null;
 		}
 
-		return { created };
+		await upsertConversationStats(ctx, args.organizationId, counts);
+		await ctx.scheduler.runAfter(
+			0,
+			internal.system.maintenance.reconcileConversationStats,
+			{ afterOrganizationId: args.organizationId },
+		);
+
+		return null;
 	},
 });

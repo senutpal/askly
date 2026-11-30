@@ -4,34 +4,59 @@ const statuses = ["unresolved", "escalated", "resolved"] as const;
 
 export type ConversationStatus = (typeof statuses)[number];
 
-export const conversationStatsCap = 200;
+export type ConversationCounts = Record<ConversationStatus, number>;
+
+const COUNT_PAGE_SIZE = 512;
+
+export const emptyConversationCounts = (): ConversationCounts => ({
+	unresolved: 0,
+	escalated: 0,
+	resolved: 0,
+});
 
 export const countConversations = async (
 	db: DatabaseReader,
 	organizationId: string,
-) => {
-	const counts: Record<ConversationStatus, number> = {
-		unresolved: 0,
-		escalated: 0,
-		resolved: 0,
-	};
-	let approximate = false;
+): Promise<ConversationCounts> => {
+	const counts = emptyConversationCounts();
+	let cursor: string | null = null;
 
-	for (const status of statuses) {
-		const conversations = await db
+	do {
+		const page = await db
 			.query("conversations")
-			.withIndex("by_status_and_organization_id", (q) =>
-				q.eq("status", status).eq("organizationId", organizationId),
+			.withIndex("by_organization_id", (q) =>
+				q.eq("organizationId", organizationId),
 			)
-			.take(conversationStatsCap);
+			.paginate({ cursor, numItems: COUNT_PAGE_SIZE });
 
-		counts[status] = conversations.length;
-		if (conversations.length === conversationStatsCap) {
-			approximate = true;
+		for (const conversation of page.page) {
+			counts[conversation.status] += 1;
 		}
+		cursor = page.isDone ? null : page.continueCursor;
+	} while (cursor);
+
+	return counts;
+};
+
+export const upsertConversationStats = async (
+	ctx: MutationCtx,
+	organizationId: string,
+	counts: ConversationCounts,
+) => {
+	const fields = { ...counts, approximate: false, updatedAt: Date.now() };
+	const existing = await ctx.db
+		.query("conversationStats")
+		.withIndex("by_organization_id", (q) =>
+			q.eq("organizationId", organizationId),
+		)
+		.unique();
+
+	if (existing) {
+		await ctx.db.patch(existing._id, fields);
+		return;
 	}
 
-	return { counts, approximate };
+	await ctx.db.insert("conversationStats", { organizationId, ...fields });
 };
 
 export const adjustConversationStats = async (
@@ -52,19 +77,8 @@ export const adjustConversationStats = async (
 		.unique();
 
 	if (!stats) {
-		const { counts, approximate } = await countConversations(
-			ctx.db,
-			args.organizationId,
-		);
-
-		await ctx.db.insert("conversationStats", {
-			organizationId: args.organizationId,
-			unresolved: counts.unresolved,
-			escalated: counts.escalated,
-			resolved: counts.resolved,
-			approximate,
-			updatedAt: Date.now(),
-		});
+		const counts = await countConversations(ctx.db, args.organizationId);
+		await upsertConversationStats(ctx, args.organizationId, counts);
 		return;
 	}
 
@@ -78,6 +92,7 @@ export const adjustConversationStats = async (
 
 	await ctx.db.patch(stats._id, {
 		...changes,
+		approximate: false,
 		updatedAt: Date.now(),
 	});
 };

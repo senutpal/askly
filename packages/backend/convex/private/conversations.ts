@@ -165,12 +165,12 @@ export const getStats = authedQuery({
 			};
 		}
 
-		const { counts, approximate } = await countConversations(ctx.db, ctx.orgId);
+		const counts = await countConversations(ctx.db, ctx.orgId);
 
 		return {
 			...counts,
 			total: counts.unresolved + counts.escalated + counts.resolved,
-			approximate,
+			approximate: false,
 		};
 	},
 });
