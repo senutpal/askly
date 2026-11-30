@@ -33,7 +33,7 @@ export const AiProviderReembedBanner = ({
 				embeddingModel: embedding.model,
 				embeddingDimension: embedding.dimension,
 			});
-			toast.success("Re-embed warning cleared");
+			toast.success("Re-embedding started");
 		} catch (error) {
 			toast.error(getErrorMessage(error, "Something went wrong"));
 		} finally {
@@ -47,9 +47,9 @@ export const AiProviderReembedBanner = ({
 			<AlertTitle>Knowledge base re-embedding required</AlertTitle>
 			<AlertDescription className="text-amber-800 dark:text-amber-200">
 				<p>
-					The embedding model changed. New uploads use the new model, but files
-					that were uploaded before the change are not searchable until the
-					knowledge base is re-embedded.
+					The embedding model changed. New uploads use the new model, but older
+					files are not searchable until they are re-embedded. Start the
+					migration to re-index them in the background.
 				</p>
 				<Button
 					className="mt-2 border-amber-500/40 text-amber-900 hover:bg-amber-100/60 dark:text-amber-100 dark:hover:bg-amber-900/40"
@@ -59,7 +59,7 @@ export const AiProviderReembedBanner = ({
 					variant="outline"
 				>
 					{isConfirming ? <Spinner /> : null}
-					Mark as re-embedded
+					Start re-embedding
 				</Button>
 			</AlertDescription>
 		</Alert>

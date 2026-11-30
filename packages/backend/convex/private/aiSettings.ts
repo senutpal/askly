@@ -19,6 +19,7 @@ import {
 import { getProviderApiKey, getResolvedAiSettings } from "../system/ai/config";
 import { createLanguageModel } from "../system/ai/providers";
 import { resolveAiSettings } from "../system/ai/settings";
+import { startJob } from "../system/reembed";
 import {
 	INVALID_BASE_URL_MESSAGE,
 	MAX_API_KEY_LENGTH,
@@ -285,6 +286,7 @@ export const confirmReembed = authedMutation({
 			});
 		}
 
+		await startJob(ctx, ctx.orgId);
 		await ctx.db.patch(settings._id, { reembedRequired: false });
 
 		return null;

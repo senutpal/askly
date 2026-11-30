@@ -96,6 +96,12 @@ export const upsert = internalMutation({
 			});
 		}
 
+		const reembedFrom = embeddingChanged
+			? current.reembedRequired
+				? (existing?.reembedFrom ?? getEmbeddingConfig(DEFAULT_AI_PROVIDER))
+				: { ...current.embedding }
+			: existing?.reembedFrom;
+
 		const values = {
 			provider: args.provider,
 			model: args.model,
@@ -104,6 +110,7 @@ export const upsert = internalMutation({
 			embeddingModel: args.embeddingModel,
 			embeddingDimension: args.embeddingDimension,
 			reembedRequired: embeddingChanged || current.reembedRequired,
+			reembedFrom,
 			updatedAt: Date.now(),
 		};
 
