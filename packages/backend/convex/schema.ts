@@ -5,6 +5,7 @@ import {
 	contactSessionFields,
 	conversationStatusValidator,
 	defaultSuggestionsValidator,
+	embeddingConfigValidator,
 	lastMessageValidator,
 	pluginServiceValidator,
 	providerFailureValidator,
@@ -57,9 +58,23 @@ export default defineSchema({
 	})
 		.index("by_organization_id", ["organizationId"])
 		.index("by_organization_id_and_service", ["organizationId", "service"]),
-	aiSettings: defineTable(aiSettingsFields).index("by_organization_id", [
-		"organizationId",
-	]),
+	aiSettings: defineTable(aiSettingsFields)
+		.index("by_organization_id", ["organizationId"])
+		.index("by_reembed_required", ["reembedRequired"]),
+
+	reembedJobs: defineTable({
+		organizationId: v.string(),
+		source: embeddingConfigValidator,
+		targetSignature: v.string(),
+		cursor: v.union(v.string(), v.null()),
+		processed: v.number(),
+		failed: v.number(),
+		attempts: v.number(),
+		nextRunAt: v.number(),
+		error: v.optional(v.string()),
+	})
+		.index("by_organization_id", ["organizationId"])
+		.index("by_next_run_at", ["nextRunAt"]),
 	crawlJobs: defineTable({
 		organizationId: v.string(),
 		url: v.string(),

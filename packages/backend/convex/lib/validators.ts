@@ -122,6 +122,12 @@ export const pluginSummaryValidator = v.object({
 	service: pluginServiceValidator,
 });
 
+export const embeddingConfigValidator = v.object({
+	provider: embeddingProviderValidator,
+	model: v.string(),
+	dimension: v.number(),
+});
+
 export const aiSettingsFields = {
 	organizationId: v.string(),
 	provider: aiProviderValidator,
@@ -131,6 +137,7 @@ export const aiSettingsFields = {
 	embeddingModel: v.string(),
 	embeddingDimension: v.number(),
 	reembedRequired: v.boolean(),
+	reembedFrom: v.optional(embeddingConfigValidator),
 	updatedAt: v.number(),
 };
 
