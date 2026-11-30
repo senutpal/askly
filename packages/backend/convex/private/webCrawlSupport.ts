@@ -5,6 +5,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { ActionCtx, QueryCtx } from "../_generated/server";
 import { extractTextContent } from "../lib/extractTextContent";
+import { INTERNAL_KNOWLEDGE_VISIBILITY } from "../lib/knowledgeVisibility";
 import {
 	assertPublicUrl,
 	fetchPublicUrl,
@@ -218,6 +219,7 @@ export async function importResource(
 			category: "web-crawl",
 			sourceUrl: resource.url,
 			crawledAt: Date.now(),
+			visibility: INTERNAL_KNOWLEDGE_VISIBILITY,
 		},
 		contentHash: await contentHashFromArrayBuffer(bytes),
 	});

@@ -8,6 +8,7 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "../_generated/api";
 import { extractTextContent } from "../lib/extractTextContent";
 import { authedAction, authedMutation, authedQuery } from "../lib/functions";
+import { knowledgeVisibility } from "../lib/knowledgeVisibility";
 import { fileListValidator, fileUploadValidator } from "../lib/validators";
 import { createOrganizationRAG } from "../system/ai/rag";
 import { resolveAiSettings } from "../system/ai/settings";
@@ -81,10 +82,11 @@ export const addFile = authedAction({
 		mimeType: v.string(),
 		bytes: v.bytes(),
 		category: v.optional(v.string()),
+		isPublic: v.optional(v.boolean()),
 	},
 	returns: fileUploadValidator,
 	handler: async (ctx, args) => {
-		const { bytes, filename, category } = args;
+		const { bytes, filename, category, isPublic } = args;
 		const mimeType = args.mimeType || guessMimeType(filename, bytes);
 
 		const { rag, namespace } = await createOrganizationRAG(ctx, ctx.orgId);
@@ -113,6 +115,7 @@ export const addFile = authedAction({
 					uploadedBy: ctx.orgId,
 					filename,
 					category: category ?? null,
+					visibility: knowledgeVisibility(isPublic === true),
 				} satisfies EntryMetadata,
 				contentHash: await contentHashFromArrayBuffer(bytes),
 			});

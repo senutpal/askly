@@ -14,6 +14,7 @@ import {
 	DropzoneEmptyState,
 	Input,
 	Label,
+	Switch,
 } from "@workspace/ui";
 import { useAction } from "convex/react";
 import { CloudUpload, FileText, Tag } from "lucide-react";
@@ -37,6 +38,7 @@ export const UploadDialog = ({
 	const [uploadForm, setUploadForm] = useState({
 		category: "",
 		filename: "",
+		isPublic: false,
 	});
 
 	const handleFileDrop = (acceptedFiles: File[]) => {
@@ -69,6 +71,7 @@ export const UploadDialog = ({
 				filename,
 				mimeType: blob.type || "",
 				category: uploadForm.category,
+				isPublic: uploadForm.isPublic,
 			});
 
 			onFileUploaded?.();
@@ -87,6 +90,7 @@ export const UploadDialog = ({
 		setUploadForm({
 			category: "",
 			filename: "",
+			isPublic: false,
 		});
 	};
 
@@ -141,6 +145,21 @@ export const UploadDialog = ({
 							placeholder="Override default filename"
 							type="text"
 							value={uploadForm.filename}
+						/>
+					</div>
+					<div className="flex items-center justify-between gap-4 rounded-2xl bg-muted/30 p-4">
+						<div className="space-y-1">
+							<Label htmlFor="is-public">Publicly searchable</Label>
+							<p className="text-xs text-muted-foreground">
+								Allow the public widget to search this document
+							</p>
+						</div>
+						<Switch
+							checked={uploadForm.isPublic}
+							id="is-public"
+							onCheckedChange={(checked) =>
+								setUploadForm((prev) => ({ ...prev, isPublic: checked }))
+							}
 						/>
 					</div>
 					<div className="overflow-hidden rounded-2xl border border-dashed border-border/50 bg-muted/30">
