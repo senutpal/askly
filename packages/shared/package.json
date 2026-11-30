@@ -8,6 +8,10 @@
 			"types": "./src/types/index.ts",
 			"default": "./src/types/index.ts"
 		},
+		"./post-message": {
+			"types": "./src/post-message/index.ts",
+			"default": "./src/post-message/index.ts"
+		},
 		"./utils": {
 			"types": "./src/utils/index.ts",
 			"default": "./src/utils/index.ts"
