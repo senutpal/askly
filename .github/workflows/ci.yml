@@ -51,4 +51,4 @@ jobs:
         run: pnpm check:comments
 
       - name: File size
-        run: pnpm check:file-size
+        run: pnpm check:file-size --ref origin/main
