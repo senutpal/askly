@@ -23,8 +23,7 @@ export async function createSupportAgent(
 	});
 }
 
-const google = createGoogleGenerativeAI({ apiKey: "PLACEHOLDER_FOR_INIT" });
-const defaultModel = google(DEFAULT_AI_MODEL);
+const defaultModel = createGoogleGenerativeAI()(DEFAULT_AI_MODEL);
 
 export const supportAgent = new Agent(components.agent, {
 	name: "Askly",
