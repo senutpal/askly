@@ -64,7 +64,6 @@ export {
 	useSidebar,
 } from "../sidebar";
 export { SocialButton } from "../social-button";
-export { default as SplashCursor } from "../splash-cursor";
 export { SpotlightButton } from "../spotlight-button";
 export { SpotlightCard } from "../spotlight-card";
 export { StatusBadge } from "../status-badge";
