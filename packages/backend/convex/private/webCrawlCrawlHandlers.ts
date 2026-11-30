@@ -113,6 +113,7 @@ export async function executeCrawlHandler(
 				includePdfs: options.includePdfs,
 				includeText: options.includeText,
 			},
+			ctx,
 			control,
 		);
 
