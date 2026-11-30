@@ -53,6 +53,7 @@ export default defineSchema({
 		secretContent: v.string(),
 		iv: v.string(),
 		authTag: v.string(),
+		keyVersion: v.optional(v.string()),
 	})
 		.index("by_organization_id", ["organizationId"])
 		.index("by_organization_id_and_service", ["organizationId", "service"]),
