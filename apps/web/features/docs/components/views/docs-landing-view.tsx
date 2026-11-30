@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Command, Github, Rocket } from "lucide-react";
+import { ArrowRight, Github, Rocket } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ModeToggle } from "@/components/mode-toggle";
@@ -31,10 +31,6 @@ export const DocsLandingView = () => {
 					</nav>
 
 					<div className="flex items-center gap-3">
-						<div className="hidden md:flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-500 dark:border-white/10 dark:bg-white/5">
-							<Command className="h-3 w-3" />
-							<span>Search docs...</span>
-						</div>
 						<ModeToggle />
 					</div>
 				</div>

@@ -7,7 +7,6 @@ import {
 	BreadcrumbList,
 	BreadcrumbPage,
 	BreadcrumbSeparator,
-	Button,
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
@@ -24,7 +23,7 @@ import {
 	SidebarRail,
 	SidebarTrigger,
 } from "@workspace/ui";
-import { ChevronDown, ChevronRight, Home, Search } from "lucide-react";
+import { ChevronDown, ChevronRight, Home } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -101,17 +100,6 @@ export const DocLayout = ({ children, title, description }: DocLayoutProps) => {
 					</div>
 
 					<div className="flex items-center gap-3">
-						<Button
-							variant="outline"
-							className="relative h-9 w-9 md:w-64 justify-center md:justify-start bg-background/50 text-sm font-normal text-muted-foreground shadow-sm hover:bg-accent/50 px-0 md:px-4"
-						>
-							<Search className="h-4 w-4 md:mr-2" />
-							<span className="hidden md:inline-block">Search docs...</span>
-							<kbd className="pointer-events-none absolute right-2 top-1/2 hidden h-5 -translate-y-1/2 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium sm:flex">
-								<span className="text-xs">⌘</span>K
-							</kbd>
-						</Button>
-
 						<ModeToggle />
 					</div>
 				</header>
