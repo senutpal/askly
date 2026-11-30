@@ -8,11 +8,6 @@ const bucketValidator = v.object({
 	windowMs: v.number(),
 });
 
-/**
- * Actions cannot write to the database directly, so they call this internal
- * mutation to charge rate-limit buckets. Keeping the counters in a table
- * (rather than in memory) makes limits correct across every isolate.
- */
 export const consume = internalMutation({
 	args: {
 		key: v.string(),

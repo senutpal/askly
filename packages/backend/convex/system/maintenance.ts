@@ -3,18 +3,6 @@ import { internal } from "../_generated/api";
 import { internalMutation } from "../_generated/server";
 import { countConversations } from "../lib/conversationStats";
 
-/**
- * Housekeeping run by convex/crons.ts.
- *
- * Deletion is intentionally conservative:
- * - a contact session that produced a conversation is never deleted, because
- *   the dashboard joins conversations to their session for contact details;
- * - only abandoned sessions (created, never used) are removed;
- * - crawl jobs are removed after the retention window in small scheduled
- *   batches, so a job with large extracted-text rows never exceeds the
- *   per-transaction size limits.
- */
-
 const SESSION_SCAN_LIMIT = 200;
 const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const STOPPED_JOB_SCAN_LIMIT = 50;
@@ -23,10 +11,6 @@ const CRAWL_RETENTION_MS = 14 * 24 * 60 * 60 * 1000;
 const CRAWL_STALE_MS = 20 * 60 * 1000;
 const RATE_LIMIT_RETENTION_MS = 24 * 60 * 60 * 1000;
 const RATE_LIMIT_BATCH = 500;
-/**
- * Rows can carry up to MAX_STORED_TEXT_CHARS of extracted text, so delete
- * them a few at a time instead of reading a whole job into one transaction.
- */
 const RESULT_DELETE_BATCH = 10;
 
 export const cleanupExpiredContactSessions = internalMutation({
@@ -84,11 +68,6 @@ export const failStaleCrawlJobs = internalMutation({
 	},
 });
 
-/**
- * Find old terminal jobs and hand each one to `deleteCrawlJobBatch`, which
- * removes the results in small chunks. The index scan is oldest-first, so a
- * backlog is always drained from the front.
- */
 export const cleanupOldCrawlData = internalMutation({
 	args: {},
 	returns: v.object({ queued: v.number() }),
@@ -126,7 +105,6 @@ export const deleteCrawlJobBatch = internalMutation({
 		const job = await ctx.db.get(args.jobId);
 		if (!job) return null;
 
-		// Never remove a job that started running again.
 		if (job.status === "pending" || job.status === "crawling") return null;
 
 		const results = await ctx.db

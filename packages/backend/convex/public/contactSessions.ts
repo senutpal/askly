@@ -47,9 +47,6 @@ export const create = mutation({
 			throw new Error("Organization not found");
 		}
 
-		// Only charge known organizations: the organization id is client
-		// supplied, and charging unknown ids would let a caller grow the
-		// rate-limit table at will.
 		await consumeRateLimit(
 			ctx,
 			`contact-session:org:${args.organizationId}`,

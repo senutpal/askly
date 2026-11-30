@@ -69,8 +69,6 @@ export const create = action({
 				message: "Message is too long",
 			});
 		}
-		// Charge the public budgets only after every cheap validation passed,
-		// and before the (paid) model call.
 		await ctx.runMutation(internal.system.rateLimit.consumeMany, {
 			buckets: [
 				{
