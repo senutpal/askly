@@ -112,7 +112,7 @@ import { chatBubbleIcon, closeIcon } from "./icons";
 		iframe.loading = "lazy";
 		iframe.setAttribute(
 			"sandbox",
-			"allow-scripts allow-forms allow-same-origin allow-popups allow-downloads",
+			"allow-scripts allow-forms allow-same-origin",
 		);
 		iframe.style.cssText = `
       width: 100%;
