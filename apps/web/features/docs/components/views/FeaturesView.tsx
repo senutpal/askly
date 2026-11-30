@@ -21,7 +21,7 @@ import {
 	Zap,
 } from "lucide-react";
 import Link from "next/link";
-import { DocLayout } from "../DocLayout";
+import { DocLayout } from "../doc-layout";
 import { FeatureCard } from "../shared/feature-card";
 import { SectionHeading } from "../shared/section-heading";
 import { TechSpecItem } from "../shared/tech-spec-item";

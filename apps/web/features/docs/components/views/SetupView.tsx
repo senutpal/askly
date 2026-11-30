@@ -13,7 +13,7 @@ import {
 	Terminal,
 } from "lucide-react";
 import { envExamples } from "../../config/content";
-import { DocLayout } from "../DocLayout";
+import { DocLayout } from "../doc-layout";
 import { ConfigCard } from "../shared/config-card";
 import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
 import { SectionHeading } from "../shared/section-heading";

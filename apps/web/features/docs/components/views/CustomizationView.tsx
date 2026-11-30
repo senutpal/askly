@@ -17,7 +17,7 @@ import {
 	Users,
 	Zap,
 } from "lucide-react";
-import { DocLayout } from "../DocLayout";
+import { DocLayout } from "../doc-layout";
 import { AlertBox } from "../shared/alert-box";
 import { DetailedInfoCard } from "../shared/detailed-info-card";
 import { EnhancedCodeBlock } from "../shared/enhanced-code-block";

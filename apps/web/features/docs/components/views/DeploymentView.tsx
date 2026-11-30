@@ -12,7 +12,7 @@ import {
 	ShieldCheck,
 	Terminal,
 } from "lucide-react";
-import { DocLayout } from "../DocLayout";
+import { DocLayout } from "../doc-layout";
 import { Callout } from "../shared/callout";
 import { ChecklistCard } from "../shared/checklist-card";
 import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
