@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { api } from "@workspace/backend/api";
-import type { Doc } from "@workspace/backend/types";
+import type { Doc, Id } from "@workspace/backend/types";
 import {
 	Button,
 	Form,
@@ -19,6 +19,7 @@ import { useForm } from "react-hook-form";
 import z from "zod";
 import { WidgetHeader } from "@/features/widget/components/widget-header";
 import {
+	challengeTokenAtom,
 	contactSessionIdAtomFamily,
 	errorMessageAtom,
 	organizationIdAtom,
@@ -36,6 +37,8 @@ export default function WidgetAuthScreen() {
 	const setErrorMessage = useSetAtom(errorMessageAtom);
 	const setVapiSecrets = useSetAtom(vapiSecretsAtom);
 	const organizationId = useAtomValue(organizationIdAtom);
+	const challengeToken = useAtomValue(challengeTokenAtom);
+	const setChallengeToken = useSetAtom(challengeTokenAtom);
 	const setContactSessionId = useSetAtom(
 		contactSessionIdAtomFamily(organizationId || ""),
 	);
@@ -49,6 +52,7 @@ export default function WidgetAuthScreen() {
 	});
 
 	const createContactSession = useMutation(api.public.contactSessions.create);
+	const issueChallenge = useMutation(api.public.challenges.issue);
 	const getVapiSecrets = useAction(api.public.secrets.getVapiSecrets);
 
 	const onSubmit = async (values: z.infer<typeof formSchema>) => {
@@ -77,11 +81,28 @@ export default function WidgetAuthScreen() {
 				: {};
 
 		try {
-			const contactSessionId = await createContactSession({
-				...values,
-				organizationId,
-				metadata,
-			});
+			const openSession = (token: string) =>
+				createContactSession({
+					...values,
+					organizationId,
+					challengeToken: token,
+					metadata,
+				});
+
+			let contactSessionId: Id<"contactSessions">;
+			if (challengeToken) {
+				setChallengeToken(null);
+				try {
+					contactSessionId = await openSession(challengeToken);
+				} catch (error) {
+					if (!(error instanceof ConvexError)) throw error;
+					const issued = await issueChallenge({ organizationId });
+					contactSessionId = await openSession(issued.token);
+				}
+			} else {
+				const issued = await issueChallenge({ organizationId });
+				contactSessionId = await openSession(issued.token);
+			}
 
 			setContactSessionId(contactSessionId);
 

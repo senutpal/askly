@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation } from "../_generated/server";
 import { consumeRateLimit, RATE_LIMITS } from "../lib/rateLimit";
 import {
@@ -15,6 +15,7 @@ export const create = mutation({
 		name: v.string(),
 		email: v.string(),
 		organizationId: v.string(),
+		challengeToken: v.string(),
 		metadata: v.optional(contactSessionMetadataValidator),
 	},
 	returns: v.id("contactSessions"),
@@ -46,6 +47,32 @@ export const create = mutation({
 		if (!widgetSettings) {
 			throw new Error("Organization not found");
 		}
+
+		const challengeToken = args.challengeToken.trim();
+		if (!challengeToken) {
+			throw new ConvexError({
+				code: "BAD_REQUEST",
+				message: "Challenge token is required",
+			});
+		}
+
+		const challenge = await ctx.db
+			.query("widgetChallenges")
+			.withIndex("by_token", (q) => q.eq("token", challengeToken))
+			.unique();
+
+		if (
+			!challenge ||
+			challenge.organizationId !== args.organizationId ||
+			challenge.expiresAt <= Date.now()
+		) {
+			throw new ConvexError({
+				code: "UNAUTHORIZED",
+				message: "Invalid or expired challenge",
+			});
+		}
+
+		await ctx.db.delete(challenge._id);
 
 		await consumeRateLimit(
 			ctx,

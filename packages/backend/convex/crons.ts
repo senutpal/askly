@@ -28,6 +28,12 @@ crons.interval(
 );
 
 crons.interval(
+	"cleanup expired widget challenges",
+	{ minutes: 30 },
+	internal.system.maintenance.cleanupExpiredChallenges,
+);
+
+crons.interval(
 	"reconcile conversation stats",
 	{ hours: 1 },
 	internal.system.maintenance.reconcileConversationStats,

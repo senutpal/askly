@@ -13,6 +13,8 @@ export const RATE_LIMITS = {
 	conversationPerSession: { limit: 10, windowMs: 60_000 },
 	crawlStartPerOrganization: { limit: 10, windowMs: 3_600_000 },
 	crawlImportPerOrganization: { limit: 20, windowMs: 3_600_000 },
+	challengePerOrganization: { limit: 30, windowMs: 60_000 },
+	rollingMessagePerOrganization: { limit: 2_000, windowMs: 86_400_000 },
 } as const satisfies Record<string, RateLimitRule>;
 
 export async function consumeRateLimit(
@@ -57,4 +59,40 @@ export async function consumeRateLimits(
 	for (const bucket of buckets) {
 		await consumeRateLimit(ctx, bucket.key, bucket.rule);
 	}
+}
+
+export async function consumeRollingBudget(
+	ctx: MutationCtx,
+	key: string,
+	rule: RateLimitRule,
+): Promise<void> {
+	const now = Date.now();
+	const existing = await ctx.db
+		.query("rateLimits")
+		.withIndex("by_key", (q) => q.eq("key", key))
+		.unique();
+
+	if (!existing) {
+		await ctx.db.insert("rateLimits", { key, windowStart: now, count: 1 });
+		return;
+	}
+
+	const elapsed = Math.max(0, now - existing.windowStart);
+	const decayed = Math.max(
+		0,
+		existing.count - (elapsed / rule.windowMs) * rule.limit,
+	);
+	const count = decayed + 1;
+
+	if (count > rule.limit) {
+		throw new ConvexError({
+			code: "RATE_LIMITED",
+			message: "Organization message limit reached. Please try again later.",
+			retryAfterMs: Math.ceil(
+				((count - rule.limit) / rule.limit) * rule.windowMs,
+			),
+		});
+	}
+
+	await ctx.db.patch(existing._id, { windowStart: now, count });
 }
