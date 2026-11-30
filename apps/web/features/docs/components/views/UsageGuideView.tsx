@@ -16,11 +16,11 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { DocLayout } from "../DocLayout";
-import { AlertBox } from "../shared/AlertBox";
-import { BestPracticeItem } from "../shared/BestPracticeItem";
-import { DetailedInfoCard } from "../shared/DetailedInfoCard";
-import { SectionHeading } from "../shared/SectionHeading";
-import { StepItem } from "../shared/StepItem";
+import { AlertBox } from "../shared/alert-box";
+import { BestPracticeItem } from "../shared/best-practice-item";
+import { DetailedInfoCard } from "../shared/detailed-info-card";
+import { SectionHeading } from "../shared/section-heading";
+import { StepItem } from "../shared/step-item";
 
 export const UsageGuideView = () => {
 	return (

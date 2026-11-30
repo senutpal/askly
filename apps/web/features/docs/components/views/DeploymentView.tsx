@@ -13,11 +13,11 @@ import {
 	Terminal,
 } from "lucide-react";
 import { DocLayout } from "../DocLayout";
-import { Callout } from "../shared/Callout";
-import { ChecklistCard } from "../shared/ChecklistCard";
-import { EnhancedCodeBlock } from "../shared/EnhancedCodeBlock";
-import { SectionHeading } from "../shared/SectionHeading";
-import { StepItem } from "../shared/StepItem";
+import { Callout } from "../shared/callout";
+import { ChecklistCard } from "../shared/checklist-card";
+import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
+import { SectionHeading } from "../shared/section-heading";
+import { StepItem } from "../shared/step-item";
 
 export const DeploymentView = () => {
 	return (

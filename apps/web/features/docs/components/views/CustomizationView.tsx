@@ -18,11 +18,11 @@ import {
 	Zap,
 } from "lucide-react";
 import { DocLayout } from "../DocLayout";
-import { AlertBox } from "../shared/AlertBox";
-import { DetailedInfoCard } from "../shared/DetailedInfoCard";
-import { EnhancedCodeBlock } from "../shared/EnhancedCodeBlock";
-import { SectionHeading } from "../shared/SectionHeading";
-import { StepItem } from "../shared/StepItem";
+import { AlertBox } from "../shared/alert-box";
+import { DetailedInfoCard } from "../shared/detailed-info-card";
+import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
+import { SectionHeading } from "../shared/section-heading";
+import { StepItem } from "../shared/step-item";
 
 export const CustomizationView = () => {
 	return (

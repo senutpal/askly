@@ -17,11 +17,11 @@ import {
 	Users,
 } from "lucide-react";
 import { DocLayout } from "../DocLayout";
-import { ContributeCard } from "../shared/ContributeCard";
-import { EnhancedCodeBlock } from "../shared/EnhancedCodeBlock";
-import { GuidelineItem } from "../shared/GuidelineItem";
-import { SectionHeading } from "../shared/SectionHeading";
-import { StepItem } from "../shared/StepItem";
+import { ContributeCard } from "../shared/contribute-card";
+import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
+import { GuidelineItem } from "../shared/guideline-item";
+import { SectionHeading } from "../shared/section-heading";
+import { StepItem } from "../shared/step-item";
 
 export const ContributingView = () => {
 	return (

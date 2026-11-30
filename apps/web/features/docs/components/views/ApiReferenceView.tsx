@@ -12,11 +12,11 @@ import {
 	Zap,
 } from "lucide-react";
 import { DocLayout } from "../DocLayout";
-import { ApiCard } from "../shared/ApiCard";
-import { EnhancedCodeBlock } from "../shared/EnhancedCodeBlock";
-import { InfoBox } from "../shared/InfoBox";
-import { ParamTable } from "../shared/ParamTable";
-import { SectionHeading } from "../shared/SectionHeading";
+import { ApiCard } from "../shared/api-card";
+import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
+import { InfoBox } from "../shared/info-box";
+import { ParamTable } from "../shared/param-table";
+import { SectionHeading } from "../shared/section-heading";
 
 export const ApiReferenceView = () => {
 	return (

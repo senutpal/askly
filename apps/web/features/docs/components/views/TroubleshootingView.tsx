@@ -13,11 +13,11 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { DocLayout } from "../DocLayout";
-import { ActionCard } from "../shared/ActionCard";
-import { ChecklistItem } from "../shared/ChecklistItem";
-import { EnhancedCodeBlock } from "../shared/EnhancedCodeBlock";
-import { SectionHeading } from "../shared/SectionHeading";
-import { SolutionCard } from "../shared/SolutionCard";
+import { ActionCard } from "../shared/action-card";
+import { ChecklistItem } from "../shared/checklist-item";
+import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
+import { SectionHeading } from "../shared/section-heading";
+import { SolutionCard } from "../shared/solution-card";
 
 export const TroubleshootingView = () => {
 	return (
