@@ -17,10 +17,10 @@ import {
 import Link from "next/link";
 import { codeExamples } from "../../config/content";
 import { DocLayout } from "../DocLayout";
-import { ActionCard } from "../shared/ActionCard";
-import { EnhancedCodeBlock } from "../shared/EnhancedCodeBlock";
-import { SectionHeading } from "../shared/SectionHeading";
-import { StepItem } from "../shared/StepItem";
+import { ActionCard } from "../shared/action-card";
+import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
+import { SectionHeading } from "../shared/section-heading";
+import { StepItem } from "../shared/step-item";
 
 const PrerequisiteCard = ({
 	title,

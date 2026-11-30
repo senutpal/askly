@@ -14,10 +14,10 @@ import {
 } from "lucide-react";
 import { envExamples } from "../../config/content";
 import { DocLayout } from "../DocLayout";
-import { ConfigCard } from "../shared/ConfigCard";
-import { EnhancedCodeBlock } from "../shared/EnhancedCodeBlock";
-import { SectionHeading } from "../shared/SectionHeading";
-import { StepItem } from "../shared/StepItem";
+import { ConfigCard } from "../shared/config-card";
+import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
+import { SectionHeading } from "../shared/section-heading";
+import { StepItem } from "../shared/step-item";
 
 export const SetupView = () => {
 	return (

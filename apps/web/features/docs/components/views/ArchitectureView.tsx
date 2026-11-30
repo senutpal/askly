@@ -19,11 +19,11 @@ import {
 	Zap,
 } from "lucide-react";
 import { DocLayout } from "../DocLayout";
-import { ComponentCard } from "../shared/ComponentCard";
-import { EnhancedCodeBlock } from "../shared/EnhancedCodeBlock";
-import { SectionHeading } from "../shared/SectionHeading";
-import { StepItem } from "../shared/StepItem";
-import { TechStackCard } from "../shared/TechStackCard";
+import { ComponentCard } from "../shared/component-card";
+import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
+import { SectionHeading } from "../shared/section-heading";
+import { StepItem } from "../shared/step-item";
+import { TechStackCard } from "../shared/tech-stack-card";
 
 const asciiDiagram = `┌─────────────────────────────────────────────────────────────┐
 │                    User's Website                           │

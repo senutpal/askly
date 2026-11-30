@@ -17,11 +17,11 @@ import {
 import Link from "next/link";
 import { codeExamples } from "../../config/content";
 import { DocLayout } from "../DocLayout";
-import { AlertBox } from "../shared/AlertBox";
-import { ConfigItem } from "../shared/ConfigItem";
-import { EnhancedCodeBlock } from "../shared/EnhancedCodeBlock";
-import { MethodCard } from "../shared/MethodCard";
-import { SectionHeading } from "../shared/SectionHeading";
+import { AlertBox } from "../shared/alert-box";
+import { ConfigItem } from "../shared/config-item";
+import { EnhancedCodeBlock } from "../shared/enhanced-code-block";
+import { MethodCard } from "../shared/method-card";
+import { SectionHeading } from "../shared/section-heading";
 
 export const IntegrationView = () => {
 	return (

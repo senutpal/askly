@@ -22,9 +22,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { DocLayout } from "../DocLayout";
-import { FeatureCard } from "../shared/FeatureCard";
-import { SectionHeading } from "../shared/SectionHeading";
-import { TechSpecItem } from "../shared/TechSpecItem";
+import { FeatureCard } from "../shared/feature-card";
+import { SectionHeading } from "../shared/section-heading";
+import { TechSpecItem } from "../shared/tech-spec-item";
 
 export const FeaturesView = () => {
 	return (

@@ -20,10 +20,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { DocLayout } from "../DocLayout";
-import { InfoCard } from "../shared/InfoCard";
-import { ProblemCard } from "../shared/ProblemCard";
-import { SectionHeading } from "../shared/SectionHeading";
-import { TechStackItem } from "../shared/TechStackItem";
+import { InfoCard } from "../shared/info-card";
+import { ProblemCard } from "../shared/problem-card";
+import { SectionHeading } from "../shared/section-heading";
+import { TechStackItem } from "../shared/tech-stack-item";
 
 export const IntroductionView = () => {
 	return (
