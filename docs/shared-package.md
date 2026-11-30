@@ -9,7 +9,7 @@ subpath; import from the subpath rather than reaching into `src/`.
 | Subpath                          | Owns                                                                        | Consumers            |
 | -------------------------------- | --------------------------------------------------------------------------- | -------------------- |
 | `@workspace/shared/post-message` | Versioned message protocol: version, message types, create/validate helpers | Embed loader, widget |
-| `@workspace/shared/config`       | Env schemas and `validateEnv`, positioning, language registry, theme colors | Web, widget          |
+| `@workspace/shared/config`       | Env schemas, positioning, languages, themes, canonical public URLs          | Web, widget, embed   |
 | `@workspace/shared/constants`    | Cross-app routes, storage keys, and limits                                  | Available to any app |
 | `@workspace/shared/types`        | Cross-app message, user, and API types                                      | Available to any app |
 | `@workspace/shared/utils`        | Pure formatting and validation helpers                                      | Available to any app |
