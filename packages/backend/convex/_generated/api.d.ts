@@ -16,6 +16,7 @@ import type * as lib_extractTextContent from "../lib/extractTextContent.js";
 import type * as lib_functions from "../lib/functions.js";
 import type * as lib_publicUrl from "../lib/publicUrl.js";
 import type * as lib_rateLimit from "../lib/rateLimit.js";
+import type * as lib_reembed from "../lib/reembed.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as lib_webCrawler from "../lib/webCrawler.js";
 import type * as private_aiSettings from "../private/aiSettings.js";
@@ -48,6 +49,8 @@ import type * as system_conversations from "../system/conversations.js";
 import type * as system_maintenance from "../system/maintenance.js";
 import type * as system_plugins from "../system/plugins.js";
 import type * as system_rateLimit from "../system/rateLimit.js";
+import type * as system_reembed from "../system/reembed.js";
+import type * as system_reembedWorker from "../system/reembedWorker.js";
 import type * as system_secrets from "../system/secrets.js";
 import type * as userApiKeys_helpers from "../userApiKeys/helpers.js";
 
@@ -74,6 +77,7 @@ declare const fullApi: ApiFromModules<{
   "lib/functions": typeof lib_functions;
   "lib/publicUrl": typeof lib_publicUrl;
   "lib/rateLimit": typeof lib_rateLimit;
+  "lib/reembed": typeof lib_reembed;
   "lib/validators": typeof lib_validators;
   "lib/webCrawler": typeof lib_webCrawler;
   "private/aiSettings": typeof private_aiSettings;
@@ -106,6 +110,8 @@ declare const fullApi: ApiFromModules<{
   "system/maintenance": typeof system_maintenance;
   "system/plugins": typeof system_plugins;
   "system/rateLimit": typeof system_rateLimit;
+  "system/reembed": typeof system_reembed;
+  "system/reembedWorker": typeof system_reembedWorker;
   "system/secrets": typeof system_secrets;
   "userApiKeys/helpers": typeof userApiKeys_helpers;
 }>;
