@@ -38,11 +38,13 @@ Please give maintainers a reasonable opportunity to investigate and fix the issu
 
 ## MASTER_KEY Rotation
 
-`MASTER_KEY` derives the AES-256-GCM key used to encrypt stored user API keys. If it is leaked, committed, guessed, or otherwise suspected of exposure:
+`MASTER_KEY` derives the AES-256-GCM keys used to encrypt stored user API keys. It accepts a single secret or versioned `v<number>:<secret>` entries. When multiple keys are listed (comma-separated, active first), new ciphertext uses the active key while older ciphertext remains decryptable with the retired keys. An unversioned value is treated as `v0`.
 
-1. Rotate `MASTER_KEY` immediately to a new cryptographically random value of at least 32 characters in every environment (development, staging, production).
-2. Redeploy all backends with the new value.
-3. Re-encrypt or re-enter every stored user API key. Data encrypted with the old key cannot be decrypted with the new one, so rotation alone leaves those keys unreadable.
-4. Treat the previous value as compromised and remove it from deployment configuration, CI secrets, logs, and repository history.
+If a key is leaked, committed, guessed, or otherwise suspected of exposure:
+
+1. Generate a new cryptographically random secret of at least 32 characters.
+2. Set `MASTER_KEY` to `v<new>:<new-secret>,v<old>:<previous-secret>` in every environment (development, staging, production) and redeploy. Existing ciphertext stays readable during the rotation.
+3. Re-save each stored provider credential so it is re-encrypted under the new active key.
+4. After every credential has been re-encrypted, remove the retired key from `MASTER_KEY` and treat it as compromised: purge it from deployment configuration, CI secrets, logs, and repository history.
 
 Never commit `MASTER_KEY` to version control. Keep it in environment variables or a secret manager only, and scan tracked files with `pnpm check:secrets` before committing.
