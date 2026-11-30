@@ -24,7 +24,7 @@
 			t = null,
 			d = !1,
 			c = !1,
-			n = null,
+			o = null,
 			s = null,
 			l = r.DEFAULT_POSITION;
 		const u = document.currentScript;
@@ -32,8 +32,8 @@
 			(s = u.getAttribute("data-organization-id")),
 				(l = u.getAttribute("data-position") || r.DEFAULT_POSITION);
 		else {
-			const o = document.querySelectorAll('script[src*="embed"]'),
-				a = Array.from(o).find((f) => f.hasAttribute("data-organization-id"));
+			const n = document.querySelectorAll('script[src*="embed"]'),
+				a = Array.from(n).find((f) => f.hasAttribute("data-organization-id"));
 			a &&
 				((s = a.getAttribute("data-organization-id")),
 				(l = a.getAttribute("data-position") || r.DEFAULT_POSITION));
@@ -44,10 +44,10 @@
 		}
 		function h() {
 			document.readyState === "loading"
-				? document.addEventListener("DOMContentLoaded", w)
-				: w();
+				? document.addEventListener("DOMContentLoaded", b)
+				: b();
 		}
-		function w() {
+		function b() {
 			(t = document.createElement("button")),
 				(t.id = "askly-widget-button"),
 				(t.type = "button"),
@@ -104,7 +104,7 @@
 				(e.loading = "lazy"),
 				e.setAttribute(
 					"sandbox",
-					"allow-scripts allow-forms allow-same-origin allow-popups allow-downloads",
+					"allow-scripts allow-forms allow-same-origin",
 				),
 				(e.style.cssText = `
       width: 100%;
@@ -114,14 +114,14 @@
 				(e.allow = "microphone; clipboard-read; clipboard-write"),
 				i.appendChild(e),
 				document.body.appendChild(i),
-				window.addEventListener("message", b);
+				window.addEventListener("message", m);
 		}
 		function T() {
 			if (!s) throw new Error("Askly Widget: organization id is required");
-			const o = new URLSearchParams();
-			return o.append("organizationId", s), `${r.WIDGET_URL}?${o.toString()}`;
+			const n = new URLSearchParams();
+			return n.append("organizationId", s), `${r.WIDGET_URL}?${n.toString()}`;
 		}
-		function b(o) {
+		function m(n) {
 			let a;
 			try {
 				a = new URL(r.WIDGET_URL).origin;
@@ -129,10 +129,10 @@
 				console.error("Askly Widget: Invalid WIDGET_URL configuration", O);
 				return;
 			}
-			const f = o.origin === window.location.origin && o.source === window,
-				_ = o.origin === a && e !== null && o.source === e.contentWindow;
-			if (!(!f && !_) && L(o.data))
-				switch (o.data.type) {
+			const f = n.origin === window.location.origin && n.source === window,
+				_ = n.origin === a && e !== null && n.source === e.contentWindow;
+			if (!(!f && !_) && L(n.data))
+				switch (n.data.type) {
 					case "askly:open":
 						p();
 						break;
@@ -144,10 +144,10 @@
 						break;
 				}
 		}
-		function m(o) {
+		function w(n) {
 			if (!(!c || !e?.contentWindow))
 				try {
-					e.contentWindow.postMessage(E(o), new URL(r.WIDGET_URL).origin);
+					e.contentWindow.postMessage(E(n), new URL(r.WIDGET_URL).origin);
 				} catch {
 					return;
 				}
@@ -159,45 +159,45 @@
 			i &&
 				t &&
 				((d = !0),
-				n && (clearTimeout(n), (n = null)),
+				o && (clearTimeout(o), (o = null)),
 				!c && e && ((e.src = T()), (c = !0)),
 				(i.style.display = "block"),
-				(n = setTimeout(() => {
+				(o = setTimeout(() => {
 					i && ((i.style.opacity = "1"), (i.style.transform = "translateY(0)"));
 				}, 10)),
 				(t.innerHTML = S),
 				t.setAttribute("aria-label", "Close Askly support chat"),
 				t.setAttribute("aria-expanded", "true"),
-				m("askly:open"));
+				w("askly:open"));
 		}
 		function g() {
 			i &&
 				t &&
 				((d = !1),
-				n && (clearTimeout(n), (n = null)),
+				o && (clearTimeout(o), (o = null)),
 				(i.style.opacity = "0"),
 				(i.style.transform = "translateY(10px)"),
-				(n = setTimeout(() => {
+				(o = setTimeout(() => {
 					i && (i.style.display = "none");
 				}, 300)),
 				(t.innerHTML = y),
 				(t.style.background = "#3b82f6"),
 				t.setAttribute("aria-label", "Open Askly support chat"),
 				t.setAttribute("aria-expanded", "false"),
-				m("askly:close"));
+				w("askly:close"));
 		}
 		function A() {
-			window.removeEventListener("message", b),
-				n && (clearTimeout(n), (n = null)),
+			window.removeEventListener("message", m),
+				o && (clearTimeout(o), (o = null)),
 				i && (i.remove(), (i = null), (e = null)),
 				t && (t.remove(), (t = null)),
 				(c = !1),
 				(d = !1);
 		}
-		function I(o) {
+		function I(n) {
 			A(),
-				o.organizationId && (s = o.organizationId),
-				o.position && (l = o.position),
+				n.organizationId && (s = n.organizationId),
+				n.position && (l = n.position),
 				h();
 		}
 		const v = { init: I, show: p, hide: g, destroy: A };
