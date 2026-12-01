@@ -125,6 +125,17 @@ export const FilesView = () => {
 									Crawl Website
 								</Button>
 								<Button
+									asChild
+									variant="outline"
+									size="lg"
+									className="h-12 rounded-xl border-border/50 bg-background/50 hover:bg-background"
+								>
+									<Link href="/circular-assistant">
+										<FileText className="mr-2 h-4 w-4" />
+										Circular Assistant
+									</Link>
+								</Button>
+								<Button
 									size="lg"
 									className="h-12 rounded-xl shadow-lg shadow-primary/20"
 									onClick={() => setUploadDialogOpen(true)}
