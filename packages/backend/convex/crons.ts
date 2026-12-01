@@ -54,4 +54,11 @@ crons.weekly(
 	{},
 );
 
+crons.daily(
+	"cleanup retained data",
+	{ hourUTC: 3, minuteUTC: 0 },
+	internal.system.retention.cleanupRetention,
+	{},
+);
+
 export default crons;
