@@ -65,6 +65,24 @@ export const search = createTool({
 			.slice(0, PUBLIC_SEARCH_RESULT_LIMIT);
 
 		if (publicEntries.length === 0) {
+			const lastMessage = conversation.lastMessage;
+			const question =
+				lastMessage?.role === "user" ? lastMessage.text : args.query;
+
+			try {
+				await ctx.runMutation(
+					internal.system.faqGaps.recordUnansweredQuestion,
+					{
+						organizationId: orgId,
+						question,
+						threadId: ctx.threadId,
+						conversationId: conversation._id,
+					},
+				);
+			} catch (error) {
+				console.error("Failed to record unanswered question", error);
+			}
+
 			return SEARCH_NO_ANSWER_MESSAGE;
 		}
 

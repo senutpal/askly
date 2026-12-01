@@ -1,0 +1,176 @@
+import { v } from "convex/values";
+import { internal } from "../_generated/api";
+import { internalMutation } from "../_generated/server";
+import {
+	FAQ_GAP_QUESTION_MAX_LENGTH,
+	FAQ_GAP_SCAN_LIMIT,
+	FAQ_GAP_TOP_ITEMS,
+	isSupportQuestion,
+	normalizeQuestion,
+	previousWeekRange,
+	startOfWeek,
+} from "../lib/faqGaps";
+import { uniqueDoc } from "../lib/uniqueDoc";
+
+export const recordUnansweredQuestion = internalMutation({
+	args: {
+		organizationId: v.string(),
+		question: v.string(),
+		threadId: v.optional(v.string()),
+		conversationId: v.optional(v.id("conversations")),
+	},
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const question = args.question.trim().slice(0, FAQ_GAP_QUESTION_MAX_LENGTH);
+		if (!isSupportQuestion(question)) return null;
+
+		const normalizedQuestion = normalizeQuestion(question);
+		const weekStart = startOfWeek(Date.now());
+		const seenAt = Date.now();
+		const existing = await ctx.db
+			.query("unansweredQuestions")
+			.withIndex(
+				"by_organization_id_and_normalized_question_and_week_start",
+				(q) =>
+					q
+						.eq("organizationId", args.organizationId)
+						.eq("normalizedQuestion", normalizedQuestion)
+						.eq("weekStart", weekStart),
+			)
+			.first();
+
+		if (existing) {
+			await ctx.db.patch(existing._id, {
+				question,
+				count: existing.count + 1,
+				lastSeenAt: seenAt,
+				...(args.threadId ? { threadId: args.threadId } : {}),
+				...(args.conversationId ? { conversationId: args.conversationId } : {}),
+			});
+			return null;
+		}
+
+		await ctx.db.insert("unansweredQuestions", {
+			organizationId: args.organizationId,
+			question,
+			normalizedQuestion,
+			weekStart,
+			count: 1,
+			firstSeenAt: seenAt,
+			lastSeenAt: seenAt,
+			...(args.threadId ? { threadId: args.threadId } : {}),
+			...(args.conversationId ? { conversationId: args.conversationId } : {}),
+		});
+
+		return null;
+	},
+});
+
+export const generateWeeklyDigests = internalMutation({
+	args: {
+		afterOrganizationId: v.optional(v.string()),
+		periodStart: v.optional(v.number()),
+		periodEnd: v.optional(v.number()),
+	},
+	returns: v.object({ started: v.boolean() }),
+	handler: async (ctx, args) => {
+		const range = previousWeekRange(Date.now());
+		const periodStart = args.periodStart ?? range.periodStart;
+		const periodEnd = args.periodEnd ?? range.periodEnd;
+		const after = args.afterOrganizationId;
+
+		const next = after
+			? await ctx.db
+					.query("unansweredQuestions")
+					.withIndex("by_organization_id_and_week_start", (q) =>
+						q.gt("organizationId", after),
+					)
+					.first()
+			: await ctx.db
+					.query("unansweredQuestions")
+					.withIndex("by_organization_id_and_week_start")
+					.first();
+
+		if (!next) return { started: false };
+
+		await ctx.scheduler.runAfter(
+			0,
+			internal.system.faqGaps.generateOrganizationDigest,
+			{ organizationId: next.organizationId, periodStart, periodEnd },
+		);
+
+		return { started: true };
+	},
+});
+
+export const generateOrganizationDigest = internalMutation({
+	args: {
+		organizationId: v.string(),
+		periodStart: v.number(),
+		periodEnd: v.number(),
+	},
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const rows = await ctx.db
+			.query("unansweredQuestions")
+			.withIndex("by_organization_id_and_week_start", (q) =>
+				q
+					.eq("organizationId", args.organizationId)
+					.eq("weekStart", args.periodStart),
+			)
+			.take(FAQ_GAP_SCAN_LIMIT);
+
+		if (rows.length > 0) {
+			const items = rows
+				.sort(
+					(a, b) =>
+						b.count - a.count ||
+						b.lastSeenAt - a.lastSeenAt ||
+						a.question.localeCompare(b.question),
+				)
+				.slice(0, FAQ_GAP_TOP_ITEMS)
+				.map((row) => ({
+					question: row.question,
+					count: row.count,
+					lastSeenAt: row.lastSeenAt,
+				}));
+
+			const fields = {
+				periodEnd: args.periodEnd,
+				generatedAt: Date.now(),
+				items,
+			};
+			const existing = await uniqueDoc(
+				ctx.db
+					.query("faqGapDigests")
+					.withIndex("by_organization_id_and_period_start", (q) =>
+						q
+							.eq("organizationId", args.organizationId)
+							.eq("periodStart", args.periodStart),
+					),
+			);
+
+			if (existing) {
+				await ctx.db.patch(existing._id, fields);
+			} else {
+				await ctx.db.insert("faqGapDigests", {
+					organizationId: args.organizationId,
+					periodStart: args.periodStart,
+					...fields,
+				});
+			}
+		}
+
+		await ctx.scheduler.runAfter(
+			0,
+			internal.system.faqGaps.generateWeeklyDigests,
+			{
+				afterOrganizationId: args.organizationId,
+				periodStart: args.periodStart,
+				periodEnd: args.periodEnd,
+			},
+		);
+
+		return null;
+	},
+});

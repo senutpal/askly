@@ -4,6 +4,7 @@ import { api } from "@workspace/backend/api";
 import { useQuery } from "convex-helpers/react/cache/hooks";
 
 import { OverviewConversations } from "./overview-conversations";
+import { OverviewFaqGaps } from "./overview-faq-gaps";
 import { OverviewHeader } from "./overview-header";
 import { OverviewKnowledge } from "./overview-knowledge";
 import { OverviewQuickActions } from "./overview-quick-actions";
@@ -14,6 +15,7 @@ export const OverviewView = () => {
 		paginationOpts: { numItems: 5, cursor: null },
 	});
 	const conversationStats = useQuery(api.private.conversations.getStats);
+	const faqGapDigest = useQuery(api.private.faqGaps.getLatestDigest);
 	const files = useQuery(api.private.files.list, {
 		paginationOpts: { numItems: 3, cursor: null },
 	});
@@ -47,6 +49,7 @@ export const OverviewView = () => {
 
 					<div className="flex flex-col gap-6 md:col-span-12 lg:col-span-8">
 						<OverviewConversations conversations={conversations} />
+						<OverviewFaqGaps digest={faqGapDigest} />
 						<OverviewKnowledge files={files} />
 					</div>
 
