@@ -49,6 +49,7 @@ export const processInbound = internalAction({
 					break;
 				}
 			} catch {
+				void 0;
 			}
 		}
 
