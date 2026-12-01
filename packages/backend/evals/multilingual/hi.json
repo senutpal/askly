@@ -1,0 +1,41 @@
+{
+	"language": "hi",
+	"answerLanguage": "hi",
+	"cases": [
+		{
+			"id": "hi-invoice-due",
+			"query": "मेरा बिल कब तक भरना है?",
+			"expectedDetectedLanguage": "hi",
+			"expectedAnswerLanguage": "hi",
+			"expectedMixed": false
+		},
+		{
+			"id": "hi-scholarship-documents",
+			"query": "छात्रवृत्ति के लिए कौन से दस्तावेज़ चाहिए?",
+			"expectedDetectedLanguage": "hi",
+			"expectedAnswerLanguage": "hi",
+			"expectedMixed": false
+		},
+		{
+			"id": "hi-online-fees",
+			"query": "क्या मैं फीस ऑनलाइन जमा कर सकता हूँ?",
+			"expectedDetectedLanguage": "hi",
+			"expectedAnswerLanguage": "hi",
+			"expectedMixed": false
+		},
+		{
+			"id": "hi-password-reset",
+			"query": "मेरा पासवर्ड कैसे रीसेट करूँ?",
+			"expectedDetectedLanguage": "hi",
+			"expectedAnswerLanguage": "hi",
+			"expectedMixed": false
+		},
+		{
+			"id": "hi-mixed-deadline",
+			"query": "Invoice कब तक भरना है? Please reply in Hindi.",
+			"expectedDetectedLanguage": "hi",
+			"expectedAnswerLanguage": "hi",
+			"expectedMixed": true
+		}
+	]
+}

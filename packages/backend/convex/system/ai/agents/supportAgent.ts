@@ -5,20 +5,19 @@ import { components } from "../../../_generated/api";
 import type { ActionCtx } from "../../../_generated/server";
 import { DEFAULT_AI_MODEL } from "../../../lib/aiProviders";
 import { getOrganizationLanguageModel } from "../config";
-import { SEARCH_INTERPRETER_PROMPT, SUPPORT_AGENT_PROMPT } from "../constants";
-
-const instructions = `${SUPPORT_AGENT_PROMPT}\n${SEARCH_INTERPRETER_PROMPT}`;
+import { buildAgentInstructions } from "../languagePrompts";
 
 export async function createSupportAgent(
 	ctx: ActionCtx,
 	organizationId: string,
+	language: string,
 ) {
 	const { model } = await getOrganizationLanguageModel(ctx, organizationId);
 
 	return new Agent(components.agent, {
 		name: "Askly",
 		languageModel: model,
-		instructions,
+		instructions: buildAgentInstructions(language),
 		stopWhen: stepCountIs(2),
 	});
 }
@@ -28,6 +27,6 @@ const defaultModel = createGoogleGenerativeAI()(DEFAULT_AI_MODEL);
 export const supportAgent = new Agent(components.agent, {
 	name: "Askly",
 	languageModel: defaultModel,
-	instructions,
+	instructions: buildAgentInstructions("en"),
 	stopWhen: stepCountIs(2),
 });

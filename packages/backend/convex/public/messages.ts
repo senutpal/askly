@@ -2,11 +2,12 @@ import { saveMessage } from "@convex-dev/agent";
 import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components, internal } from "../_generated/api";
-import type { ActionCtx } from "../_generated/server";
 import { action, query } from "../_generated/server";
-import { chatFailureError, providerFailure } from "../lib/aiErrors";
+import { chatFailureError } from "../lib/aiErrors";
 import { finalizeGroundedAnswer } from "../lib/answerCitations";
 import { ErrorCodes } from "../lib/errors";
+import { detectLanguage } from "../lib/languageDetection";
+import { markComplete, recordFailure } from "../lib/messageRequestLifecycle";
 import { RATE_LIMITS } from "../lib/rateLimit";
 import { uniqueDoc } from "../lib/uniqueDoc";
 import { messagePaginationValidator } from "../lib/validators";
@@ -17,40 +18,6 @@ import {
 import { escalateConversation } from "../system/ai/tools/escalateConversation";
 import { resolveConversation } from "../system/ai/tools/resolveConversation";
 import { search } from "../system/ai/tools/search";
-
-const recordFailure = async (
-	ctx: ActionCtx,
-	threadId: string,
-	idempotencyKey: string | undefined,
-	error: unknown,
-) => {
-	if (!idempotencyKey) return;
-	try {
-		await ctx.runMutation(internal.system.conversations.failMessageRequest, {
-			threadId,
-			key: idempotencyKey,
-			failure: providerFailure(error),
-		});
-	} catch (cleanupError) {
-		console.error("Failed to record chat failure", cleanupError);
-	}
-};
-
-const markComplete = async (
-	ctx: ActionCtx,
-	threadId: string,
-	idempotencyKey: string | undefined,
-) => {
-	if (!idempotencyKey) return;
-	try {
-		await ctx.runMutation(
-			internal.system.conversations.completeMessageRequest,
-			{ threadId, key: idempotencyKey },
-		);
-	} catch (error) {
-		console.error("Failed to complete chat request", error);
-	}
-};
 
 export const create = action({
 	args: {
@@ -128,7 +95,11 @@ export const create = action({
 		});
 		const agent =
 			conversation.status === "unresolved"
-				? await createSupportAgent(ctx, conversation.organizationId)
+				? await createSupportAgent(
+						ctx,
+						conversation.organizationId,
+						detectLanguage(args.prompt).language,
+					)
 				: null;
 		const idempotencyKey = args.idempotencyKey;
 
