@@ -13,9 +13,9 @@ import {
 	AIInputToolbar,
 	AIInputTools,
 	AIMessage,
+	AIMessageContent,
 	AIResponse,
 	Button,
-	DiceBearAvatar,
 	Empty,
 	EmptyDescription,
 	EmptyHeader,
@@ -112,22 +112,16 @@ export const ConversationIdView = ({
 										from={message.role === "user" ? "assistant" : "user"}
 										key={message.id}
 									>
-										<div className="break-words text-sm">
+										<AIMessageContent>
 											<AIResponse>{message.text}</AIResponse>
-										</div>
-										{message.role === "user" && (
-											<DiceBearAvatar
-												seed={conversation?.contactSessionId ?? "user"}
-												size={36}
-											/>
-										)}
+										</AIMessageContent>
 									</AIMessage>
 								))}
 							{pendingMessage && (
 								<AIMessage className="opacity-60" from="user">
-									<div className="break-words text-sm">
+									<AIMessageContent>
 										<AIResponse>{pendingMessage}</AIResponse>
-									</div>
+									</AIMessageContent>
 								</AIMessage>
 							)}
 						</>
