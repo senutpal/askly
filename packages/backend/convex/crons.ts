@@ -47,4 +47,11 @@ crons.interval(
 	{},
 );
 
+crons.weekly(
+	"generate weekly faq gap digests",
+	{ dayOfWeek: "monday", hourUTC: 9, minuteUTC: 0 },
+	internal.system.faqGaps.generateWeeklyDigests,
+	{},
+);
+
 export default crons;

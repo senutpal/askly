@@ -1,6 +1,7 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { auditEventFields } from "./lib/audit";
+import { faqGapDigestItemValidator } from "./lib/faqGapValidators";
 import {
 	aiSettingsFields,
 	contactSessionFields,
@@ -41,6 +42,35 @@ export default defineSchema({
 		approximate: v.optional(v.boolean()),
 		updatedAt: v.number(),
 	}).index("by_organization_id", ["organizationId"]),
+
+	unansweredQuestions: defineTable({
+		organizationId: v.string(),
+		question: v.string(),
+		normalizedQuestion: v.string(),
+		weekStart: v.number(),
+		count: v.number(),
+		firstSeenAt: v.number(),
+		lastSeenAt: v.number(),
+		threadId: v.optional(v.string()),
+		conversationId: v.optional(v.id("conversations")),
+	})
+		.index("by_organization_id_and_week_start", ["organizationId", "weekStart"])
+		.index("by_organization_id_and_normalized_question_and_week_start", [
+			"organizationId",
+			"normalizedQuestion",
+			"weekStart",
+		]),
+
+	faqGapDigests: defineTable({
+		organizationId: v.string(),
+		periodStart: v.number(),
+		periodEnd: v.number(),
+		generatedAt: v.number(),
+		items: v.array(faqGapDigestItemValidator),
+	}).index("by_organization_id_and_period_start", [
+		"organizationId",
+		"periodStart",
+	]),
 
 	contactSessions: defineTable(contactSessionFields)
 		.index("by_organization_id", ["organizationId"])
