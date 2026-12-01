@@ -5,6 +5,7 @@ import { components, internal } from "../_generated/api";
 import type { ActionCtx } from "../_generated/server";
 import { action, query } from "../_generated/server";
 import { chatFailureError, providerFailure } from "../lib/aiErrors";
+import { finalizeGroundedAnswer } from "../lib/answerCitations";
 import { ErrorCodes } from "../lib/errors";
 import { RATE_LIMITS } from "../lib/rateLimit";
 import { uniqueDoc } from "../lib/uniqueDoc";
@@ -219,13 +220,12 @@ export const create = action({
 				.at(-1);
 
 			if (lastOutput) {
-				await ctx.runMutation(internal.system.conversations.updateLastMessage, {
-					conversationId: conversation._id,
-					text: lastOutput.text ?? "",
-					role: lastOutput.message?.role ?? "assistant",
-					at: lastOutput._creationTime,
-					agentName: lastOutput.agentName,
-				});
+				await finalizeGroundedAnswer(
+					ctx,
+					conversation._id,
+					lastOutput,
+					result.savedMessages ?? [],
+				);
 			}
 		} catch (error) {
 			try {
