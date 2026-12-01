@@ -150,7 +150,8 @@ export default defineSchema({
 		updatedAt: v.optional(v.number()),
 	})
 		.index("by_organization_id", ["organizationId"])
-		.index("by_organization_id_and_service", ["organizationId", "service"]),
+		.index("by_organization_id_and_service", ["organizationId", "service"])
+		.index("by_service", ["service"]),
 	aiSettings: defineTable(aiSettingsFields)
 		.index("by_organization_id", ["organizationId"])
 		.index("by_reembed_required", ["reembedRequired"]),

@@ -57,3 +57,16 @@ export const getByOrganizationIdAndService = internalQuery({
 			.first();
 	},
 });
+
+export const listByService = internalQuery({
+	args: {
+		service: pluginServiceValidator,
+	},
+	returns: v.array(pluginDocValidator),
+	handler: async (ctx, args) => {
+		return await ctx.db
+			.query("plugins")
+			.withIndex("by_service", (q) => q.eq("service", args.service))
+			.collect();
+	},
+});
