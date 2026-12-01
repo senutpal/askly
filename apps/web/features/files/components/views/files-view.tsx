@@ -3,12 +3,7 @@
 import { api } from "@workspace/backend/api";
 import type { PublicFile } from "@workspace/backend/types";
 import {
-	Badge,
 	Button,
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
 	Empty,
 	EmptyContent,
 	EmptyDescription,
@@ -26,16 +21,10 @@ import {
 	useInfiniteScroll,
 } from "@workspace/ui";
 import { usePaginatedQuery } from "convex-helpers/react/cache/hooks";
-import {
-	FileIcon,
-	FileText,
-	GlobeIcon,
-	MoreHorizontalIcon,
-	PlusIcon,
-	TrashIcon,
-} from "lucide-react";
+import { FileText, GlobeIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteFileDialog } from "../delete-file-dialog";
+import { FileRow } from "../file-row";
 import { UploadDialog } from "../upload-dialog";
 import { WebCrawlerDialog } from "../web-crawler-dialog";
 
@@ -195,80 +184,11 @@ export const FilesView = () => {
 											}
 
 											return files.results.map((file) => (
-												<TableRow
-													className="group border-border/50 transition-colors hover:bg-muted/50"
+												<FileRow
+													file={file}
 													key={file.id}
-												>
-													<TableCell className="px-6 py-4 font-semibold">
-														<div className="flex items-center gap-4">
-															<div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-																<FileIcon className="h-5 w-5" />
-															</div>
-															<span className="text-base">{file.name}</span>
-														</div>
-													</TableCell>
-													<TableCell className="px-6 py-4">
-														<Badge
-															className="rounded-md bg-muted px-2 py-1 font-mono text-xs font-normal text-muted-foreground hover:bg-muted"
-															variant="secondary"
-														>
-															{file.type.toUpperCase()}
-														</Badge>
-													</TableCell>
-													<TableCell className="px-6 py-4 text-muted-foreground font-mono text-sm">
-														{file.size}
-													</TableCell>
-													<TableCell className="px-6 py-4">
-														{file.status === "processing" ? (
-															<Badge
-																className="rounded-md border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono text-xs font-normal"
-																variant="outline"
-															>
-																<span className="mr-1.5 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />
-																PROCESSING
-															</Badge>
-														) : file.status === "error" ? (
-															<Badge
-																className="rounded-md border-destructive/20 bg-destructive/10 text-destructive font-mono text-xs font-normal"
-																variant="outline"
-															>
-																ERROR
-															</Badge>
-														) : (
-															<Badge
-																className="rounded-md border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-normal"
-																variant="outline"
-															>
-																READY
-															</Badge>
-														)}
-													</TableCell>
-													<TableCell className="px-6 py-4 text-right">
-														<DropdownMenu>
-															<DropdownMenuTrigger asChild>
-																<Button
-																	className="h-8 w-8 p-0 opacity-0 transition-opacity group-hover:opacity-100 data-[state=open]:opacity-100"
-																	size="sm"
-																	variant="ghost"
-																>
-																	<MoreHorizontalIcon className="h-4 w-4" />
-																</Button>
-															</DropdownMenuTrigger>
-															<DropdownMenuContent
-																align="end"
-																className="w-40 rounded-xl"
-															>
-																<DropdownMenuItem
-																	className="text-destructive focus:text-destructive"
-																	onClick={() => handleDeleteClick(file)}
-																>
-																	<TrashIcon className="mr-2 h-4 w-4" />
-																	Delete
-																</DropdownMenuItem>
-															</DropdownMenuContent>
-														</DropdownMenu>
-													</TableCell>
-												</TableRow>
+													onDelete={handleDeleteClick}
+												/>
 											));
 										})()}
 									</TableBody>

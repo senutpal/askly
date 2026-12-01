@@ -6,6 +6,10 @@ import {
 import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { internal } from "../_generated/api";
+import {
+	captureDocumentRevision,
+	resolveRevision,
+} from "../lib/documentRevisions";
 import { ErrorCodes } from "../lib/errors";
 import { extractTextContent } from "../lib/extractTextContent";
 import { authedAction, authedMutation, authedQuery } from "../lib/functions";
@@ -110,20 +114,25 @@ export const addFile = authedAction({
 		const { rag, namespace } = await createOrganizationRAG(ctx, ctx.orgId);
 
 		const currentNamespace = await rag.getNamespace(ctx, { namespace });
+		const existing = currentNamespace
+			? await rag.list(ctx, {
+					namespaceId: currentNamespace.namespaceId,
+					limit: MAX_FILES_PER_ORG + 1,
+				})
+			: null;
 
-		if (currentNamespace) {
-			const existing = await rag.list(ctx, {
-				namespaceId: currentNamespace.namespaceId,
-				limit: MAX_FILES_PER_ORG + 1,
-			});
-
-			if (existing.page.length >= MAX_FILES_PER_ORG) {
-				throw fileCountExceededError();
-			}
+		if (existing && existing.page.length >= MAX_FILES_PER_ORG) {
+			throw fileCountExceededError();
 		}
 
 		const blob = new Blob([bytes], { type: mimeType });
 		const storageId = await ctx.storage.store(blob);
+		const contentHash = await contentHashFromArrayBuffer(bytes);
+		const revision = resolveRevision(
+			existing?.page.find((entry) => entry.key === filename),
+			contentHash,
+			Date.now(),
+		);
 
 		let entryId: EntryId;
 		let created: boolean;
@@ -147,8 +156,9 @@ export const addFile = authedAction({
 					filename,
 					category: category ?? null,
 					visibility: knowledgeVisibility(isPublic === true),
+					...(revision ? { revisedAt: revision.revisedAt } : {}),
 				} satisfies EntryMetadata,
-				contentHash: await contentHashFromArrayBuffer(bytes),
+				contentHash,
 			});
 
 			entryId = result.entryId;
@@ -157,6 +167,17 @@ export const addFile = authedAction({
 			await ctx.storage.delete(storageId);
 			throw error;
 		}
+
+		await captureDocumentRevision(ctx, {
+			organizationId: ctx.orgId,
+			documentKey: filename,
+			title: filename,
+			sourceType: "upload",
+			contentHash,
+			entryId,
+			created,
+			revision,
+		});
 
 		let url: string | null = null;
 

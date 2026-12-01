@@ -8,6 +8,7 @@ import { OverviewFaqGaps } from "./overview-faq-gaps";
 import { OverviewHeader } from "./overview-header";
 import { OverviewKnowledge } from "./overview-knowledge";
 import { OverviewQuickActions } from "./overview-quick-actions";
+import { OverviewRevisions } from "./overview-revisions";
 import { OverviewStats } from "./overview-stats";
 
 export const OverviewView = () => {
@@ -16,6 +17,7 @@ export const OverviewView = () => {
 	});
 	const conversationStats = useQuery(api.private.conversations.getStats);
 	const faqGapDigest = useQuery(api.private.faqGaps.getLatestDigest);
+	const documentRevisions = useQuery(api.private.documentRevisions.listLatest);
 	const files = useQuery(api.private.files.list, {
 		paginationOpts: { numItems: 3, cursor: null },
 	});
@@ -50,6 +52,7 @@ export const OverviewView = () => {
 					<div className="flex flex-col gap-6 md:col-span-12 lg:col-span-8">
 						<OverviewConversations conversations={conversations} />
 						<OverviewFaqGaps digest={faqGapDigest} />
+						<OverviewRevisions revisions={documentRevisions} />
 						<OverviewKnowledge files={files} />
 					</div>
 
