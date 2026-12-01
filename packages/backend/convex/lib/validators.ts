@@ -64,6 +64,7 @@ export const conversationDocFields = {
 	status: conversationStatusValidator,
 	lastMessage: v.optional(lastMessageValidator),
 	handoffAt: v.optional(v.number()),
+	department: v.optional(v.string()),
 };
 
 export const conversationDocValidator = v.object(conversationDocFields);

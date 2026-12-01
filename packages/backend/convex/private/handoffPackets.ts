@@ -3,6 +3,7 @@ import { internal } from "../_generated/api";
 import { ErrorCodes } from "../lib/errors";
 import { authedMutation, authedQuery } from "../lib/functions";
 import { handoffPacketValidator } from "../lib/handoffPacketValidators";
+import { requireDepartmentAccess } from "../lib/rbac";
 import { uniqueDoc } from "../lib/uniqueDoc";
 
 export const getForConversation = authedQuery({
@@ -22,6 +23,8 @@ export const getForConversation = authedQuery({
 				message: "Conversation does not belong to your organization",
 			});
 		}
+
+		requireDepartmentAccess(ctx, conversation.department ?? null);
 
 		const packet = await uniqueDoc(
 			ctx.db
@@ -55,6 +58,8 @@ export const updateDraft = authedMutation({
 				message: "Conversation does not belong to your organization",
 			});
 		}
+
+		requireDepartmentAccess(ctx, conversation.department ?? null);
 
 		const packet = await uniqueDoc(
 			ctx.db
@@ -96,6 +101,8 @@ export const regenerate = authedMutation({
 				message: "Conversation does not belong to your organization",
 			});
 		}
+
+		requireDepartmentAccess(ctx, conversation.department ?? null);
 
 		await ctx.runMutation(internal.system.handoffPackets.generate, {
 			threadId: conversation.threadId,

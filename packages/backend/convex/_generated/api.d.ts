@@ -38,6 +38,7 @@ import type * as lib_messageRequestLifecycle from "../lib/messageRequestLifecycl
 import type * as lib_piiLimits from "../lib/piiLimits.js";
 import type * as lib_publicUrl from "../lib/publicUrl.js";
 import type * as lib_ragSafety from "../lib/ragSafety.js";
+import type * as lib_rbac from "../lib/rbac.js";
 import type * as lib_rateLimit from "../lib/rateLimit.js";
 import type * as lib_reembed from "../lib/reembed.js";
 import type * as lib_uniqueDoc from "../lib/uniqueDoc.js";
@@ -60,6 +61,7 @@ import type * as private_faqGaps from "../private/faqGaps.js";
 import type * as private_files from "../private/files.js";
 import type * as private_filesHelpers from "../private/filesHelpers.js";
 import type * as private_handoffPackets from "../private/handoffPackets.js";
+import type * as private_memberships from "../private/memberships.js";
 import type * as private_messages from "../private/messages.js";
 import type * as private_plugins from "../private/plugins.js";
 import type * as private_safeFetch from "../private/safeFetch.js";
@@ -100,6 +102,7 @@ import type * as system_documentRevisions from "../system/documentRevisions.js";
 import type * as system_faqGaps from "../system/faqGaps.js";
 import type * as system_handoffPackets from "../system/handoffPackets.js";
 import type * as system_maintenance from "../system/maintenance.js";
+import type * as system_memberships from "../system/memberships.js";
 import type * as system_migrations from "../system/migrations.js";
 import type * as system_plugins from "../system/plugins.js";
 import type * as system_rateLimit from "../system/rateLimit.js";
@@ -156,6 +159,7 @@ declare const fullApi: ApiFromModules<{
   "lib/piiLimits": typeof lib_piiLimits;
   "lib/publicUrl": typeof lib_publicUrl;
   "lib/ragSafety": typeof lib_ragSafety;
+  "lib/rbac": typeof lib_rbac;
   "lib/rateLimit": typeof lib_rateLimit;
   "lib/reembed": typeof lib_reembed;
   "lib/uniqueDoc": typeof lib_uniqueDoc;
@@ -178,6 +182,7 @@ declare const fullApi: ApiFromModules<{
   "private/files": typeof private_files;
   "private/filesHelpers": typeof private_filesHelpers;
   "private/handoffPackets": typeof private_handoffPackets;
+  "private/memberships": typeof private_memberships;
   "private/messages": typeof private_messages;
   "private/plugins": typeof private_plugins;
   "private/safeFetch": typeof private_safeFetch;
@@ -218,6 +223,7 @@ declare const fullApi: ApiFromModules<{
   "system/faqGaps": typeof system_faqGaps;
   "system/handoffPackets": typeof system_handoffPackets;
   "system/maintenance": typeof system_maintenance;
+  "system/memberships": typeof system_memberships;
   "system/migrations": typeof system_migrations;
   "system/plugins": typeof system_plugins;
   "system/rateLimit": typeof system_rateLimit;

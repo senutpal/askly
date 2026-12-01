@@ -8,6 +8,7 @@ import {
 } from "../lib/csatValidators";
 import { ErrorCodes } from "../lib/errors";
 import { authedQuery } from "../lib/functions";
+import { requireDepartmentAccess } from "../lib/rbac";
 
 export const getForConversation = authedQuery({
 	args: { conversationId: v.id("conversations") },
@@ -26,6 +27,8 @@ export const getForConversation = authedQuery({
 				message: "Conversation does not belong to your organization",
 			});
 		}
+
+		requireDepartmentAccess(ctx, conversation.department ?? null);
 
 		const ratings = await listCsatRatings(ctx, {
 			organizationId: ctx.orgId,

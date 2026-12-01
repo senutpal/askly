@@ -6,6 +6,7 @@ import { components, internal } from "../_generated/api";
 import { adjustConversationStats } from "../lib/conversationStats";
 import { ErrorCodes } from "../lib/errors";
 import { authedAction, authedMutation, authedQuery } from "../lib/functions";
+import { requireDepartmentAccess } from "../lib/rbac";
 import { uniqueDoc } from "../lib/uniqueDoc";
 import { messagePaginationValidator } from "../lib/validators";
 import { supportAgent } from "../system/ai/agents/supportAgent";
@@ -58,6 +59,8 @@ export const create = authedMutation({
 				message: "Invalid Organization Id",
 			});
 		}
+
+		requireDepartmentAccess(ctx, conversation.department ?? null);
 
 		if (conversation.status === "resolved") {
 			throw new ConvexError({
@@ -138,6 +141,8 @@ export const getMany = authedQuery({
 				message: "Invalid organization Id",
 			});
 		}
+
+		requireDepartmentAccess(ctx, conversation.department ?? null);
 
 		return await supportAgent.listMessages(ctx, {
 			threadId: args.threadId,
