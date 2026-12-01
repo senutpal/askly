@@ -4,18 +4,20 @@ import type { MutationCtx } from "../_generated/server";
 import { internalMutation, internalQuery } from "../_generated/server";
 import { embeddingSignature } from "../lib/aiProviders";
 import { reembedJobValidator, SETTINGS_SCAN_LIMIT } from "../lib/reembed";
+import { uniqueDoc } from "../lib/uniqueDoc";
 import { resolveAiSettings } from "./ai/settings";
 
 export const startJob = async (
 	ctx: MutationCtx,
 	organizationId: string,
 ): Promise<boolean> => {
-	const settings = await ctx.db
-		.query("aiSettings")
-		.withIndex("by_organization_id", (q) =>
-			q.eq("organizationId", organizationId),
-		)
-		.unique();
+	const settings = await uniqueDoc(
+		ctx.db
+			.query("aiSettings")
+			.withIndex("by_organization_id", (q) =>
+				q.eq("organizationId", organizationId),
+			),
+	);
 
 	if (!settings?.reembedRequired || !settings.reembedFrom) return false;
 
@@ -112,12 +114,13 @@ export const finishJob = internalMutation({
 	returns: v.null(),
 	handler: async (ctx, args) => {
 		await ctx.db.delete(args.jobId);
-		const settings = await ctx.db
-			.query("aiSettings")
-			.withIndex("by_organization_id", (q) =>
-				q.eq("organizationId", args.organizationId),
-			)
-			.unique();
+		const settings = await uniqueDoc(
+			ctx.db
+				.query("aiSettings")
+				.withIndex("by_organization_id", (q) =>
+					q.eq("organizationId", args.organizationId),
+				),
+		);
 		if (
 			settings &&
 			embeddingSignature({

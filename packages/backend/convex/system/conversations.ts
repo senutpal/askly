@@ -6,6 +6,7 @@ import {
 } from "../_generated/server";
 import { adjustConversationStats } from "../lib/conversationStats";
 import { ErrorCodes } from "../lib/errors";
+import { uniqueDoc } from "../lib/uniqueDoc";
 import {
 	conversationDocValidator,
 	lastMessageRoleValidator,
@@ -19,10 +20,11 @@ export const escalate = internalMutation({
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		const conversation = await ctx.db
-			.query("conversations")
-			.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId))
-			.unique();
+		const conversation = await uniqueDoc(
+			ctx.db
+				.query("conversations")
+				.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId)),
+		);
 
 		if (!conversation) {
 			throw new ConvexError({
@@ -50,10 +52,11 @@ export const resolve = internalMutation({
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		const conversation = await ctx.db
-			.query("conversations")
-			.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId))
-			.unique();
+		const conversation = await uniqueDoc(
+			ctx.db
+				.query("conversations")
+				.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId)),
+		);
 
 		if (!conversation) {
 			throw new ConvexError({
@@ -110,10 +113,11 @@ export const getByThreadId = internalQuery({
 	},
 	returns: v.union(conversationDocValidator, v.null()),
 	handler: async (ctx, args) => {
-		return await ctx.db
-			.query("conversations")
-			.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId))
-			.unique();
+		return await uniqueDoc(
+			ctx.db
+				.query("conversations")
+				.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId)),
+		);
 	},
 });
 
@@ -124,12 +128,13 @@ const findMessageRequest = async (
 	threadId: string,
 	key: string,
 ) =>
-	await ctx.db
-		.query("messageRequests")
-		.withIndex("by_thread_and_key", (q) =>
-			q.eq("threadId", threadId).eq("key", key),
-		)
-		.unique();
+	await uniqueDoc(
+		ctx.db
+			.query("messageRequests")
+			.withIndex("by_thread_and_key", (q) =>
+				q.eq("threadId", threadId).eq("key", key),
+			),
+	);
 
 export const claimMessageRequest = internalMutation({
 	args: {

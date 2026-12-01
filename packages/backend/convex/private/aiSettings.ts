@@ -14,6 +14,7 @@ import {
 import { auditActorFromIdentity } from "../lib/audit";
 import { ErrorCodes } from "../lib/errors";
 import { authedAction, authedMutation, authedQuery } from "../lib/functions";
+import { uniqueDoc } from "../lib/uniqueDoc";
 import {
 	aiConnectionTestValidator,
 	aiSettingsViewValidator,
@@ -35,12 +36,13 @@ export const get = authedQuery({
 	returns: aiSettingsViewValidator,
 	handler: async (ctx) => {
 		const [settings, plugins] = await Promise.all([
-			ctx.db
-				.query("aiSettings")
-				.withIndex("by_organization_id", (q) =>
-					q.eq("organizationId", ctx.orgId),
-				)
-				.unique(),
+			uniqueDoc(
+				ctx.db
+					.query("aiSettings")
+					.withIndex("by_organization_id", (q) =>
+						q.eq("organizationId", ctx.orgId),
+					),
+			),
 			ctx.db
 				.query("plugins")
 				.withIndex("by_organization_id", (q) =>
@@ -260,10 +262,13 @@ export const confirmReembed = authedMutation({
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		const settings = await ctx.db
-			.query("aiSettings")
-			.withIndex("by_organization_id", (q) => q.eq("organizationId", ctx.orgId))
-			.unique();
+		const settings = await uniqueDoc(
+			ctx.db
+				.query("aiSettings")
+				.withIndex("by_organization_id", (q) =>
+					q.eq("organizationId", ctx.orgId),
+				),
+		);
 
 		if (!settings) {
 			return null;

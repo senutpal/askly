@@ -7,6 +7,7 @@ import { action, query } from "../_generated/server";
 import { chatFailureError, providerFailure } from "../lib/aiErrors";
 import { ErrorCodes } from "../lib/errors";
 import { RATE_LIMITS } from "../lib/rateLimit";
+import { uniqueDoc } from "../lib/uniqueDoc";
 import { messagePaginationValidator } from "../lib/validators";
 import {
 	createSupportAgent,
@@ -271,10 +272,11 @@ export const getMany = query({
 				message: "Invalid Session",
 			});
 		}
-		const conversation = await ctx.db
-			.query("conversations")
-			.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId))
-			.unique();
+		const conversation = await uniqueDoc(
+			ctx.db
+				.query("conversations")
+				.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId)),
+		);
 		if (
 			!conversation ||
 			conversation.contactSessionId !== args.contactSessionId
@@ -290,10 +292,9 @@ export const getMany = query({
 				message: "Conversation organization does not match this session",
 			});
 		}
-		const paginated = await supportAgent.listMessages(ctx, {
+		return await supportAgent.listMessages(ctx, {
 			threadId: args.threadId,
 			paginationOpts: args.paginationOpts,
 		});
-		return paginated;
 	},
 });

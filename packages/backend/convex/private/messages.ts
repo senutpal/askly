@@ -6,6 +6,7 @@ import { components } from "../_generated/api";
 import { adjustConversationStats } from "../lib/conversationStats";
 import { ErrorCodes } from "../lib/errors";
 import { authedAction, authedMutation, authedQuery } from "../lib/functions";
+import { uniqueDoc } from "../lib/uniqueDoc";
 import { messagePaginationValidator } from "../lib/validators";
 import { supportAgent } from "../system/ai/agents/supportAgent";
 import { getOrganizationLanguageModel } from "../system/ai/config";
@@ -108,10 +109,11 @@ export const getMany = authedQuery({
 	},
 	returns: messagePaginationValidator,
 	handler: async (ctx, args) => {
-		const conversation = await ctx.db
-			.query("conversations")
-			.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId))
-			.unique();
+		const conversation = await uniqueDoc(
+			ctx.db
+				.query("conversations")
+				.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId)),
+		);
 
 		if (!conversation) {
 			throw new ConvexError({

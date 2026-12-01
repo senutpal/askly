@@ -3,6 +3,7 @@ import { mutation, query } from "../_generated/server";
 import { appError, ErrorCodes } from "../lib/errors";
 import { limitContactSessionMetadata } from "../lib/piiLimits";
 import { consumeRateLimit, RATE_LIMITS } from "../lib/rateLimit";
+import { uniqueDoc } from "../lib/uniqueDoc";
 import {
 	contactSessionMetadataValidator,
 	contactSessionValidationValidator,
@@ -60,10 +61,11 @@ export const create = mutation({
 			throw appError(ErrorCodes.BAD_REQUEST, "Challenge token is required");
 		}
 
-		const challenge = await ctx.db
-			.query("widgetChallenges")
-			.withIndex("by_token", (q) => q.eq("token", challengeToken))
-			.unique();
+		const challenge = await uniqueDoc(
+			ctx.db
+				.query("widgetChallenges")
+				.withIndex("by_token", (q) => q.eq("token", challengeToken)),
+		);
 
 		if (
 			!challenge ||
