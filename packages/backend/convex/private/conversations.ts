@@ -1,6 +1,7 @@
 import type { PaginationResult } from "convex/server";
 import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
+import { internal } from "../_generated/api";
 import type { Doc } from "../_generated/dataModel";
 import {
 	adjustConversationStats,
@@ -52,6 +53,12 @@ export const updateStatus = authedMutation({
 			from: conversation.status,
 			to: args.status,
 		});
+
+		if (args.status === "escalated") {
+			await ctx.runMutation(internal.system.handoffPackets.generate, {
+				threadId: conversation.threadId,
+			});
+		}
 
 		return null;
 	},

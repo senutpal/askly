@@ -4,6 +4,7 @@ import { auditEventFields } from "./lib/audit";
 import { csatKindValidator, csatValueValidator } from "./lib/csatValidators";
 import { documentRevisionSourceTypeValidator } from "./lib/documentRevisionValidators";
 import { faqGapDigestItemValidator } from "./lib/faqGapValidators";
+import { handoffCitationValidator } from "./lib/handoffPacketValidators";
 import {
 	aiSettingsFields,
 	contactSessionFields,
@@ -241,6 +242,22 @@ export default defineSchema({
 	})
 		.index("by_token", ["token"])
 		.index("by_expires_at", ["expiresAt"]),
+
+	handoffPackets: defineTable({
+		organizationId: v.string(),
+		conversationId: v.id("conversations"),
+		threadId: v.string(),
+		transcript: v.string(),
+		intentKey: v.string(),
+		intentLabel: v.string(),
+		citations: v.array(handoffCitationValidator),
+		draftReply: v.string(),
+		createdAt: v.number(),
+		updatedAt: v.number(),
+	})
+		.index("by_organization_id", ["organizationId"])
+		.index("by_conversation_id", ["conversationId"])
+		.index("by_thread_id", ["threadId"]),
 
 	auditEvents: defineTable(auditEventFields).index("by_organization_id", [
 		"organizationId",

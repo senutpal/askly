@@ -2,7 +2,7 @@ import { saveMessage } from "@convex-dev/agent";
 import { generateText } from "ai";
 import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
-import { components } from "../_generated/api";
+import { components, internal } from "../_generated/api";
 import { adjustConversationStats } from "../lib/conversationStats";
 import { ErrorCodes } from "../lib/errors";
 import { authedAction, authedMutation, authedQuery } from "../lib/functions";
@@ -66,7 +66,8 @@ export const create = authedMutation({
 			});
 		}
 
-		if (conversation.status === "unresolved") {
+		const escalatedNow = conversation.status === "unresolved";
+		if (escalatedNow) {
 			await ctx.db.patch(args.conversationId, {
 				status: "escalated",
 				handoffAt: conversation.handoffAt ?? Date.now(),
@@ -98,6 +99,12 @@ export const create = authedMutation({
 					at: message._creationTime,
 					...(message.agentName ? { agentName: message.agentName } : {}),
 				},
+			});
+		}
+
+		if (escalatedNow) {
+			await ctx.runMutation(internal.system.handoffPackets.generate, {
+				threadId: conversation.threadId,
 			});
 		}
 
