@@ -22,7 +22,7 @@ import {
 	useInfiniteScroll,
 } from "@workspace/ui";
 import { useConvex } from "convex/react";
-import { usePaginatedQuery } from "convex-helpers/react/cache/hooks";
+import { usePaginatedQuery, useQuery } from "convex-helpers/react/cache/hooks";
 import { formatDistanceToNow } from "date-fns";
 import { useAtomValue, useSetAtom } from "jotai/react";
 import {
@@ -45,6 +45,9 @@ export const ConversationsPanel = () => {
 
 	const pathname = usePathname();
 	const convex = useConvex();
+	const stats = useQuery(api.private.conversations.getStats);
+	const countLabel = (count: number | undefined) =>
+		count === undefined ? "" : ` (${count}${stats?.approximate ? "+" : ""})`;
 
 	const handlePrefetch = useCallback(
 		(conv: (typeof conversations.results)[number]) => {
@@ -104,25 +107,25 @@ export const ConversationsPanel = () => {
 						<SelectItem value="all">
 							<div className="flex items-center gap-2">
 								<ListIcon className="size-4" />
-								<span>All</span>
+								<span>All{countLabel(stats?.total)}</span>
 							</div>
 						</SelectItem>
 						<SelectItem value="escalated">
 							<div className="flex items-center gap-2">
 								<ArrowUpIcon className="size-4" />
-								<span>Escalated</span>
+								<span>Escalated{countLabel(stats?.escalated)}</span>
 							</div>
 						</SelectItem>
 						<SelectItem value="unresolved">
 							<div className="flex items-center gap-2">
 								<ArrowRightIcon className="size-4" />
-								<span>Unresolved</span>
+								<span>Unresolved{countLabel(stats?.unresolved)}</span>
 							</div>
 						</SelectItem>
 						<SelectItem value="resolved">
 							<div className="flex items-center gap-2">
 								<CheckIcon className="size-4" />
-								<span>Resolved</span>
+								<span>Resolved{countLabel(stats?.resolved)}</span>
 							</div>
 						</SelectItem>
 					</SelectContent>
