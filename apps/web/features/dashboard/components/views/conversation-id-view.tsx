@@ -28,9 +28,19 @@ import {
 	Badge,
 } from "@workspace/ui";
 import { cn } from "@workspace/ui/lib/utils";
-import { MessageSquareIcon, MoreHorizontalIcon, Wand2Icon } from "lucide-react";
+import {
+	ClockIcon,
+	MessageSquareIcon,
+	MoreHorizontalIcon,
+	Wand2Icon,
+} from "lucide-react";
 import { useMemo } from "react";
-import { formatMessageTime, getAuthorLabel } from "../../lib/message-meta";
+import {
+	formatMessageTime,
+	formatWaitTime,
+	getAuthorLabel,
+	getFirstResponseWait,
+} from "../../lib/message-meta";
 import { ConversationStatusButton } from "../conversation-status-button";
 import { LanguageBadge } from "../language-badge";
 import { MessageSkeletons } from "./conversation-skeleton";
@@ -62,6 +72,7 @@ export const ConversationIdView = ({
 		() => toUIMessages(messages.results ?? []),
 		[messages.results],
 	);
+	const waitMs = getFirstResponseWait(uiMessages);
 
 	if (conversation === null) {
 		return (
@@ -78,6 +89,12 @@ export const ConversationIdView = ({
 					<MoreHorizontalIcon />
 				</Button>
 				<div className="flex items-center gap-2">
+					{waitMs !== null && (
+						<span className="hidden items-center gap-1 text-xs text-muted-foreground md:flex">
+							<ClockIcon className="size-3.5" aria-hidden="true" />
+							First reply in {formatWaitTime(waitMs)}
+						</span>
+					)}
 					<LanguageBadge
 						language={conversation?.contactSession.metadata?.language}
 					/>
