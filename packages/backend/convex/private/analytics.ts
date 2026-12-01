@@ -1,7 +1,6 @@
 import type { QueryCtx } from "../_generated/server";
 import {
 	ANALYTICS_DAY_MS,
-	ANALYTICS_PAGE_SIZE,
 	ANALYTICS_TOP_ITEMS,
 	type AnalyticsTotals,
 	emptyAnalyticsTotals,
@@ -33,27 +32,14 @@ const listDailyRows = async (
 	start: number,
 	end: number,
 ) => {
-	const rows: (AnalyticsTotals & { day: number })[] = [];
-	let cursor: string | null = null;
+	const stored = await ctx.db
+		.query("analyticsDaily")
+		.withIndex("by_organization_id_and_day", (q) =>
+			q.eq("organizationId", organizationId).gte("day", start).lte("day", end),
+		)
+		.collect();
 
-	do {
-		const page = await ctx.db
-			.query("analyticsDaily")
-			.withIndex("by_organization_id_and_day", (q) =>
-				q
-					.eq("organizationId", organizationId)
-					.gte("day", start)
-					.lte("day", end),
-			)
-			.paginate({ cursor, numItems: ANALYTICS_PAGE_SIZE });
-
-		for (const row of page.page) {
-			rows.push({ day: row.day, ...pickTotals(row) });
-		}
-		cursor = page.isDone ? null : page.continueCursor;
-	} while (cursor);
-
-	return rows;
+	return stored.map((row) => ({ day: row.day, ...pickTotals(row) }));
 };
 
 const listTopCounters = async (
@@ -63,30 +49,26 @@ const listTopCounters = async (
 	start: number,
 	end: number,
 ) => {
+	const stored = await ctx.db
+		.query("analyticsCounters")
+		.withIndex("by_organization_id_and_kind_and_day_and_key", (q) =>
+			q
+				.eq("organizationId", organizationId)
+				.eq("kind", kind)
+				.gte("day", start)
+				.lte("day", end),
+		)
+		.collect();
+
 	const totals = new Map<string, { label: string; count: number }>();
-	let cursor: string | null = null;
 
-	do {
-		const page = await ctx.db
-			.query("analyticsCounters")
-			.withIndex("by_organization_id_and_kind_and_day_and_key", (q) =>
-				q
-					.eq("organizationId", organizationId)
-					.eq("kind", kind)
-					.gte("day", start)
-					.lte("day", end),
-			)
-			.paginate({ cursor, numItems: ANALYTICS_PAGE_SIZE });
-
-		for (const row of page.page) {
-			const current = totals.get(row.key);
-			totals.set(row.key, {
-				label: row.label,
-				count: (current?.count ?? 0) + row.count,
-			});
-		}
-		cursor = page.isDone ? null : page.continueCursor;
-	} while (cursor);
+	for (const row of stored) {
+		const current = totals.get(row.key);
+		totals.set(row.key, {
+			label: row.label,
+			count: (current?.count ?? 0) + row.count,
+		});
+	}
 
 	return Array.from(totals.entries())
 		.map(([key, value]) => ({ key, label: value.label, count: value.count }))

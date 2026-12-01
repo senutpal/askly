@@ -174,38 +174,38 @@ export const create = action({
 				at: promptCreatedAt,
 			});
 
-			if (!agent) return null;
-
-			const result = await agent.generateText(
-				ctx,
-				{
-					threadId: args.threadId,
-				},
-				{
-					promptMessageId: messageId,
-					tools: {
-						escalateConversationTool: escalateConversation,
-						resolveConversationTool: resolveConversation,
-						searchTool: search,
-					},
-				},
-			);
-
-			const lastOutput = result.savedMessages
-				?.filter((message) => (message.text ?? "").trim().length > 0)
-				.at(-1);
-
-			if (lastOutput) {
-				await finalizeGroundedAnswer(
+			if (agent) {
+				const result = await agent.generateText(
 					ctx,
-					conversation._id,
-					lastOutput,
-					result.savedMessages ?? [],
+					{
+						threadId: args.threadId,
+					},
+					{
+						promptMessageId: messageId,
+						tools: {
+							escalateConversationTool: escalateConversation,
+							resolveConversationTool: resolveConversation,
+							searchTool: search,
+						},
+					},
 				);
-				answered = true;
-				answeredDocuments = extractCitationsFromMessages(
-					result.savedMessages ?? [],
-				).map((citation) => citation.title);
+
+				const lastOutput = result.savedMessages
+					?.filter((message) => (message.text ?? "").trim().length > 0)
+					.at(-1);
+
+				if (lastOutput) {
+					await finalizeGroundedAnswer(
+						ctx,
+						conversation._id,
+						lastOutput,
+						result.savedMessages ?? [],
+					);
+					answered = true;
+					answeredDocuments = extractCitationsFromMessages(
+						result.savedMessages ?? [],
+					).map((citation) => citation.title);
+				}
 			}
 		} catch (error) {
 			try {
