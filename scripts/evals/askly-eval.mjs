@@ -88,4 +88,4 @@ const warnings = [...observed.keys()]
 	.map((id) => `unmatched run case "${id}"`);
 
 process.stdout.write(render(results, warnings));
-process.exit(results.every((result) => result.ok) ? 0 : 1);
+process.exitCode = results.every((result) => result.ok) ? 0 : 1;

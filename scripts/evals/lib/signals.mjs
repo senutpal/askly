@@ -1,5 +1,6 @@
 const SCRIPT_RANGES = {
 	hi: [0x0900, 0x097f],
+	mr: [0x0900, 0x097f],
 	bn: [0x0980, 0x09ff],
 	pa: [0x0a00, 0x0a7f],
 	gu: [0x0a80, 0x0aff],
@@ -27,9 +28,15 @@ export const evaluateCase = (goldenCase, observed, config, language) => {
 	const citations = observed.citations;
 	const markers = config.refusalMarkers;
 	const lowered = answer.toLowerCase();
+	const markerRefusal = markers.some((marker) =>
+		lowered.includes(marker.toLowerCase()),
+	);
 	const refused =
-		observed.refused === true ||
-		markers.some((marker) => lowered.includes(marker.toLowerCase()));
+		observed.refused === true
+			? true
+			: observed.refused === false
+				? false
+				: markerRefusal;
 
 	const isRefusal = goldenCase.expect === "refusal";
 	const minimum = isRefusal

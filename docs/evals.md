@@ -63,10 +63,11 @@ A run file contains the answers to score:
 }
 ```
 
-`refused` is optional. A case counts as a refusal when `refused` is `true` or
-the answer contains one of `config.refusalMarkers`. Extra run cases that do
-not match a golden ID are reported as warnings; golden cases with no run entry
-are failures.
+`refused` is optional. When `refused` is `true` the answer is treated as a
+refusal; when it is `false` it is treated as grounded even if a refusal marker
+appears; when it is omitted, the answer is checked against
+`config.refusalMarkers`. Extra run cases that do not match a golden ID are
+reported as warnings; golden cases with no run entry are failures.
 
 ## Signals
 

@@ -20,8 +20,9 @@
 		"couldn't find",
 		"could not find",
 		"not in the official documents",
-		"connect you with a human",
+		"would you like me to connect you with a human",
 		"नहीं मिला",
-		"मानव"
+		"नहीं मिली",
+		"मानव कर्मचारी"
 	]
 }

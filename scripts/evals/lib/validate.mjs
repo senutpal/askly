@@ -121,6 +121,14 @@ export const validateRun = (value, issues, label) => {
 		}
 		if (!Array.isArray(entry.citations)) {
 			issues.push(`${at}.citations: expected an array`);
+		} else {
+			entry.citations.forEach((citation, citationIndex) => {
+				if (!isRecord(citation) || !isNonEmptyString(citation.id)) {
+					issues.push(
+						`${at}.citations[${citationIndex}]: expected an object with a non-empty id`,
+					);
+				}
+			});
 		}
 		if (entry.refused !== undefined && typeof entry.refused !== "boolean") {
 			issues.push(`${at}.refused: expected a boolean`);
