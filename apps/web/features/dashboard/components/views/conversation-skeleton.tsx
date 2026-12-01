@@ -27,13 +27,10 @@ const MessageRowSkeleton = ({ index }: { index: number }) => {
 		>
 			<Skeleton
 				className={cn(
-					"h-4 rounded bg-neutral-200 dark:bg-gray-600",
+					"h-9 rounded-lg bg-neutral-200 dark:bg-gray-600",
 					skeletonWidths[index % skeletonWidths.length],
 				)}
 			/>
-			{isFromCustomer && (
-				<Skeleton className="size-8 rounded-full bg-neutral-200 dark:bg-gray-600" />
-			)}
 		</div>
 	);
 };
