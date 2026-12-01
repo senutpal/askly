@@ -53,6 +53,7 @@ import type * as private_aiSettings from "../private/aiSettings.js";
 import type * as private_aiSettingsHelpers from "../private/aiSettingsHelpers.js";
 import type * as private_analytics from "../private/analytics.js";
 import type * as private_conversations from "../private/conversations.js";
+import type * as private_circularAssistant from "../private/circularAssistant.js";
 import type * as private_csat from "../private/csat.js";
 import type * as private_documentRevisions from "../private/documentRevisions.js";
 import type * as private_faqGaps from "../private/faqGaps.js";
@@ -170,6 +171,7 @@ declare const fullApi: ApiFromModules<{
   "private/aiSettingsHelpers": typeof private_aiSettingsHelpers;
   "private/analytics": typeof private_analytics;
   "private/conversations": typeof private_conversations;
+  "private/circularAssistant": typeof private_circularAssistant;
   "private/csat": typeof private_csat;
   "private/documentRevisions": typeof private_documentRevisions;
   "private/faqGaps": typeof private_faqGaps;
