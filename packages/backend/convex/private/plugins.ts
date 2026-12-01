@@ -1,10 +1,12 @@
 import { ConvexError, v } from "convex/values";
+import { auditActorFromIdentity } from "../lib/audit";
 import { ErrorCodes } from "../lib/errors";
 import { authedMutation, authedQuery } from "../lib/functions";
 import {
 	pluginServiceValidator,
 	pluginSummaryValidator,
 } from "../lib/validators";
+import { record } from "../system/audit";
 
 export const remove = authedMutation({
 	args: {
@@ -27,6 +29,12 @@ export const remove = authedMutation({
 		}
 
 		await ctx.db.delete(existingPlugin._id);
+		await record(ctx, {
+			organizationId: ctx.orgId,
+			action: "plugins.remove",
+			actor: auditActorFromIdentity(ctx.identity),
+			target: args.service,
+		});
 
 		return null;
 	},

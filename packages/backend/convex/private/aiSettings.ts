@@ -11,6 +11,7 @@ import {
 	providerFromPluginService,
 	requiresReembed,
 } from "../lib/aiProviders";
+import { auditActorFromIdentity } from "../lib/audit";
 import { ErrorCodes } from "../lib/errors";
 import { authedAction, authedMutation, authedQuery } from "../lib/functions";
 import {
@@ -162,6 +163,7 @@ export const save = authedAction({
 			embeddingModel: embedding.model,
 			embeddingDimension: embedding.dimension,
 			acknowledgeReembed: args.acknowledgeReembed === true,
+			actor: auditActorFromIdentity(ctx.identity),
 		});
 
 		return { reembedRequired };
@@ -243,6 +245,7 @@ export const removeKey = authedAction({
 		await ctx.runMutation(internal.system.ai.settings.removeKey, {
 			organizationId: ctx.orgId,
 			provider: args.provider,
+			actor: auditActorFromIdentity(ctx.identity),
 		});
 
 		return null;
