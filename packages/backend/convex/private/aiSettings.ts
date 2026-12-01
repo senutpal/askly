@@ -52,12 +52,9 @@ export const get = authedQuery({
 		]);
 
 		const resolved = resolveAiSettings(settings);
-
 		const keys = { google: false, openai: false, anthropic: false };
-
 		for (const plugin of plugins) {
 			const provider = providerFromPluginService(plugin.service);
-
 			if (provider) {
 				keys[provider] = true;
 			}
