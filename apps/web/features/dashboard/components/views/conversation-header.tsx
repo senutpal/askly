@@ -6,6 +6,7 @@ import { ClockIcon, CopyIcon, MoreHorizontalIcon } from "lucide-react";
 import { formatWaitTime } from "../../lib/message-meta";
 import { ConversationStatusButton } from "../conversation-status-button";
 import { LanguageBadge } from "../language-badge";
+import { StatusRail } from "../status-rail";
 
 export const ConversationHeader = ({
 	status,
@@ -36,6 +37,7 @@ export const ConversationHeader = ({
 			<LanguageBadge language={language} />
 			{status ? (
 				<>
+					<StatusRail status={status} />
 					<ConversationStatusButton
 						disabled={isUpdatingStatus}
 						onclick={onToggleStatus}
