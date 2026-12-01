@@ -57,6 +57,7 @@ export type PublicFile = {
 	status: "ready" | "processing" | "error";
 	url: string | null;
 	category?: string;
+	revisedAt?: number;
 };
 
 export type EntryMetadata = {
@@ -65,6 +66,7 @@ export type EntryMetadata = {
 	filename: string;
 	category: string | null;
 	visibility?: KnowledgeVisibility;
+	revisedAt?: number;
 };
 
 export function isEntryMetadata(value: unknown): value is EntryMetadata {
@@ -80,7 +82,8 @@ export function isEntryMetadata(value: unknown): value is EntryMetadata {
 		"filename" in value &&
 		typeof value.filename === "string" &&
 		"category" in value &&
-		(value.category === null || typeof value.category === "string")
+		(value.category === null || typeof value.category === "string") &&
+		(!("revisedAt" in value) || typeof value.revisedAt === "number")
 	);
 }
 
@@ -128,6 +131,7 @@ export async function convertEntryToPublicFile(
 		status,
 		url,
 		category: metadata?.category || undefined,
+		revisedAt: metadata?.revisedAt,
 	};
 }
 

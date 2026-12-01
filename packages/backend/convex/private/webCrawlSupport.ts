@@ -4,9 +4,14 @@ import { parseHTML } from "linkedom";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { ActionCtx, QueryCtx } from "../_generated/server";
+import {
+	captureDocumentRevision,
+	resolveRevision,
+} from "../lib/documentRevisions";
 import { ErrorCodes } from "../lib/errors";
 import { extractTextContent } from "../lib/extractTextContent";
 import { INTERNAL_KNOWLEDGE_VISIBILITY } from "../lib/knowledgeVisibility";
+import { MAX_FILES_PER_ORG } from "../lib/uploadLimits";
 import {
 	assertPublicUrl,
 	fetchPublicUrl,
@@ -209,6 +214,19 @@ export async function importResource(
 		await ctx.storage.delete(storageId);
 		throw error;
 	}
+	const contentHash = await contentHashFromArrayBuffer(bytes);
+	const namespaceDocument = await orgRag.getNamespace(ctx, { namespace });
+	const existingEntries = namespaceDocument
+		? await orgRag.list(ctx, {
+				namespaceId: namespaceDocument.namespaceId,
+				limit: MAX_FILES_PER_ORG,
+			})
+		: null;
+	const revision = resolveRevision(
+		existingEntries?.page.find((entry) => entry.key === filename),
+		contentHash,
+		Date.now(),
+	);
 	const { entryId, created } = await orgRag.add(ctx, {
 		namespace,
 		text,
@@ -221,12 +239,24 @@ export async function importResource(
 			sourceUrl: resource.url,
 			crawledAt: Date.now(),
 			visibility: INTERNAL_KNOWLEDGE_VISIBILITY,
+			...(revision ? { revisedAt: revision.revisedAt } : {}),
 		},
-		contentHash: await contentHashFromArrayBuffer(bytes),
+		contentHash,
 	});
 	if (!created) {
 		await ctx.storage.delete(storageId);
 	}
+	await captureDocumentRevision(ctx, {
+		organizationId: orgId,
+		documentKey: filename,
+		title: resource.title || filename,
+		sourceType: "web",
+		sourceUrl: resource.url,
+		contentHash,
+		entryId,
+		created,
+		revision,
+	});
 	await ctx.runMutation(internal.private.webCrawl.markAsAdded, {
 		resourceId,
 		embeddingSignature: signature,

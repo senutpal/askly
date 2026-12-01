@@ -1,6 +1,7 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { auditEventFields } from "./lib/audit";
+import { documentRevisionSourceTypeValidator } from "./lib/documentRevisionValidators";
 import { faqGapDigestItemValidator } from "./lib/faqGapValidators";
 import {
 	aiSettingsFields,
@@ -70,6 +71,21 @@ export default defineSchema({
 	}).index("by_organization_id_and_period_start", [
 		"organizationId",
 		"periodStart",
+	]),
+
+	documentRevisions: defineTable({
+		organizationId: v.string(),
+		documentKey: v.string(),
+		title: v.string(),
+		sourceType: documentRevisionSourceTypeValidator,
+		sourceUrl: v.optional(v.string()),
+		previousContentHash: v.string(),
+		contentHash: v.string(),
+		entryId: v.string(),
+		revisedAt: v.number(),
+	}).index("by_organization_id_and_revised_at", [
+		"organizationId",
+		"revisedAt",
 	]),
 
 	contactSessions: defineTable(contactSessionFields)

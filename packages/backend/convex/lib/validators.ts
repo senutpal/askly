@@ -273,6 +273,7 @@ export const publicFileValidator = v.object({
 	),
 	url: v.union(v.string(), v.null()),
 	category: v.optional(v.string()),
+	revisedAt: v.optional(v.number()),
 });
 
 export const fileListValidator = v.object({
