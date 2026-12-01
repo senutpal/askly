@@ -2,9 +2,9 @@ import { createTool } from "@convex-dev/agent";
 import { ConvexError } from "convex/values";
 import z from "zod";
 import { internal } from "../../../_generated/api";
+import { buildAnswerContext } from "../../../lib/answerCitations";
 import { ErrorCodes } from "../../../lib/errors";
 import { isPublicKnowledge } from "../../../lib/knowledgeVisibility";
-import { buildRagContext } from "../../../lib/ragSafety";
 import { SEARCH_NO_ANSWER_MESSAGE } from "../constants";
 import { createOrganizationRAG } from "../rag";
 import { resolveAiSettings } from "../settings";
@@ -68,13 +68,8 @@ export const search = createTool({
 			return SEARCH_NO_ANSWER_MESSAGE;
 		}
 
-		const { contextText } = buildRagContext(
-			publicEntries
-				.map((entry) => entry.title)
-				.filter((title): title is string => Boolean(title)),
-			publicEntries.map((entry) => entry.text).join("\n\n---\n\n"),
-		);
+		const { contextText, citations } = buildAnswerContext(publicEntries);
 
-		return contextText;
+		return JSON.stringify({ context: contextText, citations });
 	},
 });
