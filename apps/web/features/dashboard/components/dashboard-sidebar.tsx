@@ -29,6 +29,7 @@ import {
 	LibraryBig,
 	Mic,
 	Palette,
+	Shield,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -96,8 +97,8 @@ export const DashboardSidebar = () => {
 	);
 
 	const escalatedStats = useQuery(api.private.conversations.getStats);
+	const isAdmin = useQuery(api.private.memberships.myRole)?.isAdmin === true;
 	const escalatedCount = escalatedStats?.escalated ?? 0;
-
 	const navigationGroups = [
 		{
 			label: "Platform",
@@ -107,11 +108,7 @@ export const DashboardSidebar = () => {
 					url: "/",
 					icon: LayoutDashboard,
 				},
-				{
-					title: "Analytics",
-					url: "/analytics",
-					icon: BarChart3,
-				},
+				{ title: "Analytics", url: "/analytics", icon: BarChart3 },
 			],
 		},
 		{
@@ -158,6 +155,9 @@ export const DashboardSidebar = () => {
 					url: "/plugins/ai",
 					icon: Brain,
 				},
+				...(isAdmin
+					? [{ title: "Access Control", url: "/admin", icon: Shield }]
+					: []),
 			],
 		},
 	];

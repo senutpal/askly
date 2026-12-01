@@ -5,6 +5,7 @@ import { csatKindValidator, csatValueValidator } from "./lib/csatValidators";
 import { documentRevisionSourceTypeValidator } from "./lib/documentRevisionValidators";
 import { faqGapDigestItemValidator } from "./lib/faqGapValidators";
 import { handoffCitationValidator } from "./lib/handoffPacketValidators";
+import { membershipFields } from "./lib/rbac";
 import {
 	aiSettingsFields,
 	contactSessionFields,
@@ -32,6 +33,7 @@ export default defineSchema({
 		status: conversationStatusValidator,
 		lastMessage: v.optional(lastMessageValidator),
 		handoffAt: v.optional(v.number()),
+		department: v.optional(v.string()),
 	})
 		.index("by_organization_id", ["organizationId"])
 		.index("by_contact_session_id", ["contactSessionId"])
@@ -264,4 +266,8 @@ export default defineSchema({
 	auditEvents: defineTable(auditEventFields).index("by_organization_id", [
 		"organizationId",
 	]),
+
+	memberships: defineTable(membershipFields)
+		.index("by_organization_id", ["organizationId"])
+		.index("by_organization_and_user", ["organizationId", "userId"]),
 });

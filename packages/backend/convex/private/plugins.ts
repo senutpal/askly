@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { auditActorFromIdentity } from "../lib/audit";
 import { ErrorCodes } from "../lib/errors";
 import { authedMutation, authedQuery } from "../lib/functions";
+import { requireAdmin } from "../lib/rbac";
 import { uniqueDoc } from "../lib/uniqueDoc";
 import {
 	pluginServiceValidator,
@@ -15,6 +16,7 @@ export const remove = authedMutation({
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
+		requireAdmin(ctx);
 		const existingPlugin = await uniqueDoc(
 			ctx.db
 				.query("plugins")

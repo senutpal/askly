@@ -3,12 +3,18 @@ import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc } from "../_generated/dataModel";
+import type { QueryCtx } from "../_generated/server";
 import {
 	adjustConversationStats,
 	countConversations,
 } from "../lib/conversationStats";
 import { ErrorCodes } from "../lib/errors";
 import { authedMutation, authedQuery } from "../lib/functions";
+import {
+	type MembershipRole,
+	requireDepartmentAccess,
+	scopedDepartment,
+} from "../lib/rbac";
 import { uniqueDoc } from "../lib/uniqueDoc";
 import {
 	conversationListItemValidator,
@@ -39,6 +45,8 @@ export const updateStatus = authedMutation({
 				message: "Conversation does not belong to your organization",
 			});
 		}
+
+		requireDepartmentAccess(ctx, conversation.department ?? null);
 
 		if (conversation.status === args.status) return null;
 
@@ -85,6 +93,8 @@ export const getOne = authedQuery({
 			});
 		}
 
+		requireDepartmentAccess(ctx, conversation.department ?? null);
+
 		const contactSession = await ctx.db.get(conversation.contactSessionId);
 
 		if (!contactSession) {
@@ -108,26 +118,10 @@ export const getMany = authedQuery({
 	},
 	returns: paginationResultValidator(conversationListItemValidator),
 	handler: async (ctx, args) => {
-		let conversations: PaginationResult<Doc<"conversations">>;
-		const status = args.status;
-
-		if (status) {
-			conversations = await ctx.db
-				.query("conversations")
-				.withIndex("by_status_and_organization_id", (q) =>
-					q.eq("status", status).eq("organizationId", ctx.orgId),
-				)
+		const conversations: PaginationResult<Doc<"conversations">> =
+			await scopedConversationsQuery(ctx, args.status)
 				.order("desc")
 				.paginate(args.paginationOpts);
-		} else {
-			conversations = await ctx.db
-				.query("conversations")
-				.withIndex("by_organization_id", (q) =>
-					q.eq("organizationId", ctx.orgId),
-				)
-				.order("desc")
-				.paginate(args.paginationOpts);
-		}
 
 		const conversationsWithAdditionalData = await Promise.all(
 			conversations.page.map(async (conversation) => {
@@ -185,5 +179,78 @@ export const getStats = authedQuery({
 			...counts,
 			total: counts.unresolved + counts.escalated + counts.resolved,
 		};
+	},
+});
+
+const scopedConversationsQuery = (
+	ctx: QueryCtx & {
+		orgId: string;
+		role: MembershipRole;
+		department: string | null;
+	},
+	status: Doc<"conversations">["status"] | undefined,
+) => {
+	const scoped = scopedDepartment(ctx);
+	const base = status
+		? ctx.db
+				.query("conversations")
+				.withIndex("by_status_and_organization_id", (q) =>
+					q.eq("status", status).eq("organizationId", ctx.orgId),
+				)
+		: ctx.db
+				.query("conversations")
+				.withIndex("by_organization_id", (q) =>
+					q.eq("organizationId", ctx.orgId),
+				);
+
+	if (scoped === null) return base;
+
+	return base.filter((q) =>
+		q.or(
+			q.eq(q.field("department"), scoped),
+			q.eq(q.field("department"), undefined),
+		),
+	);
+};
+
+export const setDepartment = authedMutation({
+	args: {
+		conversationId: v.id("conversations"),
+		department: v.optional(v.string()),
+	},
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const conversation = await ctx.db.get(args.conversationId);
+		if (!conversation) {
+			throw new ConvexError({
+				code: ErrorCodes.NOT_FOUND,
+				message: "Conversation Not Found",
+			});
+		}
+
+		if (conversation.organizationId !== ctx.orgId) {
+			throw new ConvexError({
+				code: ErrorCodes.UNAUTHORIZED,
+				message: "Conversation does not belong to your organization",
+			});
+		}
+
+		requireDepartmentAccess(ctx, conversation.department ?? null);
+
+		const nextDepartment =
+			args.department === undefined || args.department.trim().length === 0
+				? undefined
+				: args.department.trim();
+
+		if (ctx.department !== null && nextDepartment !== ctx.department) {
+			throw new ConvexError({
+				code: ErrorCodes.FORBIDDEN,
+				message:
+					"Department-scoped members can only assign their own department",
+			});
+		}
+
+		await ctx.db.patch(args.conversationId, { department: nextDepartment });
+		return null;
 	},
 });
