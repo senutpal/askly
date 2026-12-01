@@ -1,0 +1,101 @@
+"use client";
+
+import {
+	AIMessage,
+	AIMessageContent,
+	AIResponse,
+	Button,
+	DiceBearAvatar,
+} from "@workspace/ui";
+import { Check, Copy } from "lucide-react";
+import { useEffect, useState } from "react";
+
+interface Props {
+	from: "user" | "assistant";
+	text: string;
+	isLoading?: boolean;
+	isSending?: boolean;
+}
+
+export const WidgetChatMessage = ({
+	from,
+	text,
+	isLoading = false,
+	isSending = false,
+}: Props) => {
+	const [copied, setCopied] = useState(false);
+
+	useEffect(() => {
+		if (!copied) {
+			return;
+		}
+		const timer = setTimeout(() => setCopied(false), 2000);
+		return () => clearTimeout(timer);
+	}, [copied]);
+
+	const handleCopy = async () => {
+		try {
+			await navigator.clipboard.writeText(text);
+			setCopied(true);
+		} catch {
+			setCopied(false);
+		}
+	};
+
+	return (
+		<AIMessage from={from} className={`gap-3 ${isSending ? "opacity-70" : ""}`}>
+			<AIMessageContent
+				className={
+					from === "user"
+						? "bg-black text-white rounded-2xl rounded-tr-sm px-4 py-2.5 shadow-sm text-[15px] leading-relaxed"
+						: "bg-gray-100 text-gray-900 rounded-2xl rounded-tl-sm px-4 py-2.5 text-[15px] leading-relaxed"
+				}
+			>
+				{isLoading ? (
+					// biome-ignore lint/a11y/useSemanticElements: role="status" is the correct live-region semantics for a typing indicator; <output> is for form results
+					<div
+						role="status"
+						aria-live="polite"
+						aria-label="Askly is typing"
+						className="flex items-center gap-2 text-gray-500 text-xs"
+					>
+						<span>Askly is typing</span>
+						<span aria-hidden="true" className="flex space-x-1">
+							<span className="w-1.5 h-1.5 bg-current rounded-full animate-bounce [animation-delay:-0.3s]" />
+							<span className="w-1.5 h-1.5 bg-current rounded-full animate-bounce [animation-delay:-0.15s]" />
+							<span className="w-1.5 h-1.5 bg-current rounded-full animate-bounce" />
+						</span>
+					</div>
+				) : (
+					<AIResponse>{text}</AIResponse>
+				)}
+			</AIMessageContent>
+			{from === "assistant" && (
+				<div className="mt-1 flex items-center gap-1">
+					{!isLoading && (
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							onClick={handleCopy}
+							aria-label={copied ? "Copied message" : "Copy message"}
+							className="h-8 w-8 rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+						>
+							{copied ? (
+								<Check className="size-3.5" />
+							) : (
+								<Copy className="size-3.5" />
+							)}
+						</Button>
+					)}
+					<DiceBearAvatar
+						imageUrl="/logo.svg"
+						seed="assistant"
+						size={32}
+						className="h-8 w-8 rounded-full bg-gray-100 ring-2 ring-white"
+					/>
+				</div>
+			)}
+		</AIMessage>
+	);
+};
