@@ -14,7 +14,6 @@ import {
 	AIInputTools,
 	AIMessage,
 	AIMessageContent,
-	AIResponse,
 	Badge,
 	Button,
 	Empty,
@@ -24,6 +23,8 @@ import {
 	EmptyTitle,
 	Form,
 	FormField,
+	GroundedAnswer,
+	getAnswerCitations,
 	InfiniteScrollTrigger,
 } from "@workspace/ui";
 import { cn } from "@workspace/ui/lib/utils";
@@ -159,7 +160,14 @@ export const ConversationIdView = ({
 												</time>
 											</div>
 											<AIMessageContent>
-												<AIResponse>{message.text}</AIResponse>
+												<GroundedAnswer
+													citations={
+														message.role === "assistant"
+															? getAnswerCitations(message.parts)
+															: []
+													}
+													text={message.text}
+												/>
 											</AIMessageContent>
 										</div>
 									</AIMessage>
@@ -167,7 +175,7 @@ export const ConversationIdView = ({
 							{pendingMessage && (
 								<AIMessage className="opacity-60" from="user">
 									<AIMessageContent>
-										<AIResponse>{pendingMessage}</AIResponse>
+										<GroundedAnswer citations={[]} text={pendingMessage} />
 									</AIMessageContent>
 								</AIMessage>
 							)}

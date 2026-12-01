@@ -6,6 +6,7 @@ import {
 	AIConversationContent,
 	AISuggestion,
 	AISuggestions,
+	getAnswerCitations,
 	InfiniteScrollTrigger,
 	useInfiniteScroll,
 } from "@workspace/ui";
@@ -213,6 +214,7 @@ export default function WidgetChatScreen() {
 
 						return (
 							<WidgetChatMessage
+								citations={getAnswerCitations(message.parts)}
 								from={message.role === "user" ? "user" : "assistant"}
 								isLoading={isLoading}
 								key={message.id}

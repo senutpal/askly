@@ -3,9 +3,10 @@
 import {
 	AIMessage,
 	AIMessageContent,
-	AIResponse,
+	type AnswerCitation,
 	Button,
 	DiceBearAvatar,
+	GroundedAnswer,
 } from "@workspace/ui";
 import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -13,6 +14,7 @@ import { useEffect, useState } from "react";
 interface Props {
 	from: "user" | "assistant";
 	text: string;
+	citations?: AnswerCitation[];
 	isLoading?: boolean;
 	isSending?: boolean;
 }
@@ -20,6 +22,7 @@ interface Props {
 export const WidgetChatMessage = ({
 	from,
 	text,
+	citations = [],
 	isLoading = false,
 	isSending = false,
 }: Props) => {
@@ -67,7 +70,10 @@ export const WidgetChatMessage = ({
 						</span>
 					</div>
 				) : (
-					<AIResponse>{text}</AIResponse>
+					<GroundedAnswer
+						citations={from === "assistant" ? citations : []}
+						text={text}
+					/>
 				)}
 			</AIMessageContent>
 			{from === "assistant" && (
