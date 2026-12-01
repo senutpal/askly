@@ -37,6 +37,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback } from "react";
 import { statusFilterAtom } from "../atoms";
+import { LanguageBadge } from "../language-badge";
 
 export const ConversationsPanel = () => {
 	const statusFilter = useAtomValue(statusFilterAtom);
@@ -165,6 +166,12 @@ export const ConversationsPanel = () => {
 											<span className="truncate font-medium">
 												{conversation.contactSession.name}
 											</span>
+											<LanguageBadge
+												className="hidden lg:inline-flex"
+												language={
+													conversation.contactSession.metadata?.language
+												}
+											/>
 											<span className="ml-auto shrink-0 text-xs text-muted-foreground">
 												{formatDistanceToNow(
 													conversation.lastMessage?.at ??
