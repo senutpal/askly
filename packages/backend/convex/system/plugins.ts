@@ -25,6 +25,7 @@ export const upsert = internalMutation({
 			iv: args.iv,
 			authTag: args.authTag,
 			...(args.keyVersion === undefined ? {} : { keyVersion: args.keyVersion }),
+			updatedAt: Date.now(),
 		};
 
 		if (existingPlugin) {

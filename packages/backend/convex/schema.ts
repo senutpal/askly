@@ -19,6 +19,7 @@ export default defineSchema({
 		greetMessage: v.string(),
 		defaultSuggestions: defaultSuggestionsValidator,
 		vapiSettings: vapiSettingsValidator,
+		updatedAt: v.optional(v.number()),
 	}).index("by_organization_id", ["organizationId"]),
 	conversations: defineTable({
 		threadId: v.string(),
@@ -45,10 +46,6 @@ export default defineSchema({
 		.index("by_organization_id", ["organizationId"])
 		.index("by_expires_at", ["expiresAt"]),
 
-	users: defineTable({
-		name: v.string(),
-	}),
-
 	plugins: defineTable({
 		organizationId: v.string(),
 		service: pluginServiceValidator,
@@ -56,6 +53,7 @@ export default defineSchema({
 		iv: v.string(),
 		authTag: v.string(),
 		keyVersion: v.optional(v.string()),
+		updatedAt: v.optional(v.number()),
 	})
 		.index("by_organization_id", ["organizationId"])
 		.index("by_organization_id_and_service", ["organizationId", "service"]),
