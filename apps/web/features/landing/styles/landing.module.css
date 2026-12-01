@@ -14,9 +14,9 @@
 	--forest: #244120;
 	--sky-transparent: #f4f6f500;
 	--shade-0: #101d1400;
-	--shade-66: #101d14a8;
-	--shade-75: #101d14bf;
-	--shade-90: #101d14e6;
+	--shade-86: #101d14db;
+	--shade-92: #101d14ea;
+	--shade-96: #101d14f5;
 	--preview-border: #d9e3d4;
 	--preview-surface: #f8faf7;
 	--preview-shadow: #101e1438;
@@ -353,9 +353,9 @@ a:hover > .arrow {
 		linear-gradient(
 			to bottom,
 			var(--shade-0) var(--shade-start),
-			var(--shade-66) var(--shade-mid),
-			var(--shade-75) 73%,
-			var(--shade-90) 100%
+			var(--shade-86) var(--shade-mid),
+			var(--shade-92) 73%,
+			var(--shade-96) 100%
 		);
 	content: "";
 }
