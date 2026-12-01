@@ -44,6 +44,32 @@ export default defineSchema({
 		updatedAt: v.number(),
 	}).index("by_organization_id", ["organizationId"]),
 
+	analyticsDaily: defineTable({
+		organizationId: v.string(),
+		day: v.number(),
+		conversations: v.number(),
+		messages: v.number(),
+		answers: v.number(),
+		escalations: v.number(),
+		resolutions: v.number(),
+		updatedAt: v.number(),
+	}).index("by_organization_id_and_day", ["organizationId", "day"]),
+
+	analyticsCounters: defineTable({
+		organizationId: v.string(),
+		kind: v.union(v.literal("intent"), v.literal("document")),
+		day: v.number(),
+		key: v.string(),
+		label: v.string(),
+		count: v.number(),
+		updatedAt: v.number(),
+	}).index("by_organization_id_and_kind_and_day_and_key", [
+		"organizationId",
+		"kind",
+		"day",
+		"key",
+	]),
+
 	unansweredQuestions: defineTable({
 		organizationId: v.string(),
 		question: v.string(),

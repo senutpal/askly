@@ -1,0 +1,42 @@
+import type { AnalyticsTotals } from "../types";
+
+const countFormatter = new Intl.NumberFormat("en-US");
+
+const shortDayFormatter = new Intl.DateTimeFormat("en-US", {
+	month: "short",
+	day: "numeric",
+	timeZone: "UTC",
+});
+
+const longDayFormatter = new Intl.DateTimeFormat("en-US", {
+	month: "short",
+	day: "numeric",
+	year: "numeric",
+	timeZone: "UTC",
+});
+
+export const formatCount = (value: number) => countFormatter.format(value);
+
+export const formatShortDay = (timestamp: number) =>
+	shortDayFormatter.format(new Date(timestamp));
+
+export const formatLongDay = (timestamp: number) =>
+	longDayFormatter.format(new Date(timestamp));
+
+export const formatRangeLabel = (start: number, end: number) =>
+	`${longDayFormatter.format(new Date(start))} – ${longDayFormatter.format(new Date(end))}`;
+
+export const formatDelta = (current: number, previous: number) => {
+	if (previous === 0) return current > 0 ? "New" : "0%";
+	const change = Math.round(((current - previous) / previous) * 100);
+	return `${change > 0 ? "+" : ""}${change}%`;
+};
+
+export const hasAnalyticsActivity = (totals: AnalyticsTotals) =>
+	Object.values(totals).some((value) => value > 0);
+
+export const formatResolutionRate = (totals: AnalyticsTotals) => {
+	const attempts = totals.resolutions + totals.escalations;
+	if (attempts === 0) return "—";
+	return `${Math.round((totals.resolutions / attempts) * 100)}%`;
+};
