@@ -25,8 +25,12 @@ import {
 	FormField,
 	InfiniteScrollTrigger,
 	Skeleton,
+	Badge,
 } from "@workspace/ui";
+import { cn } from "@workspace/ui/lib/utils";
 import { MessageSquareIcon, MoreHorizontalIcon, Wand2Icon } from "lucide-react";
+import { useMemo } from "react";
+import { formatMessageTime, getAuthorLabel } from "../../lib/message-meta";
 import { ConversationStatusButton } from "../conversation-status-button";
 import { LanguageBadge } from "../language-badge";
 import { MessageSkeletons } from "./conversation-skeleton";
@@ -53,6 +57,11 @@ export const ConversationIdView = ({
 		isUpdatingStatus,
 		handleToggleStatus,
 	} = useConversationView(conversationId);
+
+	const uiMessages = useMemo(
+		() => toUIMessages(messages.results ?? []),
+		[messages.results],
+	);
 
 	if (conversation === null) {
 		return (
@@ -109,18 +118,40 @@ export const ConversationIdView = ({
 									</EmptyHeader>
 								</Empty>
 							)}
-							{toUIMessages(messages.results ?? [])
-								?.filter(
+							{uiMessages
+								.filter(
 									(message) => message.text && message.text.trim().length > 0,
 								)
-								?.map((message) => (
+								.map((message) => (
 									<AIMessage
 										from={message.role === "user" ? "assistant" : "user"}
 										key={message.id}
 									>
-										<AIMessageContent>
-											<AIResponse>{message.text}</AIResponse>
-										</AIMessageContent>
+										<div
+											className={cn(
+												"flex max-w-[80%] flex-col gap-1",
+												message.role === "assistant" && "items-end",
+											)}
+										>
+											<div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+												<Badge
+													className="px-1.5 py-0 text-[10px]"
+													variant="secondary"
+												>
+													{getAuthorLabel(message)}
+												</Badge>
+												<time
+													dateTime={new Date(
+														message._creationTime,
+													).toISOString()}
+												>
+													{formatMessageTime(message._creationTime)}
+												</time>
+											</div>
+											<AIMessageContent>
+												<AIResponse>{message.text}</AIResponse>
+											</AIMessageContent>
+										</div>
 									</AIMessage>
 								))}
 							{pendingMessage && (
