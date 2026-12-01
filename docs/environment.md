@@ -49,6 +49,12 @@ Set these with `convex env set` or in the Convex dashboard.
 | `CONVEX_DEPLOY_KEY`            | no       | Deploy key for CI/production; keep secret.             |
 
 `MASTER_KEY` accepts a single secret or a versioned `v<number>:<secret>` value.
+To rotate, set it to a comma-separated list with the new active key first, such
+as `v2:<new-secret>,v1:<previous-secret>`; an unversioned legacy value is
+represented as `v0:<previous-secret>`. New secrets are encrypted with the active
+key and tagged with its version, while older ciphertext is decrypted with any
+configured key, so stored credentials stay readable across a rotation. Remove a
+retired key only after every stored secret has been re-encrypted.
 
 ## Self-host / residency / retention
 
@@ -60,12 +66,6 @@ Set these with `convex env set` or in the Convex dashboard.
 | `ASKLY_RETENTION_CONVERSATIONS_DAYS`                                             | no       | Delete conversations (and messages) older than this many days. 0 disables. |
 | `ASKLY_RETENTION_ANALYTICS_DAYS`                                                 | no       | Delete analytics older than this many days. 0 disables.                    |
 | `ASKLY_RETENTION_MESSAGES_DAYS`                                                  | no       | Reserved for message-only retention windows.                               |
-| To rotate, set it to a comma-separated list with the new active key first, such  |
-| as `v2:<new-secret>,v1:<previous-secret>`; an unversioned legacy value is        |
-| represented as `v0:<previous-secret>`. New secrets are encrypted with the active |
-| key and tagged with its version, while older ciphertext is decrypted with any    |
-| configured key, so stored credentials stay readable across a rotation. Remove a  |
-| retired key only after every stored secret has been re-encrypted.                |
 
 AI provider and Vapi credentials are stored encrypted per organization through
 Settings → Plugins, not in `.env` files.
