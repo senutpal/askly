@@ -1,0 +1,33 @@
+import type { HelpCenterCopy } from "../copy.types";
+
+export const gu: HelpCenterCopy = {
+	helpCenter: "સહાય કેન્દ્ર",
+	tagline: "આ સંસ્થા દ્વારા પ્રકાશિત સહાય લેખો જુઓ.",
+	description: "આ સંસ્થા તેના જ્ઞાન આધારમાંથી પ્રકાશિત જાહેર સહાય લેખો વાંચો.",
+	languageLabel: "ભાષા",
+	documentation: "દસ્તાવેજો",
+	organizationIdLabel: "સંસ્થા આઈડી",
+	organizationIdPlaceholder: "org_...",
+	organizationIdHint: "વિજેટ એમ્બેડ કોડમાંની સંસ્થા આઈડી વાપરો.",
+	openHelpCenter: "સહાય કેન્દ્ર ખોલો",
+	invalidOrganizationId: "માન્ય સંસ્થા આઈડી દાખલ કરો.",
+	articlesTitle: "સહાય લેખો",
+	articlesDescription: "આ સંસ્થા દ્વારા પ્રકાશિત જાહેર લેખો.",
+	articlesLabel: "લેખો",
+	noArticlesTitle: "હજી કોઈ જાહેર લેખ નથી",
+	noArticlesDescription: "આ સંસ્થાએ હજી સુધી કોઈ સહાય લેખ પ્રકાશિત કર્યો નથી.",
+	unavailableTitle: "સહાય કેન્દ્ર મળ્યું નહીં",
+	unavailableDescription: "સંસ્થા આઈડી તપાસો અને ફરી પ્રયાસ કરો.",
+	loadErrorTitle: "સહાય કેન્દ્ર લોડ થઈ શક્યું નહીં",
+	loadErrorDescription: "થોડી વાર પછી ફરી પ્રયાસ કરો.",
+	readArticle: "લેખ વાંચો",
+	backToHelpCenter: "બધા લેખો પર પાછા જાઓ",
+	updatedLabel: "અપડેટ કરેલું",
+	truncatedNotice:
+		"આ લેખ જાહેર દૃશ્ય કરતાં લાંબો છે. સંપૂર્ણ દસ્તાવેજ માટે સંસ્થાનો સંપર્ક કરો.",
+	hubLanguages: "ઉપલબ્ધ ભાષાઓ",
+	footerNote: "આ સંસ્થાના જ્ઞાન આધારમાંથી પ્રકાશિત જાહેર સહાય લેખો.",
+	loading: "લોડ થઈ રહ્યું છે...",
+	emptyArticle: "આ લેખમાં હજી વાંચવા યોગ્ય સામગ્રી નથી.",
+	moreArticlesNotice: "પ્રથમ 50 જાહેર લેખો દર્શાવવામાં આવ્યા છે.",
+};

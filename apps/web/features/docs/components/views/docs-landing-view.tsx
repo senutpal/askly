@@ -25,6 +25,12 @@ export const DocsLandingView = () => {
 						>
 							API
 						</Link>
+						<Link
+							href="/help"
+							className="hover:text-zinc-900 transition-colors dark:hover:text-zinc-100"
+						>
+							Help center
+						</Link>
 					</nav>
 
 					<div className="flex items-center gap-3">

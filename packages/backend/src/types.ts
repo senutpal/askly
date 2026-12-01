@@ -4,4 +4,10 @@ export type {
 	AiProviderDefinition,
 	EmbeddingConfig,
 } from "../convex/lib/aiProviders.js";
+export type {
+	HelpCenterDocument,
+	HelpCenterDocumentSummary,
+	HelpCenterDocuments,
+	OrganizationStatus,
+} from "../convex/lib/helpCenterValidators.js";
 export type { PublicFile } from "../convex/private/files.js";

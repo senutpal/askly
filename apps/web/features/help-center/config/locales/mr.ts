@@ -1,0 +1,33 @@
+import type { HelpCenterCopy } from "../copy.types";
+
+export const mr: HelpCenterCopy = {
+	helpCenter: "मदत केंद्र",
+	tagline: "या संस्थेने प्रकाशित केलेले मदत लेख पहा.",
+	description: "या संस्थेने तिच्या ज्ञान आधारातून प्रकाशित केलेले सार्वजनिक मदत लेख वाचा.",
+	languageLabel: "भाषा",
+	documentation: "दस्तऐवज",
+	organizationIdLabel: "संस्था आयडी",
+	organizationIdPlaceholder: "org_...",
+	organizationIdHint: "विजेट एम्बेड कोडमधील संस्था आयडी वापरा.",
+	openHelpCenter: "मदत केंद्र उघडा",
+	invalidOrganizationId: "वैध संस्था आयडी प्रविष्ट करा.",
+	articlesTitle: "मदत लेख",
+	articlesDescription: "या संस्थेने प्रकाशित केलेले सार्वजनिक लेख.",
+	articlesLabel: "लेख",
+	noArticlesTitle: "अजून सार्वजनिक लेख नाहीत",
+	noArticlesDescription: "या संस्थेने अजून कोणताही मदत लेख प्रकाशित केलेला नाही.",
+	unavailableTitle: "मदत केंद्र सापडले नाही",
+	unavailableDescription: "संस्था आयडी तपासा आणि पुन्हा प्रयत्न करा.",
+	loadErrorTitle: "मदत केंद्र लोड होऊ शकले नाही",
+	loadErrorDescription: "थोड्या वेळाने पुन्हा प्रयत्न करा.",
+	readArticle: "लेख वाचा",
+	backToHelpCenter: "सर्व लेखांकडे परत जा",
+	updatedLabel: "अद्ययावत",
+	truncatedNotice:
+		"हा लेख सार्वजनिक दृश्यापेक्षा मोठा आहे. संपूर्ण दस्तऐवजासाठी संस्थेशी संपर्क साधा.",
+	hubLanguages: "उपलब्ध भाषा",
+	footerNote: "या संस्थेच्या ज्ञान आधारातून प्रकाशित सार्वजनिक मदत लेख.",
+	loading: "लोड होत आहे...",
+	emptyArticle: "या लेखात अजून वाचण्यायोग्य सामग्री नाही.",
+	moreArticlesNotice: "पहिले 50 सार्वजनिक लेख दाखवले जात आहेत.",
+};

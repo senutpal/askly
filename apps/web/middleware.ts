@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 const isPublicRoute = createRouteMatcher([
 	"/",
+	"/help(.*)",
 	"/docs(.*)",
 	"/api/health",
 	"/robots.txt",
@@ -12,6 +13,7 @@ const isPublicRoute = createRouteMatcher([
 const isOrgFreeRoute = createRouteMatcher([
 	"/org-selection(.*)",
 	"/",
+	"/help(.*)",
 	"/docs(.*)",
 	"/api/health",
 	"/robots.txt",

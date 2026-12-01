@@ -100,6 +100,12 @@ export const DocLayout = ({ children, title, description }: DocLayoutProps) => {
 					</div>
 
 					<div className="flex items-center gap-3">
+						<Link
+							href="/help"
+							className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline"
+						>
+							Help center
+						</Link>
 						<ModeToggle />
 					</div>
 				</header>

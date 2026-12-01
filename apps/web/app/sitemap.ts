@@ -1,8 +1,10 @@
+import { getLanguageCodes } from "@workspace/shared/config/languages";
 import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
 import type { MetadataRoute } from "next";
 
 const PUBLIC_ROUTES = [
 	{ path: "/", priority: 1 },
+	{ path: "/help", priority: 0.8 },
 	{ path: "/docs", priority: 0.9 },
 	{ path: "/docs/introduction", priority: 0.8 },
 	{ path: "/docs/features", priority: 0.8 },
@@ -18,13 +20,21 @@ const PUBLIC_ROUTES = [
 	{ path: "/docs/contributing", priority: 0.5 },
 ] as const;
 
+const HELP_LOCALE_ROUTES = getLanguageCodes().map((locale) => ({
+	path: `/help/${locale}`,
+	priority: 0.7,
+}));
+
 export default function sitemap(): MetadataRoute.Sitemap {
 	const lastModified = new Date();
 
-	return PUBLIC_ROUTES.map(({ path, priority }) => ({
-		url: `${PUBLIC_APP_ORIGIN}${path}`,
-		lastModified,
-		changeFrequency: path === "/" ? "weekly" : "monthly",
-		priority,
-	}));
+	return [...PUBLIC_ROUTES, ...HELP_LOCALE_ROUTES].map(
+		({ path, priority }) => ({
+			url: `${PUBLIC_APP_ORIGIN}${path}`,
+			lastModified,
+			changeFrequency:
+				path === "/" || path.startsWith("/help") ? "weekly" : "monthly",
+			priority,
+		}),
+	);
 }

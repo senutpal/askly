@@ -1,0 +1,33 @@
+import type { HelpCenterCopy } from "../copy.types";
+
+export const te: HelpCenterCopy = {
+	helpCenter: "సహాయ కేంద్రం",
+	tagline: "ఈ సంస్థ ప్రచురించిన సహాయ కథనాలను చూడండి.",
+	description: "ఈ సంస్థ తన జ్ఞానాధారం నుండి ప్రచురించిన పబ్లిక్ సహాయ కథనాలను చదవండి.",
+	languageLabel: "భాష",
+	documentation: "పత్రాలు",
+	organizationIdLabel: "సంస్థ ID",
+	organizationIdPlaceholder: "org_...",
+	organizationIdHint: "విడ్జెట్ ఎంబెడ్ కోడ్‌లోని సంస్థ IDని ఉపయోగించండి.",
+	openHelpCenter: "సహాయ కేంద్రాన్ని తెరవండి",
+	invalidOrganizationId: "సరైన సంస్థ ID నమోదు చేయండి.",
+	articlesTitle: "సహాయ కథనాలు",
+	articlesDescription: "ఈ సంస్థ ప్రచురించిన పబ్లిక్ కథనాలు.",
+	articlesLabel: "కథనాలు",
+	noArticlesTitle: "ఇంకా పబ్లిక్ కథనాలు లేవు",
+	noArticlesDescription: "ఈ సంస్థ ఇంకా ఏ సహాయ కథనాన్ని ప్రచురించలేదు.",
+	unavailableTitle: "సహాయ కేంద్రం కనబడలేదు",
+	unavailableDescription: "సంస్థ ID ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
+	loadErrorTitle: "సహాయ కేంద్రాన్ని లోడ్ చేయలేకపోయాము",
+	loadErrorDescription: "కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.",
+	readArticle: "కథనాన్ని చదవండి",
+	backToHelpCenter: "అన్ని కథనాలకు తిరిగి వెళ్లండి",
+	updatedLabel: "నవీకరించబడింది",
+	truncatedNotice:
+		"ఈ కథనం పబ్లిక్ వీక్షణ కంటే పొడవుగా ఉంది. పూర్తి పత్రం కోసం సంస్థను సంప్రదించండి.",
+	hubLanguages: "అందుబాటులో ఉన్న భాషలు",
+	footerNote: "ఈ సంస్థ జ్ఞానాధారం నుండి ప్రచురించిన పబ్లిక్ సహాయ కథనాలు.",
+	loading: "లోడ్ అవుతోంది...",
+	emptyArticle: "ఈ కథనంలో ఇంకా చదవదగిన కంటెంట్ లేదు.",
+	moreArticlesNotice: "మొదటి 50 పబ్లిక్ కథనాలు చూపబడుతున్నాయి.",
+};

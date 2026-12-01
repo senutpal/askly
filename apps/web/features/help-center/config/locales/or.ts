@@ -1,0 +1,33 @@
+import type { HelpCenterCopy } from "../copy.types";
+
+export const or: HelpCenterCopy = {
+	helpCenter: "ସହାୟତା କେନ୍ଦ୍ର",
+	tagline: "ଏହି ସଂସ୍ଥା ପ୍ରକାଶିତ ସହାୟତା ପ୍ରବନ୍ଧଗୁଡ଼ିକ ଦେଖନ୍ତୁ।",
+	description: "ଏହି ସଂସ୍ଥା ତାହାର ଜ୍ଞାନ ଆଧାରରୁ ପ୍ରକାଶିତ ସାର୍ବଜନୀନ ସହାୟତା ପ୍ରବନ୍ଧ ପଢ଼ନ୍ତୁ।",
+	languageLabel: "ଭାଷା",
+	documentation: "ଦଲିଲଗୁଡ଼ିକ",
+	organizationIdLabel: "ସଂସ୍ଥା ଆଇଡି",
+	organizationIdPlaceholder: "org_...",
+	organizationIdHint: "ୱିଜେଟ୍ ଏମ୍ବେଡ୍ କୋଡ୍‌ରେ ଥିବା ସଂସ୍ଥା ଆଇଡି ବ୍ୟବହାର କରନ୍ତୁ।",
+	openHelpCenter: "ସହାୟତା କେନ୍ଦ୍ର ଖୋଲନ୍ତୁ",
+	invalidOrganizationId: "ଏକ ବୈଧ ସଂସ୍ଥା ଆଇଡି ପ୍ରବେଶ କରନ୍ତୁ।",
+	articlesTitle: "ସହାୟତା ପ୍ରବନ୍ଧ",
+	articlesDescription: "ଏହି ସଂସ୍ଥା ପ୍ରକାଶିତ ସାର୍ବଜନୀନ ପ୍ରବନ୍ଧ।",
+	articlesLabel: "ପ୍ରବନ୍ଧ",
+	noArticlesTitle: "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସାର୍ବଜନୀନ ପ୍ରବନ୍ଧ ନାହିଁ",
+	noArticlesDescription: "ଏହି ସଂସ୍ଥା ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସହାୟତା ପ୍ରବନ୍ଧ ପ୍ରକାଶ କରିନାହିଁ।",
+	unavailableTitle: "ସହାୟତା କେନ୍ଦ୍ର ମିଳିଲା ନାହିଁ",
+	unavailableDescription: "ସଂସ୍ଥା ଆଇଡି ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+	loadErrorTitle: "ସହାୟତା କେନ୍ଦ୍ର ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ",
+	loadErrorDescription: "କିଛି ସମୟ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+	readArticle: "ପ୍ରବନ୍ଧ ପଢ଼ନ୍ତୁ",
+	backToHelpCenter: "ସମସ୍ତ ପ୍ରବନ୍ଧକୁ ଫେରନ୍ତୁ",
+	updatedLabel: "ଅପଡେଟ୍ ହୋଇଛି",
+	truncatedNotice:
+		"ଏହି ପ୍ରବନ୍ଧ ସାର୍ବଜନୀନ ଦୃଶ୍ୟଠାରୁ ଲମ୍ବା। ସମ୍ପୂର୍ଣ୍ଣ ଦଲିଲ ପାଇଁ ସଂସ୍ଥା ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ।",
+	hubLanguages: "ଉପଲବ୍ଧ ଭାଷା",
+	footerNote: "ଏହି ସଂସ୍ଥାର ଜ୍ଞାନ ଆଧାରରୁ ପ୍ରକାଶିତ ସାର୍ବଜନୀନ ସହାୟତା ପ୍ରବନ୍ଧ।",
+	loading: "ଲୋଡ୍ ହେଉଛି...",
+	emptyArticle: "ଏହି ପ୍ରବନ୍ଧରେ ଏପର୍ଯ୍ୟନ୍ତ ପଢ଼ିବାଯୋଗ୍ୟ ବିଷୟବସ୍ତୁ ନାହିଁ।",
+	moreArticlesNotice: "ପ୍ରଥମ 50 ସାର୍ବଜନୀନ ପ୍ରବନ୍ଧ ଦେଖାଯାଉଛି।",
+};
