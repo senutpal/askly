@@ -3,6 +3,7 @@ import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components } from "../_generated/api";
 import { mutation, query } from "../_generated/server";
+import { recordAnalyticsConversation } from "../lib/analyticsStore";
 import { adjustConversationStats } from "../lib/conversationStats";
 import { ErrorCodes } from "../lib/errors";
 import { consumeRateLimit, RATE_LIMITS } from "../lib/rateLimit";
@@ -176,6 +177,7 @@ export const create = mutation({
 			organizationId,
 			to: "unresolved",
 		});
+		await recordAnalyticsConversation(ctx, organizationId, Date.now());
 
 		return conversationId;
 	},

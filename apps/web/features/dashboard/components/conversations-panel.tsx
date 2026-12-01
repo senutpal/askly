@@ -47,7 +47,7 @@ export const ConversationsPanel = () => {
 	const convex = useConvex();
 	const stats = useQuery(api.private.conversations.getStats);
 	const countLabel = (count: number | undefined) =>
-		count === undefined ? "" : ` (${count}${stats?.approximate ? "+" : ""})`;
+		count === undefined ? "" : ` (${count})`;
 
 	const handlePrefetch = useCallback(
 		(conv: (typeof conversations.results)[number]) => {

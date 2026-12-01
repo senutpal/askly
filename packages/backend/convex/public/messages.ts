@@ -4,7 +4,10 @@ import { ConvexError, v } from "convex/values";
 import { components, internal } from "../_generated/api";
 import { action, query } from "../_generated/server";
 import { chatFailureError } from "../lib/aiErrors";
-import { finalizeGroundedAnswer } from "../lib/answerCitations";
+import {
+	extractCitationsFromMessages,
+	finalizeGroundedAnswer,
+} from "../lib/answerCitations";
 import { ErrorCodes } from "../lib/errors";
 import { detectLanguage } from "../lib/languageDetection";
 import { markComplete, recordFailure } from "../lib/messageRequestLifecycle";
@@ -142,6 +145,8 @@ export const create = action({
 
 		let promptOrder: number | undefined;
 		let promptCreatedAt: number | undefined;
+		let answered = false;
+		let answeredDocuments: string[] = [];
 
 		try {
 			const { messageId, message } = await saveMessage(ctx, components.agent, {
@@ -197,6 +202,10 @@ export const create = action({
 					lastOutput,
 					result.savedMessages ?? [],
 				);
+				answered = true;
+				answeredDocuments = extractCitationsFromMessages(
+					result.savedMessages ?? [],
+				).map((citation) => citation.title);
 			}
 		} catch (error) {
 			try {
@@ -223,6 +232,17 @@ export const create = action({
 		}
 
 		await markComplete(ctx, args.threadId, idempotencyKey);
+
+		try {
+			await ctx.runMutation(internal.system.analytics.recordTurn, {
+				organizationId: conversation.organizationId,
+				prompt: args.prompt,
+				answered,
+				documents: answeredDocuments,
+			});
+		} catch (error) {
+			console.error("Failed to record analytics", error);
+		}
 
 		return null;
 	},

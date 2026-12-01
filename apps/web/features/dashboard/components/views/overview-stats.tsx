@@ -7,7 +7,6 @@ type OverviewStats = {
 	escalated: number;
 	resolved: number;
 	total: number;
-	approximate: boolean;
 };
 
 function StatCard({
@@ -44,12 +43,10 @@ function StatCard({
 export const OverviewStats = ({
 	stats,
 	efficiency,
-	approximateSuffix,
 	isLoading,
 }: {
 	stats: OverviewStats;
 	efficiency: number;
-	approximateSuffix: string;
 	isLoading: boolean;
 }) => (
 	<>
@@ -65,21 +62,21 @@ export const OverviewStats = ({
 				<div className="md:col-span-4">
 					<StatCard
 						label="Active Inquiries"
-						value={`${stats.unresolved}${approximateSuffix}`}
+						value={stats.unresolved}
 						icon={<MessageSquare className="h-4 w-4" />}
 					/>
 				</div>
 				<div className="md:col-span-4">
 					<StatCard
 						label="Resolution Rate"
-						value={`${stats.approximate ? "~" : ""}${efficiency}%`}
+						value={`${efficiency}%`}
 						icon={<Zap className="h-4 w-4" />}
 					/>
 				</div>
 				<div className="md:col-span-4">
 					<StatCard
 						label="Escalations"
-						value={`${stats.escalated}${approximateSuffix}`}
+						value={stats.escalated}
 						icon={<Users className="h-4 w-4" />}
 					/>
 				</div>

@@ -166,7 +166,6 @@ export const getStats = authedQuery({
 				escalated: stats.escalated,
 				resolved: stats.resolved,
 				total,
-				approximate: stats.approximate ?? false,
 			};
 		}
 
@@ -175,7 +174,6 @@ export const getStats = authedQuery({
 		return {
 			...counts,
 			total: counts.unresolved + counts.escalated + counts.resolved,
-			approximate: false,
 		};
 	},
 });

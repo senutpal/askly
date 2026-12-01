@@ -29,12 +29,10 @@ export const OverviewView = () => {
 		escalated: 0,
 		resolved: 0,
 		total: 0,
-		approximate: false,
 	};
 
 	const efficiency =
 		stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 0;
-	const approximateSuffix = stats.approximate ? "+" : "";
 
 	return (
 		<div className="min-h-screen w-full bg-background dark:bg-neutral-900 text-foreground selection:bg-primary/10 selection:text-primary">
@@ -43,7 +41,6 @@ export const OverviewView = () => {
 
 				<div className="grid gap-6 md:grid-cols-12 lg:gap-8">
 					<OverviewStats
-						approximateSuffix={approximateSuffix}
 						efficiency={efficiency}
 						isLoading={conversationStats === undefined}
 						stats={stats}

@@ -1,4 +1,5 @@
 import type { DatabaseReader, MutationCtx } from "../_generated/server";
+import { recordAnalyticsStatusChange } from "./analyticsStore";
 import { uniqueDoc } from "./uniqueDoc";
 
 const statuses = ["unresolved", "escalated", "resolved"] as const;
@@ -44,7 +45,7 @@ export const upsertConversationStats = async (
 	organizationId: string,
 	counts: ConversationCounts,
 ) => {
-	const fields = { ...counts, approximate: false, updatedAt: Date.now() };
+	const fields = { ...counts, updatedAt: Date.now() };
 	const existing = await uniqueDoc(
 		ctx.db
 			.query("conversationStats")
@@ -71,6 +72,14 @@ export const adjustConversationStats = async (
 ) => {
 	if (args.from === args.to) return;
 
+	const at = Date.now();
+	await recordAnalyticsStatusChange(ctx, {
+		organizationId: args.organizationId,
+		from: args.from,
+		to: args.to,
+		at,
+	});
+
 	const stats = await uniqueDoc(
 		ctx.db
 			.query("conversationStats")
@@ -95,7 +104,6 @@ export const adjustConversationStats = async (
 
 	await ctx.db.patch(stats._id, {
 		...changes,
-		approximate: false,
 		updatedAt: Date.now(),
 	});
 };

@@ -1,0 +1,16 @@
+import type { api } from "@workspace/backend/api";
+import type { FunctionReturnType } from "convex/server";
+
+export type AnalyticsOverview = FunctionReturnType<
+	typeof api.private.analytics.getOverview
+>;
+
+export type AnalyticsSeriesPoint = AnalyticsOverview["series"][number];
+
+export type AnalyticsCounter = AnalyticsOverview["topIntents"][number];
+
+export type AnalyticsTotals = AnalyticsOverview["totals"];
+
+export type AnalyticsRangeDays = 7 | 30 | 90;
+
+export type AnalyticsMetricKey = keyof AnalyticsTotals;

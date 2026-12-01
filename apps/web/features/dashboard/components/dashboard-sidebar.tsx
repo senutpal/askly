@@ -20,6 +20,7 @@ import {
 import { useConvex } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache/hooks";
 import {
+	BarChart3,
 	Blocks,
 	Brain,
 	ChevronRight,
@@ -75,6 +76,11 @@ export const DashboardSidebar = () => {
 					query: api.private.aiSettings.get,
 					args: {},
 				});
+			} else if (url === "/analytics") {
+				convex.prewarmQuery({
+					query: api.private.analytics.getOverview,
+					args: { days: 30 },
+				});
 			} else if (url === "/") {
 				convex.prewarmQuery({
 					query: api.private.conversations.getMany,
@@ -101,6 +107,11 @@ export const DashboardSidebar = () => {
 					url: "/",
 					icon: LayoutDashboard,
 				},
+				{
+					title: "Analytics",
+					url: "/analytics",
+					icon: BarChart3,
+				},
 			],
 		},
 		{
@@ -114,7 +125,7 @@ export const DashboardSidebar = () => {
 						escalatedStats === undefined
 							? undefined
 							: escalatedCount > 0
-								? `${escalatedCount}${escalatedStats.approximate ? "+" : ""}`
+								? `${escalatedCount}`
 								: undefined,
 				},
 				{

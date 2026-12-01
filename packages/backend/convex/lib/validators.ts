@@ -97,7 +97,6 @@ export const conversationStatsValidator = v.object({
 	escalated: v.number(),
 	resolved: v.number(),
 	total: v.number(),
-	approximate: v.boolean(),
 });
 
 export const pluginServiceValidator = v.union(
