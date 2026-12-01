@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { auditEventFields } from "./lib/audit";
 import {
 	aiSettingsFields,
 	contactSessionFields,
@@ -149,4 +150,8 @@ export default defineSchema({
 	})
 		.index("by_token", ["token"])
 		.index("by_expires_at", ["expiresAt"]),
+
+	auditEvents: defineTable(auditEventFields).index("by_organization_id", [
+		"organizationId",
+	]),
 });
