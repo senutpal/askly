@@ -12,8 +12,10 @@ import {
 	pluginServiceForProvider,
 	requiresReembed,
 } from "../../lib/aiProviders";
+import { auditActorValidator } from "../../lib/audit";
 import { ErrorCodes } from "../../lib/errors";
 import { aiSettingsDocValidator } from "../../lib/validators";
+import { record } from "../audit";
 
 export type ResolvedAiSettings = {
 	provider: AiProvider;
@@ -71,6 +73,7 @@ export const upsert = internalMutation({
 		embeddingModel: v.string(),
 		embeddingDimension: v.number(),
 		acknowledgeReembed: v.boolean(),
+		actor: v.optional(auditActorValidator),
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
@@ -124,6 +127,13 @@ export const upsert = internalMutation({
 			});
 		}
 
+		await record(ctx, {
+			organizationId: args.organizationId,
+			action: "aiSettings.save",
+			actor: args.actor ?? { subject: "system" },
+			target: args.provider,
+		});
+
 		return null;
 	},
 });
@@ -132,6 +142,7 @@ export const removeKey = internalMutation({
 	args: {
 		organizationId: v.string(),
 		provider: aiProviderValidator,
+		actor: v.optional(auditActorValidator),
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
@@ -171,6 +182,13 @@ export const removeKey = internalMutation({
 		if (plugin) {
 			await ctx.db.delete(plugin._id);
 		}
+
+		await record(ctx, {
+			organizationId: args.organizationId,
+			action: "aiSettings.removeKey",
+			actor: args.actor ?? { subject: "system" },
+			target: args.provider,
+		});
 
 		return null;
 	},
