@@ -10,6 +10,8 @@ import {
 } from "@workspace/ui";
 import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
+import type { AnswerRating } from "@/features/widget/hooks/use-widget-csat";
+import { WidgetCsatAnswer } from "./widget-csat-answer";
 
 interface Props {
 	from: "user" | "assistant";
@@ -17,6 +19,9 @@ interface Props {
 	citations?: AnswerCitation[];
 	isLoading?: boolean;
 	isSending?: boolean;
+	answerId?: string;
+	rating?: AnswerRating;
+	onRate?: (value: AnswerRating) => void;
 }
 
 export const WidgetChatMessage = ({
@@ -25,6 +30,9 @@ export const WidgetChatMessage = ({
 	citations = [],
 	isLoading = false,
 	isSending = false,
+	answerId,
+	rating,
+	onRate,
 }: Props) => {
 	const [copied, setCopied] = useState(false);
 
@@ -93,6 +101,9 @@ export const WidgetChatMessage = ({
 								<Copy className="size-3.5" />
 							)}
 						</Button>
+					)}
+					{answerId && !isLoading && onRate && (
+						<WidgetCsatAnswer onRate={onRate} value={rating} />
 					)}
 					<DiceBearAvatar
 						imageUrl="/logo.svg"

@@ -108,6 +108,7 @@ export const getOne = query({
 			_id: conversation._id,
 			status: conversation.status,
 			threadId: conversation.threadId,
+			...(conversation.handoffAt ? { handoffAt: conversation.handoffAt } : {}),
 		};
 	},
 });

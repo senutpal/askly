@@ -13,6 +13,7 @@ import {
 } from "../../lib/format";
 import type { AnalyticsRangeDays } from "../../types";
 import { AnalyticsBreakdown } from "../analytics-breakdown";
+import { AnalyticsCsat } from "../analytics-csat";
 import { AnalyticsHeader } from "../analytics-header";
 import { AnalyticsStats } from "../analytics-stats";
 import { AnalyticsTrend } from "../analytics-trend";
@@ -38,9 +39,10 @@ const AnalyticsSkeleton = () => (
 export const AnalyticsView = () => {
 	const [days, setDays] = useState<AnalyticsRangeDays>(DEFAULT_ANALYTICS_RANGE);
 	const overview = useQuery(api.private.analytics.getOverview, { days });
+	const csat = useQuery(api.private.csat.getOverview, { days });
 
 	const handleExport = () => {
-		if (overview) downloadAnalyticsCsv(overview);
+		if (overview) downloadAnalyticsCsv(overview, csat ?? null);
 	};
 
 	return (
@@ -73,6 +75,8 @@ export const AnalyticsView = () => {
 							totals={overview.totals}
 							previousTotals={overview.previousTotals}
 						/>
+
+						<AnalyticsCsat csat={csat ?? null} />
 
 						{hasAnalyticsActivity(overview.totals) ? null : (
 							<div className="rounded-2xl border border-dashed border-border/60 bg-muted/20 px-5 py-4 text-sm text-muted-foreground">

@@ -36,6 +36,7 @@ import {
 	getAuthorLabel,
 	getFirstResponseWait,
 } from "../../lib/message-meta";
+import { ConversationCsatBadge } from "../conversation-csat-badge";
 import { ConversationHeader } from "./conversation-header";
 import { MessageSkeletons } from "./conversation-skeleton";
 import { useConversationView } from "./use-conversation-view";
@@ -103,6 +104,8 @@ export const ConversationIdView = ({
 				status={conversation?.status}
 				waitMs={waitMs}
 			/>
+
+			<ConversationCsatBadge conversationId={conversationId} />
 
 			<AIConversation className="min-h-[calc(100vh-180px)] max-h-[calc(100vh-180px)]">
 				<AIConversationContent>

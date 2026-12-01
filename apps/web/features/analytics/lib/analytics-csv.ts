@@ -1,4 +1,4 @@
-import type { AnalyticsOverview } from "../types";
+import type { AnalyticsOverview, CsatOverview } from "../types";
 
 type CsvCell = string | number;
 
@@ -14,7 +14,10 @@ const escapeCell = (value: CsvCell) => {
 const isoDay = (timestamp: number) =>
 	new Date(timestamp).toISOString().slice(0, 10);
 
-export const buildAnalyticsCsv = (data: AnalyticsOverview) => {
+export const buildAnalyticsCsv = (
+	data: AnalyticsOverview,
+	csat: CsatOverview | null = null,
+) => {
 	const rows: CsvCell[][] = [
 		["Askly analytics export"],
 		["range_days", data.range.days],
@@ -50,6 +53,12 @@ export const buildAnalyticsCsv = (data: AnalyticsOverview) => {
 		[],
 		["Top documents", "Count"],
 		...data.topDocuments.map((item) => [item.label, item.count]),
+		[],
+		["Feedback", "Value"],
+		["Helpful answers", csat?.answerUp ?? 0],
+		["Unhelpful answers", csat?.answerDown ?? 0],
+		["Handoff ratings", csat?.handoffCount ?? 0],
+		["Handoff rating average", csat ? csat.handoffAverage.toFixed(2) : "0.00"],
 	];
 
 	return rows.map((row) => row.map(escapeCell).join(",")).join("\n");
@@ -58,8 +67,11 @@ export const buildAnalyticsCsv = (data: AnalyticsOverview) => {
 export const analyticsCsvFilename = (data: AnalyticsOverview) =>
 	`askly-analytics-${data.range.days}d-${isoDay(data.range.start)}.csv`;
 
-export const downloadAnalyticsCsv = (data: AnalyticsOverview) => {
-	const blob = new Blob([buildAnalyticsCsv(data)], {
+export const downloadAnalyticsCsv = (
+	data: AnalyticsOverview,
+	csat: CsatOverview | null = null,
+) => {
+	const blob = new Blob([buildAnalyticsCsv(data, csat)], {
 		type: "text/csv;charset=utf-8;",
 	});
 	const url = URL.createObjectURL(blob);
