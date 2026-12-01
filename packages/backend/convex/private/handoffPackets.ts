@@ -72,6 +72,7 @@ export const updateDraft = authedMutation({
 
 		await ctx.db.patch(packet._id, {
 			draftReply: args.draftReply,
+			draftEdited: true,
 			updatedAt: Date.now(),
 		});
 		return null;
@@ -98,6 +99,7 @@ export const regenerate = authedMutation({
 
 		await ctx.runMutation(internal.system.handoffPackets.generate, {
 			threadId: conversation.threadId,
+			force: true,
 		});
 		return null;
 	},

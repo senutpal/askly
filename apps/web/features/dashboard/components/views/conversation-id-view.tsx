@@ -108,7 +108,10 @@ export const ConversationIdView = ({
 
 			<ConversationCsatBadge conversationId={conversationId} />
 
-			<ConversationHandoffPacket conversationId={conversationId} />
+			<ConversationHandoffPacket
+				conversationId={conversationId}
+				status={conversation?.status}
+			/>
 
 			<AIConversation className="min-h-[calc(100vh-180px)] max-h-[calc(100vh-180px)]">
 				<AIConversationContent>

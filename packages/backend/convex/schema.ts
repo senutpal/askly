@@ -252,6 +252,7 @@ export default defineSchema({
 		intentLabel: v.string(),
 		citations: v.array(handoffCitationValidator),
 		draftReply: v.string(),
+		draftEdited: v.optional(v.boolean()),
 		createdAt: v.number(),
 		updatedAt: v.number(),
 	})

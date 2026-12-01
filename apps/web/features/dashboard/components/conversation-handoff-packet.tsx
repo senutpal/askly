@@ -18,17 +18,21 @@ import {
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache/hooks";
 import { FileTextIcon, RefreshCwIcon, SendIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 export const ConversationHandoffPacket = ({
 	conversationId,
+	status,
 }: {
 	conversationId: Id<"conversations">;
+	status?: "unresolved" | "escalated" | "resolved";
 }) => {
 	const packet = useQuery(api.private.handoffPackets.getForConversation, {
 		conversationId,
 	});
+
+	const dirtyRef = useRef(false);
 	const updateDraft = useMutation(api.private.handoffPackets.updateDraft);
 	const regenerate = useMutation(api.private.handoffPackets.regenerate);
 	const sendMessage = useMutation(api.private.messages.create);
@@ -38,9 +42,11 @@ export const ConversationHandoffPacket = ({
 	const [isSending, setIsSending] = useState(false);
 	const [isRegenerating, setIsRegenerating] = useState(false);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: sync draft only when packet identity or update changes
+	// biome-ignore lint/correctness/useExhaustiveDependencies: apply packet draft only when not dirty
 	useEffect(() => {
-		if (packet) setDraft(packet.draftReply);
+		if (packet && !dirtyRef.current) {
+			setDraft(packet.draftReply);
+		}
 	}, [packet?._id, packet?.updatedAt]);
 
 	if (!packet) return null;
@@ -49,6 +55,7 @@ export const ConversationHandoffPacket = ({
 		setIsSaving(true);
 		try {
 			await updateDraft({ conversationId, draftReply: draft });
+			dirtyRef.current = false;
 			toast.success("Draft saved");
 		} catch {
 			toast.error("Could not save draft");
@@ -61,6 +68,7 @@ export const ConversationHandoffPacket = ({
 		setIsSending(true);
 		try {
 			await updateDraft({ conversationId, draftReply: draft });
+			dirtyRef.current = false;
 			await sendMessage({ conversationId, prompt: draft });
 			toast.success("Draft sent");
 		} catch {
@@ -74,6 +82,7 @@ export const ConversationHandoffPacket = ({
 		setIsRegenerating(true);
 		try {
 			await regenerate({ conversationId });
+			dirtyRef.current = false;
 			toast.success("Handoff packet regenerated");
 		} catch {
 			toast.error("Could not regenerate packet");
@@ -133,11 +142,18 @@ export const ConversationHandoffPacket = ({
 				</Collapsible>
 
 				<div className="space-y-2">
-					<p className="text-xs font-medium text-muted-foreground">
+					<label
+						className="text-xs font-medium text-muted-foreground"
+						htmlFor="handoff-draft-reply"
+					>
 						Draft reply
-					</p>
+					</label>
 					<Textarea
-						onChange={(event) => setDraft(event.target.value)}
+						id="handoff-draft-reply"
+						onChange={(event) => {
+							setDraft(event.target.value);
+							dirtyRef.current = true;
+						}}
 						rows={6}
 						value={draft}
 					/>
@@ -155,6 +171,7 @@ export const ConversationHandoffPacket = ({
 								isSending ||
 								isSaving ||
 								isRegenerating ||
+								status === "resolved" ||
 								draft.trim().length === 0
 							}
 							onClick={handleSend}

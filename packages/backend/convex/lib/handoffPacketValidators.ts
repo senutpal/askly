@@ -19,6 +19,7 @@ export const handoffPacketValidator = v.object({
 	intentLabel: v.string(),
 	citations: v.array(handoffCitationValidator),
 	draftReply: v.string(),
+	draftEdited: v.optional(v.boolean()),
 	createdAt: v.number(),
 	updatedAt: v.number(),
 });
