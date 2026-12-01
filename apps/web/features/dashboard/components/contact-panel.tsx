@@ -195,6 +195,11 @@ export const ContactPanel = ({
 						value: contactSession.metadata.language,
 					},
 					{
+						label: "Current page",
+						value: contactSession.metadata.currentUrl ?? "Unknown",
+						className: "max-w-[60%] truncate text-right",
+					},
+					{
 						label: "Timezone",
 						value:
 							contactSession.metadata.timezoneOffset !== undefined
