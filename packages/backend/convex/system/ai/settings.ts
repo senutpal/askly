@@ -14,6 +14,7 @@ import {
 } from "../../lib/aiProviders";
 import { auditActorValidator } from "../../lib/audit";
 import { ErrorCodes } from "../../lib/errors";
+import { uniqueDoc } from "../../lib/uniqueDoc";
 import { aiSettingsDocValidator } from "../../lib/validators";
 import { record } from "../audit";
 
@@ -54,12 +55,13 @@ export const getForOrganization = internalQuery({
 	args: { organizationId: v.string() },
 	returns: v.union(aiSettingsDocValidator, v.null()),
 	handler: async (ctx, args) => {
-		return await ctx.db
-			.query("aiSettings")
-			.withIndex("by_organization_id", (q) =>
-				q.eq("organizationId", args.organizationId),
-			)
-			.unique();
+		return await uniqueDoc(
+			ctx.db
+				.query("aiSettings")
+				.withIndex("by_organization_id", (q) =>
+					q.eq("organizationId", args.organizationId),
+				),
+		);
 	},
 });
 
@@ -77,12 +79,13 @@ export const upsert = internalMutation({
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		const existing = await ctx.db
-			.query("aiSettings")
-			.withIndex("by_organization_id", (q) =>
-				q.eq("organizationId", args.organizationId),
-			)
-			.unique();
+		const existing = await uniqueDoc(
+			ctx.db
+				.query("aiSettings")
+				.withIndex("by_organization_id", (q) =>
+					q.eq("organizationId", args.organizationId),
+				),
+		);
 
 		const current = resolveAiSettings(existing);
 		const embedding: EmbeddingConfig = {
@@ -146,12 +149,13 @@ export const removeKey = internalMutation({
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		const settings = await ctx.db
-			.query("aiSettings")
-			.withIndex("by_organization_id", (q) =>
-				q.eq("organizationId", args.organizationId),
-			)
-			.unique();
+		const settings = await uniqueDoc(
+			ctx.db
+				.query("aiSettings")
+				.withIndex("by_organization_id", (q) =>
+					q.eq("organizationId", args.organizationId),
+				),
+		);
 
 		const current = resolveAiSettings(settings);
 
@@ -170,14 +174,15 @@ export const removeKey = internalMutation({
 			});
 		}
 
-		const plugin = await ctx.db
-			.query("plugins")
-			.withIndex("by_organization_id_and_service", (q) =>
-				q
-					.eq("organizationId", args.organizationId)
-					.eq("service", pluginServiceForProvider(args.provider)),
-			)
-			.unique();
+		const plugin = await uniqueDoc(
+			ctx.db
+				.query("plugins")
+				.withIndex("by_organization_id_and_service", (q) =>
+					q
+						.eq("organizationId", args.organizationId)
+						.eq("service", pluginServiceForProvider(args.provider)),
+				),
+		);
 
 		if (plugin) {
 			await ctx.db.delete(plugin._id);
@@ -201,12 +206,13 @@ export const setReembedRequired = internalMutation({
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		const existing = await ctx.db
-			.query("aiSettings")
-			.withIndex("by_organization_id", (q) =>
-				q.eq("organizationId", args.organizationId),
-			)
-			.unique();
+		const existing = await uniqueDoc(
+			ctx.db
+				.query("aiSettings")
+				.withIndex("by_organization_id", (q) =>
+					q.eq("organizationId", args.organizationId),
+				),
+		);
 
 		if (existing) {
 			await ctx.db.patch(existing._id, {

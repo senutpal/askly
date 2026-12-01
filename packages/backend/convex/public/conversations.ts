@@ -6,6 +6,7 @@ import { mutation, query } from "../_generated/server";
 import { adjustConversationStats } from "../lib/conversationStats";
 import { ErrorCodes } from "../lib/errors";
 import { consumeRateLimit, RATE_LIMITS } from "../lib/rateLimit";
+import { uniqueDoc } from "../lib/uniqueDoc";
 import {
 	paginationResultValidator,
 	publicConversationListItemValidator,
@@ -132,12 +133,13 @@ export const create = mutation({
 			windowMs: RATE_LIMITS.conversationPerSession.windowMs,
 		});
 
-		const widgetSettings = await ctx.db
-			.query("widgetSettings")
-			.withIndex("by_organization_id", (q) =>
-				q.eq("organizationId", organizationId),
-			)
-			.unique();
+		const widgetSettings = await uniqueDoc(
+			ctx.db
+				.query("widgetSettings")
+				.withIndex("by_organization_id", (q) =>
+					q.eq("organizationId", organizationId),
+				),
+		);
 
 		const { threadId } = await supportAgent.createThread(ctx, {
 			userId: organizationId,

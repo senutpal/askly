@@ -1,4 +1,5 @@
 import type { DatabaseReader, MutationCtx } from "../_generated/server";
+import { uniqueDoc } from "./uniqueDoc";
 
 const statuses = ["unresolved", "escalated", "resolved"] as const;
 
@@ -44,12 +45,13 @@ export const upsertConversationStats = async (
 	counts: ConversationCounts,
 ) => {
 	const fields = { ...counts, approximate: false, updatedAt: Date.now() };
-	const existing = await ctx.db
-		.query("conversationStats")
-		.withIndex("by_organization_id", (q) =>
-			q.eq("organizationId", organizationId),
-		)
-		.unique();
+	const existing = await uniqueDoc(
+		ctx.db
+			.query("conversationStats")
+			.withIndex("by_organization_id", (q) =>
+				q.eq("organizationId", organizationId),
+			),
+	);
 
 	if (existing) {
 		await ctx.db.patch(existing._id, fields);
@@ -69,12 +71,13 @@ export const adjustConversationStats = async (
 ) => {
 	if (args.from === args.to) return;
 
-	const stats = await ctx.db
-		.query("conversationStats")
-		.withIndex("by_organization_id", (q) =>
-			q.eq("organizationId", args.organizationId),
-		)
-		.unique();
+	const stats = await uniqueDoc(
+		ctx.db
+			.query("conversationStats")
+			.withIndex("by_organization_id", (q) =>
+				q.eq("organizationId", args.organizationId),
+			),
+	);
 
 	if (!stats) {
 		const counts = await countConversations(ctx.db, args.organizationId);

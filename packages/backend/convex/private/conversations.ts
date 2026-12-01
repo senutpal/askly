@@ -8,6 +8,7 @@ import {
 } from "../lib/conversationStats";
 import { ErrorCodes } from "../lib/errors";
 import { authedMutation, authedQuery } from "../lib/functions";
+import { uniqueDoc } from "../lib/uniqueDoc";
 import {
 	conversationListItemValidator,
 	conversationStatsValidator,
@@ -149,10 +150,13 @@ export const getStats = authedQuery({
 	args: {},
 	returns: conversationStatsValidator,
 	handler: async (ctx) => {
-		const stats = await ctx.db
-			.query("conversationStats")
-			.withIndex("by_organization_id", (q) => q.eq("organizationId", ctx.orgId))
-			.unique();
+		const stats = await uniqueDoc(
+			ctx.db
+				.query("conversationStats")
+				.withIndex("by_organization_id", (q) =>
+					q.eq("organizationId", ctx.orgId),
+				),
+		);
 
 		if (stats) {
 			const total = stats.unresolved + stats.escalated + stats.resolved;

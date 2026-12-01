@@ -1,6 +1,7 @@
 import { ConvexError } from "convex/values";
 import type { MutationCtx } from "../_generated/server";
 import { ErrorCodes } from "./errors";
+import { uniqueDoc } from "./uniqueDoc";
 
 export type RateLimitRule = {
 	limit: number;
@@ -26,10 +27,9 @@ export async function consumeRateLimit(
 	rule: RateLimitRule,
 ): Promise<void> {
 	const now = Date.now();
-	const existing = await ctx.db
-		.query("rateLimits")
-		.withIndex("by_key", (q) => q.eq("key", key))
-		.unique();
+	const existing = await uniqueDoc(
+		ctx.db.query("rateLimits").withIndex("by_key", (q) => q.eq("key", key)),
+	);
 
 	if (!existing || now - existing.windowStart >= rule.windowMs) {
 		if (existing) {
@@ -70,10 +70,9 @@ export async function consumeRollingBudget(
 	rule: RateLimitRule,
 ): Promise<void> {
 	const now = Date.now();
-	const existing = await ctx.db
-		.query("rateLimits")
-		.withIndex("by_key", (q) => q.eq("key", key))
-		.unique();
+	const existing = await uniqueDoc(
+		ctx.db.query("rateLimits").withIndex("by_key", (q) => q.eq("key", key)),
+	);
 
 	if (!existing) {
 		await ctx.db.insert("rateLimits", { key, windowStart: now, count: 1 });

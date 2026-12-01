@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { auditActorFromIdentity } from "../lib/audit";
 import { ErrorCodes } from "../lib/errors";
 import { authedMutation, authedQuery } from "../lib/functions";
+import { uniqueDoc } from "../lib/uniqueDoc";
 import {
 	pluginServiceValidator,
 	pluginSummaryValidator,
@@ -14,12 +15,13 @@ export const remove = authedMutation({
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		const existingPlugin = await ctx.db
-			.query("plugins")
-			.withIndex("by_organization_id_and_service", (q) =>
-				q.eq("organizationId", ctx.orgId).eq("service", args.service),
-			)
-			.unique();
+		const existingPlugin = await uniqueDoc(
+			ctx.db
+				.query("plugins")
+				.withIndex("by_organization_id_and_service", (q) =>
+					q.eq("organizationId", ctx.orgId).eq("service", args.service),
+				),
+		);
 
 		if (!existingPlugin) {
 			throw new ConvexError({
@@ -46,12 +48,13 @@ export const getOne = authedQuery({
 	},
 	returns: v.union(pluginSummaryValidator, v.null()),
 	handler: async (ctx, args) => {
-		const plugin = await ctx.db
-			.query("plugins")
-			.withIndex("by_organization_id_and_service", (q) =>
-				q.eq("organizationId", ctx.orgId).eq("service", args.service),
-			)
-			.unique();
+		const plugin = await uniqueDoc(
+			ctx.db
+				.query("plugins")
+				.withIndex("by_organization_id_and_service", (q) =>
+					q.eq("organizationId", ctx.orgId).eq("service", args.service),
+				),
+		);
 
 		return plugin ? { service: plugin.service } : null;
 	},
