@@ -1,0 +1,40 @@
+services:
+  web:
+    image: node:22-bookworm
+    working_dir: /app
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile && pnpm --filter web build && pnpm --filter web start"
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+    environment:
+      NEXT_PUBLIC_CONVEX_URL: ${NEXT_PUBLIC_CONVEX_URL}
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      NEXT_PUBLIC_WIDGET_URL: ${NEXT_PUBLIC_WIDGET_URL:-http://localhost:3001}
+      ASKLY_DATA_REGION: ${ASKLY_DATA_REGION:-}
+    depends_on:
+      - widget
+
+  widget:
+    image: node:22-bookworm
+    working_dir: /app
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile && pnpm --filter widget build && pnpm --filter widget start"
+    ports:
+      - "3001:3001"
+    volumes:
+      - .:/app
+    environment:
+      NEXT_PUBLIC_CONVEX_URL: ${NEXT_PUBLIC_CONVEX_URL}
+      ASKLY_DATA_REGION: ${ASKLY_DATA_REGION:-}
+
+  embed:
+    image: node:22-bookworm
+    working_dir: /app
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile && pnpm --filter embed build && pnpm --filter embed exec vite preview --port 3002 --host 0.0.0.0"    ports:
+      - "3002:3002"
+    volumes:
+      - .:/app
+    environment:
+      VITE_WIDGET_URL: ${VITE_WIDGET_URL:-http://localhost:3001}

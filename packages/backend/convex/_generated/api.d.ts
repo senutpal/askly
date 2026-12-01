@@ -102,6 +102,7 @@ import type * as system_maintenance from "../system/maintenance.js";
 import type * as system_migrations from "../system/migrations.js";
 import type * as system_plugins from "../system/plugins.js";
 import type * as system_rateLimit from "../system/rateLimit.js";
+import type * as system_retention from "../system/retention.js";
 import type * as system_reembed from "../system/reembed.js";
 import type * as system_reembedWorker from "../system/reembedWorker.js";
 import type * as system_secrets from "../system/secrets.js";
@@ -218,6 +219,7 @@ declare const fullApi: ApiFromModules<{
   "system/migrations": typeof system_migrations;
   "system/plugins": typeof system_plugins;
   "system/rateLimit": typeof system_rateLimit;
+  "system/retention": typeof system_retention;
   "system/reembed": typeof system_reembed;
   "system/reembedWorker": typeof system_reembedWorker;
   "system/secrets": typeof system_secrets;

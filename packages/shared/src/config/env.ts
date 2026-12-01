@@ -11,10 +11,18 @@ export const webEnvSchema = z.object({
 		"NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
 	),
 	CLERK_SECRET_KEY: requiredString("CLERK_SECRET_KEY"),
+	ASKLY_DATA_REGION: z.string().optional(),
+	NEXT_PUBLIC_ASKLY_DATA_REGION: z.string().optional(),
+	DATA_REGION: z.string().optional(),
+	NEXT_PUBLIC_DATA_REGION: z.string().optional(),
 });
 
 export const widgetEnvSchema = z.object({
 	NEXT_PUBLIC_CONVEX_URL: publicUrl("NEXT_PUBLIC_CONVEX_URL"),
+	ASKLY_DATA_REGION: z.string().optional(),
+	NEXT_PUBLIC_ASKLY_DATA_REGION: z.string().optional(),
+	DATA_REGION: z.string().optional(),
+	NEXT_PUBLIC_DATA_REGION: z.string().optional(),
 });
 
 export const backendEnvSchema = z.object({
@@ -24,6 +32,11 @@ export const backendEnvSchema = z.object({
 		32,
 		"MASTER_KEY must be at least 32 characters",
 	),
+	ASKLY_DATA_REGION: z.string().optional(),
+	DATA_REGION: z.string().optional(),
+	ASKLY_RETENTION_CONVERSATIONS_DAYS: z.string().optional(),
+	ASKLY_RETENTION_ANALYTICS_DAYS: z.string().optional(),
+	ASKLY_RETENTION_MESSAGES_DAYS: z.string().optional(),
 });
 
 export type WebEnv = z.infer<typeof webEnvSchema>;
