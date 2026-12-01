@@ -1,0 +1,41 @@
+{
+	"language": "en",
+	"answerLanguage": "en",
+	"cases": [
+		{
+			"id": "en-invoice-due",
+			"query": "When is my invoice due and can I pay it online?",
+			"expectedDetectedLanguage": "en",
+			"expectedAnswerLanguage": "en",
+			"expectedMixed": false
+		},
+		{
+			"id": "en-refund-window",
+			"query": "What is the refund window for a cancelled course?",
+			"expectedDetectedLanguage": "en",
+			"expectedAnswerLanguage": "en",
+			"expectedMixed": false
+		},
+		{
+			"id": "en-admission-documents",
+			"query": "Which documents do I need to submit for admission?",
+			"expectedDetectedLanguage": "en",
+			"expectedAnswerLanguage": "en",
+			"expectedMixed": false
+		},
+		{
+			"id": "en-office-hours",
+			"query": "What are the office hours on public holidays?",
+			"expectedDetectedLanguage": "en",
+			"expectedAnswerLanguage": "en",
+			"expectedMixed": false
+		},
+		{
+			"id": "en-password-reset",
+			"query": "How do I reset my portal password?",
+			"expectedDetectedLanguage": "en",
+			"expectedAnswerLanguage": "en",
+			"expectedMixed": false
+		}
+	]
+}

@@ -1,0 +1,41 @@
+{
+	"language": "mr",
+	"answerLanguage": "mr",
+	"cases": [
+		{
+			"id": "mr-invoice-due",
+			"query": "माझे बिल कधी भरायचे आहे?",
+			"expectedDetectedLanguage": "mr",
+			"expectedAnswerLanguage": "mr",
+			"expectedMixed": false
+		},
+		{
+			"id": "mr-admission-documents",
+			"query": "प्रवेशासाठी कोणती कागदपत्रे लागतात?",
+			"expectedDetectedLanguage": "mr",
+			"expectedAnswerLanguage": "mr",
+			"expectedMixed": false
+		},
+		{
+			"id": "mr-scholarship-info",
+			"query": "मला शिष्यवृत्तीबद्दल माहिती पाहिजे.",
+			"expectedDetectedLanguage": "mr",
+			"expectedAnswerLanguage": "mr",
+			"expectedMixed": false
+		},
+		{
+			"id": "mr-password-reset",
+			"query": "पोर्टलचा पासवर्ड कसा रीसेट करू?",
+			"expectedDetectedLanguage": "mr",
+			"expectedAnswerLanguage": "mr",
+			"expectedMixed": false
+		},
+		{
+			"id": "mr-online-fees",
+			"query": "फी ऑनलाइन भरता येते का?",
+			"expectedDetectedLanguage": "mr",
+			"expectedAnswerLanguage": "mr",
+			"expectedMixed": false
+		}
+	]
+}

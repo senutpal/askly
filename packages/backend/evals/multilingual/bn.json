@@ -1,0 +1,41 @@
+{
+	"language": "bn",
+	"answerLanguage": "bn",
+	"cases": [
+		{
+			"id": "bn-invoice-due",
+			"query": "আমার ইনভয়েস কখন পরিশোধ করতে হবে?",
+			"expectedDetectedLanguage": "bn",
+			"expectedAnswerLanguage": "bn",
+			"expectedMixed": false
+		},
+		{
+			"id": "bn-admission-documents",
+			"query": "ভর্তির জন্য কোন নথি প্রয়োজন?",
+			"expectedDetectedLanguage": "bn",
+			"expectedAnswerLanguage": "bn",
+			"expectedMixed": false
+		},
+		{
+			"id": "bn-online-fees",
+			"query": "আমি কি অনলাইনে ফি দিতে পারি?",
+			"expectedDetectedLanguage": "bn",
+			"expectedAnswerLanguage": "bn",
+			"expectedMixed": false
+		},
+		{
+			"id": "bn-password-reset",
+			"query": "পোর্টালের পাসওয়ার্ড কীভাবে রিসেট করব?",
+			"expectedDetectedLanguage": "bn",
+			"expectedAnswerLanguage": "bn",
+			"expectedMixed": false
+		},
+		{
+			"id": "bn-office-hours",
+			"query": "অফিসের সময়সূচি কী?",
+			"expectedDetectedLanguage": "bn",
+			"expectedAnswerLanguage": "bn",
+			"expectedMixed": false
+		}
+	]
+}

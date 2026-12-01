@@ -1,0 +1,48 @@
+{
+	"language": "hinglish",
+	"answerLanguage": "hinglish",
+	"cases": [
+		{
+			"id": "hinglish-invoice-due",
+			"query": "Mera invoice kab tak bharna hai?",
+			"expectedDetectedLanguage": "hinglish",
+			"expectedAnswerLanguage": "hinglish",
+			"expectedMixed": true
+		},
+		{
+			"id": "hinglish-refund-documents",
+			"query": "Refund ke liye kaunse documents chahiye?",
+			"expectedDetectedLanguage": "hinglish",
+			"expectedAnswerLanguage": "hinglish",
+			"expectedMixed": true
+		},
+		{
+			"id": "hinglish-online-fees",
+			"query": "Kya main fees online jama kar sakta hoon?",
+			"expectedDetectedLanguage": "hinglish",
+			"expectedAnswerLanguage": "hinglish",
+			"expectedMixed": true
+		},
+		{
+			"id": "hinglish-password-reset",
+			"query": "Password reset kaise kare?",
+			"expectedDetectedLanguage": "hinglish",
+			"expectedAnswerLanguage": "hinglish",
+			"expectedMixed": true
+		},
+		{
+			"id": "hinglish-office-hours",
+			"query": "Office hours kya hain?",
+			"expectedDetectedLanguage": "hinglish",
+			"expectedAnswerLanguage": "hinglish",
+			"expectedMixed": true
+		},
+		{
+			"id": "hinglish-payment-failed",
+			"query": "Bhai, mera payment fail ho gaya, help karo",
+			"expectedDetectedLanguage": "hinglish",
+			"expectedAnswerLanguage": "hinglish",
+			"expectedMixed": true
+		}
+	]
+}

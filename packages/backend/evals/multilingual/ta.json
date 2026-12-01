@@ -1,0 +1,41 @@
+{
+	"language": "ta",
+	"answerLanguage": "ta",
+	"cases": [
+		{
+			"id": "ta-invoice-due",
+			"query": "என் விலைப்பட்டியல் எப்போது செலுத்த வேண்டும்?",
+			"expectedDetectedLanguage": "ta",
+			"expectedAnswerLanguage": "ta",
+			"expectedMixed": false
+		},
+		{
+			"id": "ta-scholarship-documents",
+			"query": "புலமைப்பரிசில் பெற எந்த ஆவணங்கள் தேவை?",
+			"expectedDetectedLanguage": "ta",
+			"expectedAnswerLanguage": "ta",
+			"expectedMixed": false
+		},
+		{
+			"id": "ta-online-fees",
+			"query": "பாடநெறி கட்டணத்தை ஆன்லைனில் செலுத்தலாமா?",
+			"expectedDetectedLanguage": "ta",
+			"expectedAnswerLanguage": "ta",
+			"expectedMixed": false
+		},
+		{
+			"id": "ta-password-reset",
+			"query": "என் கடவுச்சொல்லை எப்படி மீட்டமைக்கலாம்?",
+			"expectedDetectedLanguage": "ta",
+			"expectedAnswerLanguage": "ta",
+			"expectedMixed": false
+		},
+		{
+			"id": "ta-office-hours",
+			"query": "வேலை நேரம் என்ன?",
+			"expectedDetectedLanguage": "ta",
+			"expectedAnswerLanguage": "ta",
+			"expectedMixed": false
+		}
+	]
+}
