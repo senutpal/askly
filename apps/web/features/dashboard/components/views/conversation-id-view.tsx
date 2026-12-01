@@ -28,6 +28,7 @@ import {
 } from "@workspace/ui";
 import { MessageSquareIcon, MoreHorizontalIcon, Wand2Icon } from "lucide-react";
 import { ConversationStatusButton } from "../conversation-status-button";
+import { LanguageBadge } from "../language-badge";
 import { MessageSkeletons } from "./conversation-skeleton";
 import { useConversationView } from "./use-conversation-view";
 
@@ -67,15 +68,20 @@ export const ConversationIdView = ({
 				<Button size="sm" variant="ghost">
 					<MoreHorizontalIcon />
 				</Button>
-				{conversation ? (
-					<ConversationStatusButton
-						onclick={handleToggleStatus}
-						status={conversation.status}
-						disabled={isUpdatingStatus}
+				<div className="flex items-center gap-2">
+					<LanguageBadge
+						language={conversation?.contactSession.metadata?.language}
 					/>
-				) : (
-					<Skeleton className="h-8 w-24 rounded-full" />
-				)}
+					{conversation ? (
+						<ConversationStatusButton
+							onclick={handleToggleStatus}
+							status={conversation.status}
+							disabled={isUpdatingStatus}
+						/>
+					) : (
+						<Skeleton className="h-8 w-24 rounded-full" />
+					)}
+				</div>
 			</header>
 
 			<AIConversation className="min-h-[calc(100vh-180px)] max-h-[calc(100vh-180px)]">
