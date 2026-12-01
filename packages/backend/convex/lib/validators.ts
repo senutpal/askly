@@ -116,6 +116,7 @@ export const pluginDocValidator = v.object({
 	iv: v.string(),
 	authTag: v.string(),
 	keyVersion: v.optional(v.string()),
+	updatedAt: v.optional(v.number()),
 });
 
 export const pluginSummaryValidator = v.object({
@@ -193,6 +194,7 @@ export const widgetSettingsDocValidator = v.object({
 	greetMessage: v.string(),
 	defaultSuggestions: defaultSuggestionsValidator,
 	vapiSettings: vapiSettingsValidator,
+	updatedAt: v.optional(v.number()),
 });
 
 export const vapiCredentialsValidator = v.object({

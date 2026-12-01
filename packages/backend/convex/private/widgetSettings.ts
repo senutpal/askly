@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { auditActorFromIdentity } from "../lib/audit";
 import { authedMutation, authedQuery } from "../lib/functions";
+import { uniqueDoc } from "../lib/uniqueDoc";
 import {
 	defaultSuggestionsValidator,
 	vapiSettingsValidator,
@@ -16,16 +17,21 @@ export const upsert = authedMutation({
 	},
 	returns: v.union(widgetSettingsDocValidator, v.null()),
 	handler: async (ctx, args) => {
-		const existingWidgetSettings = await ctx.db
-			.query("widgetSettings")
-			.withIndex("by_organization_id", (q) => q.eq("organizationId", ctx.orgId))
-			.unique();
+		const updatedAt = Date.now();
+		const existingWidgetSettings = await uniqueDoc(
+			ctx.db
+				.query("widgetSettings")
+				.withIndex("by_organization_id", (q) =>
+					q.eq("organizationId", ctx.orgId),
+				),
+		);
 
 		if (existingWidgetSettings) {
 			await ctx.db.patch(existingWidgetSettings._id, {
 				greetMessage: args.greetMessage,
 				defaultSuggestions: args.defaultSuggestions,
 				vapiSettings: args.vapiSettings,
+				updatedAt,
 			});
 			await record(ctx, {
 				organizationId: ctx.orgId,
@@ -41,6 +47,7 @@ export const upsert = authedMutation({
 			greetMessage: args.greetMessage,
 			defaultSuggestions: args.defaultSuggestions,
 			vapiSettings: args.vapiSettings,
+			updatedAt,
 		});
 		await record(ctx, {
 			organizationId: ctx.orgId,
@@ -56,9 +63,12 @@ export const getOne = authedQuery({
 	args: {},
 	returns: v.union(widgetSettingsDocValidator, v.null()),
 	handler: async (ctx) => {
-		return await ctx.db
-			.query("widgetSettings")
-			.withIndex("by_organization_id", (q) => q.eq("organizationId", ctx.orgId))
-			.unique();
+		return await uniqueDoc(
+			ctx.db
+				.query("widgetSettings")
+				.withIndex("by_organization_id", (q) =>
+					q.eq("organizationId", ctx.orgId),
+				),
+		);
 	},
 });
