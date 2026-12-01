@@ -12,6 +12,7 @@ import {
 import { useAction, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useAtomValue, useSetAtom } from "jotai";
+import { Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -157,10 +158,26 @@ export default function WidgetChatScreen() {
 		() => toUIMessages(messages.results ?? []),
 		[messages.results],
 	);
+	const lastMessage = uiMessages.at(-1);
+	const isLastMessageLoading =
+		lastMessage?.role === "assistant" &&
+		!lastMessage.text.trim() &&
+		(lastMessage.status === "streaming" || lastMessage.status === "pending");
+	const showSuggestions =
+		conversation?.status !== "resolved" &&
+		!isSending &&
+		!isLastMessageLoading &&
+		lastMessage?.role === "assistant";
 
 	return (
 		<div className="flex h-full flex-col bg-white">
 			<WidgetChatHeader />
+			{conversation?.status === "escalated" && (
+				<output className="flex items-center gap-2 border-b border-amber-100 bg-amber-50 px-4 py-2 text-xs text-amber-800">
+					<Users className="size-4 shrink-0" />A team member has joined. Replies
+					may take a little longer.
+				</output>
+			)}
 			<AIConversation className="bg-white">
 				<AIConversationContent className="px-4 py-4 gap-y-6">
 					<InfiniteScrollTrigger
@@ -206,7 +223,7 @@ export default function WidgetChatScreen() {
 				</AIConversationContent>
 			</AIConversation>
 
-			{uiMessages.length === 1 && (
+			{showSuggestions && (
 				<AISuggestions className="flex w-full flex-col items-end p-4 gap-2">
 					{suggestions?.map((suggestion) => {
 						if (!suggestion) {
