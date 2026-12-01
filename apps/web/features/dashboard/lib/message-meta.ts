@@ -20,17 +20,15 @@ export const getFirstResponseWait = (messages: UIMessage[]): number | null => {
 	const ordered = [...messages].sort(
 		(a, b) => a._creationTime - b._creationTime,
 	);
-	const firstVisitorIndex = ordered.findIndex(
-		(message) => message.role === "user",
-	);
-	if (firstVisitorIndex === -1) return null;
+	const firstVisitor = ordered.find((message) => message.role === "user");
+	if (!firstVisitor) return null;
 
 	const firstReply = ordered
-		.slice(firstVisitorIndex + 1)
+		.filter((message) => message._creationTime > firstVisitor._creationTime)
 		.find((message) => message.role === "assistant");
 	if (!firstReply) return null;
 
-	return firstReply._creationTime - ordered[firstVisitorIndex]._creationTime;
+	return firstReply._creationTime - firstVisitor._creationTime;
 };
 
 export const formatWaitTime = (durationMs: number): string => {

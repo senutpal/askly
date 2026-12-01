@@ -37,7 +37,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback } from "react";
 import { statusFilterAtom } from "../atoms";
-import { LanguageBadge } from "../language-badge";
+import { LanguageBadge } from "./language-badge";
 
 export const ConversationsPanel = () => {
 	const statusFilter = useAtomValue(statusFilterAtom);

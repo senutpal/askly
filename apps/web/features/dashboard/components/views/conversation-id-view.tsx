@@ -15,6 +15,7 @@ import {
 	AIMessage,
 	AIMessageContent,
 	AIResponse,
+	Badge,
 	Button,
 	Empty,
 	EmptyDescription,
@@ -24,25 +25,17 @@ import {
 	Form,
 	FormField,
 	InfiniteScrollTrigger,
-	Skeleton,
-	Badge,
 } from "@workspace/ui";
 import { cn } from "@workspace/ui/lib/utils";
-import {
-	ClockIcon,
-	MessageSquareIcon,
-	MoreHorizontalIcon,
-	Wand2Icon,
-} from "lucide-react";
+import { MessageSquareIcon, MoreHorizontalIcon, Wand2Icon } from "lucide-react";
 import { useMemo } from "react";
+import { toast } from "sonner";
 import {
 	formatMessageTime,
-	formatWaitTime,
 	getAuthorLabel,
 	getFirstResponseWait,
 } from "../../lib/message-meta";
-import { ConversationStatusButton } from "../conversation-status-button";
-import { LanguageBadge } from "../language-badge";
+import { ConversationHeader } from "./conversation-header";
 import { MessageSkeletons } from "./conversation-skeleton";
 import { useConversationView } from "./use-conversation-view";
 
@@ -74,6 +67,23 @@ export const ConversationIdView = ({
 	);
 	const waitMs = getFirstResponseWait(uiMessages);
 
+	const handleCopyTranscript = async () => {
+		const transcript = uiMessages
+			.filter((message) => message.text.trim().length > 0)
+			.map(
+				(message) =>
+					`[${getAuthorLabel(message)}] ${formatMessageTime(message._creationTime)}\n${message.text}`,
+			)
+			.join("\n\n");
+
+		try {
+			await navigator.clipboard.writeText(transcript);
+			toast.success("Transcript copied");
+		} catch {
+			toast.error("Could not copy transcript");
+		}
+	};
+
 	if (conversation === null) {
 		return (
 			<div className="flex h-full items-center justify-center text-muted-foreground">
@@ -84,31 +94,14 @@ export const ConversationIdView = ({
 
 	return (
 		<div className="flex h-full flex-col bg-muted">
-			<header className="flex items-center justify-between border-b bg-background border-gray-200 dark:border-gray-700 p-2.5 ">
-				<Button size="sm" variant="ghost">
-					<MoreHorizontalIcon />
-				</Button>
-				<div className="flex items-center gap-2">
-					{waitMs !== null && (
-						<span className="hidden items-center gap-1 text-xs text-muted-foreground md:flex">
-							<ClockIcon className="size-3.5" aria-hidden="true" />
-							First reply in {formatWaitTime(waitMs)}
-						</span>
-					)}
-					<LanguageBadge
-						language={conversation?.contactSession.metadata?.language}
-					/>
-					{conversation ? (
-						<ConversationStatusButton
-							onclick={handleToggleStatus}
-							status={conversation.status}
-							disabled={isUpdatingStatus}
-						/>
-					) : (
-						<Skeleton className="h-8 w-24 rounded-full" />
-					)}
-				</div>
-			</header>
+			<ConversationHeader
+				isUpdatingStatus={isUpdatingStatus}
+				language={conversation?.contactSession.metadata?.language}
+				onCopyTranscript={handleCopyTranscript}
+				onToggleStatus={handleToggleStatus}
+				status={conversation?.status}
+				waitMs={waitMs}
+			/>
 
 			<AIConversation className="min-h-[calc(100vh-180px)] max-h-[calc(100vh-180px)]">
 				<AIConversationContent>
