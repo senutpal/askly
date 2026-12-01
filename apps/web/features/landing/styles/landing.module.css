@@ -8,6 +8,42 @@
 	--muted: #5e695c;
 	--line: #dce1d8;
 	--accent: #315331;
+	--mint: #c4e5a9;
+	--selection-ink: #183023;
+	--underline: #8d9c88;
+	--forest: #244120;
+	--sky-transparent: #f4f6f500;
+	--shade-0: #101d1400;
+	--shade-66: #101d14a8;
+	--shade-75: #101d14bf;
+	--shade-90: #101d14e6;
+	--preview-border: #d9e3d4;
+	--preview-surface: #f8faf7;
+	--preview-shadow: #101e1438;
+	--on-dark: #f6f8f1;
+	--focus-on-dark: #bee1a7;
+	--on-dark-muted: #e1e9dc;
+	--underline-on-dark: #b6c4ad;
+	--stage-surface: #f8faf5;
+	--stage-shadow: #0d18124a;
+	--stage-ring: #eaf3e170;
+	--tab-line: #dce8d533;
+	--tab-text: #e6eee2;
+	--tab-selected: #d3f0be1a;
+	--tab-active: #d3f0be38;
+	--tab-hover: #d3f0be28;
+	--tab-number: #c8dabd;
+	--bubble: #e7ede2;
+	--agent-rule: #c9d7c1;
+	--step-line: #e7f2e044;
+	--step-active: #d3f0be1e;
+	--step-hover: #d3f0be12;
+	--on-dark-open: #d4edc1;
+	--step-number: #c5d6bc;
+	--footer-line: #e4ecdb52;
+	--footer-text: #e5efde;
+	--footer-brand: #f7fbf4;
+	--white: #fff;
 	--ease: cubic-bezier(0.22, 1, 0.36, 1);
 	position: relative;
 	isolation: isolate;
@@ -53,8 +89,8 @@
 }
 
 .page ::selection {
-	background: #c4e5a9;
-	color: #183023;
+	background: var(--mint);
+	color: var(--selection-ink);
 }
 
 .page [hidden] {
@@ -227,7 +263,7 @@ a:hover > .arrow {
 	font-size: 14px;
 	font-weight: 500;
 	text-decoration: underline;
-	text-decoration-color: #8d9c88;
+	text-decoration-color: var(--underline);
 	text-underline-offset: 4px;
 	transition: text-decoration-color 160ms var(--ease);
 }
@@ -282,7 +318,7 @@ a:hover > .arrow {
 }
 
 .landscapeTile + .landscapeTile {
-	background: #244120;
+	background: var(--forest);
 }
 
 .landscapeImage {
@@ -309,13 +345,17 @@ a:hover > .arrow {
 	position: absolute;
 	inset: 0;
 	background:
-		linear-gradient(to bottom, var(--sky), #f4f6f500 clamp(86px, 10vw, 150px)),
 		linear-gradient(
 			to bottom,
-			#101d1400 var(--shade-start),
-			#101d14a8 var(--shade-mid),
-			#101d14bf 73%,
-			#101d14e6 100%
+			var(--sky),
+			var(--sky-transparent) clamp(86px, 10vw, 150px)
+		),
+		linear-gradient(
+			to bottom,
+			var(--shade-0) var(--shade-start),
+			var(--shade-66) var(--shade-mid),
+			var(--shade-75) 73%,
+			var(--shade-90) 100%
 		);
 	content: "";
 }
@@ -324,10 +364,10 @@ a:hover > .arrow {
 	width: min(100% - 2 * var(--hero-gutter), 1000px);
 	margin: clamp(54px, 4.8vw, 86px) auto 0;
 	overflow: clip;
-	border: 3px solid #d9e3d4;
+	border: 3px solid var(--preview-border);
 	border-radius: 5px;
-	background: #f8faf7;
-	box-shadow: 0 12px 34px #101e1438;
+	background: var(--preview-surface);
+	box-shadow: 0 12px 34px var(--preview-shadow);
 }
 
 .dashboardImage {
@@ -337,7 +377,7 @@ a:hover > .arrow {
 
 .demoSection {
 	padding-block: clamp(36px, 6vw, 84px) clamp(76px, 12vw, 168px);
-	color: #f6f8f1;
+	color: var(--on-dark);
 }
 
 .demoLayout {
@@ -349,7 +389,7 @@ a:hover > .arrow {
 
 .demoSection :focus-visible,
 .setupSection :focus-visible {
-	outline-color: #bee1a7;
+	outline-color: var(--focus-on-dark);
 }
 
 .demoStage :focus-visible {
@@ -365,7 +405,7 @@ a:hover > .arrow {
 .demoIntro > p {
 	margin-top: 14px;
 	max-width: 32ch;
-	color: #e1e9dc;
+	color: var(--on-dark-muted);
 	font-size: 15px;
 }
 
@@ -379,24 +419,24 @@ a:hover > .arrow {
 .demoFeatures,
 .setupCopy .inlineLink {
 	color: inherit;
-	text-decoration-color: #b6c4ad;
+	text-decoration-color: var(--underline-on-dark);
 }
 
 .demoStage {
 	grid-area: 1 / 2 / 3;
 	min-width: 0;
 	border-radius: 12px;
-	background: #f8faf5;
+	background: var(--stage-surface);
 	color: var(--ink);
 	box-shadow:
-		0 16px 50px #0d18124a,
-		0 0 0 1px #eaf3e170;
+		0 16px 50px var(--stage-shadow),
+		0 0 0 1px var(--stage-ring);
 }
 
 .demoTabs {
 	display: grid;
 	margin-top: 26px;
-	border-top: 1px solid #dce8d533;
+	border-top: 1px solid var(--tab-line);
 }
 
 .demoTabs button {
@@ -408,9 +448,9 @@ a:hover > .arrow {
 	min-height: 50px;
 	padding: 0 12px;
 	border: 0;
-	border-bottom: 1px solid #dce8d533;
+	border-bottom: 1px solid var(--tab-line);
 	background: transparent;
-	color: #e6eee2;
+	color: var(--tab-text);
 	text-align: left;
 	font-size: 14px;
 	font-weight: 520;
@@ -423,7 +463,7 @@ a:hover > .arrow {
 	position: absolute;
 	inset: 0 auto 0 0;
 	width: 2px;
-	background: #c4e5a9;
+	background: var(--mint);
 	content: "";
 	opacity: 0;
 	transform: scaleY(0.42);
@@ -433,8 +473,8 @@ a:hover > .arrow {
 }
 
 .demoTabs button[aria-selected="true"] {
-	background: #d3f0be1a;
-	color: #fff;
+	background: var(--tab-selected);
+	color: var(--white);
 }
 
 .demoTabs button[aria-selected="true"]::before {
@@ -447,11 +487,11 @@ a:hover > .arrow {
 }
 
 .demoTabs button:active {
-	background: #d3f0be38;
+	background: var(--tab-active);
 }
 
 .demoTabNumber {
-	color: #c8dabd;
+	color: var(--tab-number);
 	font-size: 11px;
 	font-variant-numeric: tabular-nums;
 }
@@ -525,7 +565,7 @@ a:hover > .arrow {
 .customerMessage {
 	padding: 8px 12px;
 	border-radius: 8px 8px 2px 8px;
-	background: #e7ede2;
+	background: var(--bubble);
 	font-size: 14px;
 	text-align: left;
 }
@@ -533,7 +573,7 @@ a:hover > .arrow {
 .agentTurn {
 	margin-top: 17px;
 	padding-left: 12px;
-	border-left: 2px solid #c9d7c1;
+	border-left: 2px solid var(--agent-rule);
 }
 
 .agentMessage {
@@ -607,7 +647,7 @@ a:hover > .arrow {
 
 .setupSection {
 	padding-block: clamp(50px, 8vw, 106px) clamp(68px, 10vw, 138px);
-	color: #f6f8f1;
+	color: var(--on-dark);
 }
 
 .setupLayout {
@@ -626,11 +666,11 @@ a:hover > .arrow {
 }
 
 .setupSteps {
-	border-top: 1px solid #e7f2e044;
+	border-top: 1px solid var(--step-line);
 }
 
 .setupSteps details {
-	border-bottom: 1px solid #e7f2e044;
+	border-bottom: 1px solid var(--step-line);
 }
 
 .setupSteps summary {
@@ -657,15 +697,15 @@ a:hover > .arrow {
 }
 
 .setupSteps summary:active {
-	background: #d3f0be1e;
+	background: var(--step-active);
 }
 
 .setupSteps details[open] summary {
-	color: #d4edc1;
+	color: var(--on-dark-open);
 }
 
 .stepNumber {
-	color: #c5d6bc;
+	color: var(--step-number);
 	font-size: 11px;
 	font-variant-numeric: tabular-nums;
 }
@@ -700,7 +740,7 @@ a:hover > .arrow {
 .setupSteps p {
 	max-width: 43ch;
 	padding: 0 22px 18px 40px;
-	color: #e1e9dc;
+	color: var(--on-dark-muted);
 	font-size: 14px;
 }
 
@@ -709,7 +749,7 @@ a:hover > .arrow {
 }
 
 .siteFooter :focus-visible {
-	outline-color: #bee1a7;
+	outline-color: var(--focus-on-dark);
 }
 
 .footerRow {
@@ -717,13 +757,13 @@ a:hover > .arrow {
 	align-items: center;
 	gap: 16px;
 	min-height: 80px;
-	border-top: 1px solid #e4ecdb52;
-	color: #e5efde;
+	border-top: 1px solid var(--footer-line);
+	color: var(--footer-text);
 	font-size: 13px;
 }
 
 .footerRow .brand {
-	color: #f7fbf4;
+	color: var(--footer-brand);
 	font-size: 14px;
 }
 
@@ -833,7 +873,7 @@ a:hover > .arrow {
 		margin: 0;
 		overflow: auto;
 		overscroll-behavior: contain;
-		background: #fff;
+		background: var(--white);
 		z-index: 20;
 	}
 
@@ -943,7 +983,7 @@ a:hover > .arrow {
 	}
 
 	.demoTabs button:nth-child(odd) {
-		border-right: 1px solid #dce8d533;
+		border-right: 1px solid var(--tab-line);
 	}
 
 	.demoFeatures {
@@ -988,7 +1028,7 @@ a:hover > .arrow {
 
 @media (hover: hover) {
 	.demoTabs button:hover {
-		background: #d3f0be28;
+		background: var(--tab-hover);
 	}
 
 	.demoTabs button:hover .arrow {
@@ -996,8 +1036,8 @@ a:hover > .arrow {
 	}
 
 	.setupSteps summary:hover {
-		color: #d4edc1;
-		background: #d3f0be12;
+		color: var(--on-dark-open);
+		background: var(--step-hover);
 	}
 }
 
