@@ -22,6 +22,10 @@ export const escalateConversation = createTool({
 				content: "Conversation Escalated to a human operator",
 			},
 		});
+
+		await ctx.runMutation(internal.system.handoffPackets.generate, {
+			threadId: ctx.threadId,
+		});
 		return "Conversation Escalated";
 	},
 });
