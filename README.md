@@ -66,6 +66,7 @@ packages/
 
 ## contributing
 
+- [Askly Evals](docs/evals.md) — golden sets, the offline scoring CLI, and the static CI gate.
 - [Code budget](docs/code-budget.md) — the 300-line soft limit, the allowlist, and the Q-11 guard.
 - [Shared package](docs/shared-package.md) — what `@workspace/shared` owns and what stays app-local.
 - [shadcn generation target](docs/shadcn-generation-target.md) — alias resolution and where generators write files.

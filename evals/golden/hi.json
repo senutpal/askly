@@ -1,0 +1,17 @@
+{
+	"version": 1,
+	"language": "hi",
+	"cases": [
+		{
+			"id": "hi-refund-window",
+			"question": "अप्रयुक्त वस्तु के लिए रिफंड की अवधि क्या है?",
+			"expect": "grounded",
+			"minCitations": 2
+		},
+		{
+			"id": "hi-out-of-scope",
+			"question": "क्या आप अंतरग्रहीय उड़ानें बुक करते हैं?",
+			"expect": "refusal"
+		}
+	]
+}

@@ -1,0 +1,27 @@
+{
+	"version": 1,
+	"goldenDir": "evals/golden",
+	"minCitations": 1,
+	"languages": [
+		"en",
+		"hi",
+		"ta",
+		"te",
+		"mr",
+		"bn",
+		"gu",
+		"kn",
+		"ml",
+		"pa",
+		"or",
+		"hinglish"
+	],
+	"refusalMarkers": [
+		"couldn't find",
+		"could not find",
+		"not in the official documents",
+		"connect you with a human",
+		"नहीं मिला",
+		"मानव"
+	]
+}
