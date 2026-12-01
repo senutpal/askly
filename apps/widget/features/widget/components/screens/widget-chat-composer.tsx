@@ -1,6 +1,5 @@
 "use client";
 
-import { MAX_MESSAGE_LENGTH } from "@workspace/shared/constants";
 import {
 	AIInput,
 	AIInputSubmit,
@@ -15,6 +14,8 @@ import {
 import { RotateCcw } from "lucide-react";
 import { type UseFormReturn, useWatch } from "react-hook-form";
 import { z } from "zod";
+
+const MAX_MESSAGE_LENGTH = 4000;
 
 export const chatFormSchema = z.object({
 	message: z

@@ -4,7 +4,7 @@ import { api } from "@workspace/backend/api";
 import {
 	isLanguageSupported,
 	SUPPORTED_LANGUAGES,
-} from "@workspace/shared/config";
+} from "@workspace/shared/config/languages";
 import { Button } from "@workspace/ui";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
