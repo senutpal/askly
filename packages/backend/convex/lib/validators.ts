@@ -1,5 +1,6 @@
 import { type Infer, v } from "convex/values";
 import { aiProviderValidator, embeddingProviderValidator } from "./aiProviders";
+import { whatsAppCredentialsValidator } from "./whatsappValidators";
 
 export const conversationStatusValidator = v.union(
 	v.literal("unresolved"),
@@ -106,6 +107,7 @@ export const pluginServiceValidator = v.union(
 	v.literal("google-ai"),
 	v.literal("openai"),
 	v.literal("anthropic"),
+	v.literal("whatsapp"),
 );
 
 export const pluginDocValidator = v.object({
@@ -205,7 +207,11 @@ export const vapiCredentialsValidator = v.object({
 
 export type VapiCredentials = Infer<typeof vapiCredentialsValidator>;
 
-export const secretValidator = v.union(v.string(), vapiCredentialsValidator);
+export const secretValidator = v.union(
+	v.string(),
+	vapiCredentialsValidator,
+	whatsAppCredentialsValidator,
+);
 
 export const isVapiCredentials = (value: unknown): value is VapiCredentials => {
 	if (typeof value !== "object" || value === null) {

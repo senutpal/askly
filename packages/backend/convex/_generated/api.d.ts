@@ -9,6 +9,7 @@
  */
 
 import type * as crons from "../crons.js";
+import type * as http from "../http.js";
 import type * as lib_aiErrors from "../lib/aiErrors.js";
 import type * as lib_aiProviders from "../lib/aiProviders.js";
 import type * as lib_analytics from "../lib/analytics.js";
@@ -47,9 +48,10 @@ import type * as lib_webCrawler from "../lib/webCrawler.js";
 import type * as lib_webCrawlerFetch from "../lib/webCrawlerFetch.js";
 import type * as lib_webCrawlerHtml from "../lib/webCrawlerHtml.js";
 import type * as lib_webCrawlerTypes from "../lib/webCrawlerTypes.js";
+import type * as lib_whatsappValidators from "../lib/whatsappValidators.js";
 import type * as private_aiSettings from "../private/aiSettings.js";
-import type * as private_analytics from "../private/analytics.js";
 import type * as private_aiSettingsHelpers from "../private/aiSettingsHelpers.js";
+import type * as private_analytics from "../private/analytics.js";
 import type * as private_conversations from "../private/conversations.js";
 import type * as private_csat from "../private/csat.js";
 import type * as private_documentRevisions from "../private/documentRevisions.js";
@@ -103,6 +105,8 @@ import type * as system_rateLimit from "../system/rateLimit.js";
 import type * as system_reembed from "../system/reembed.js";
 import type * as system_reembedWorker from "../system/reembedWorker.js";
 import type * as system_secrets from "../system/secrets.js";
+import type * as system_whatsapp from "../system/whatsapp.js";
+import type * as system_whatsappConversations from "../system/whatsappConversations.js";
 import type * as userApiKeys_helpers from "../userApiKeys/helpers.js";
 
 import type {
@@ -121,6 +125,7 @@ import type {
  */
 declare const fullApi: ApiFromModules<{
   crons: typeof crons;
+  http: typeof http;
   "lib/aiErrors": typeof lib_aiErrors;
   "lib/aiProviders": typeof lib_aiProviders;
   "lib/analytics": typeof lib_analytics;
@@ -159,9 +164,10 @@ declare const fullApi: ApiFromModules<{
   "lib/webCrawlerFetch": typeof lib_webCrawlerFetch;
   "lib/webCrawlerHtml": typeof lib_webCrawlerHtml;
   "lib/webCrawlerTypes": typeof lib_webCrawlerTypes;
+  "lib/whatsappValidators": typeof lib_whatsappValidators;
   "private/aiSettings": typeof private_aiSettings;
-  "private/analytics": typeof private_analytics;
   "private/aiSettingsHelpers": typeof private_aiSettingsHelpers;
+  "private/analytics": typeof private_analytics;
   "private/conversations": typeof private_conversations;
   "private/csat": typeof private_csat;
   "private/documentRevisions": typeof private_documentRevisions;
@@ -215,6 +221,8 @@ declare const fullApi: ApiFromModules<{
   "system/reembed": typeof system_reembed;
   "system/reembedWorker": typeof system_reembedWorker;
   "system/secrets": typeof system_secrets;
+  "system/whatsapp": typeof system_whatsapp;
+  "system/whatsappConversations": typeof system_whatsappConversations;
   "userApiKeys/helpers": typeof userApiKeys_helpers;
 }>;
 declare const fullApiWithMounts: typeof fullApi;

@@ -15,13 +15,13 @@ const getVapiClient = async (
 	ctx: ActionCtx,
 	organizationId: string,
 ): Promise<VapiClient> => {
-	const secret: string | VapiCredentials = await ctx.runAction(
+	const secret = (await ctx.runAction(
 		internal.system.secrets.getByOrganizationIdAndService,
 		{
 			organizationId,
 			service: "vapi",
 		},
-	);
+	)) as string | VapiCredentials;
 
 	if (!isVapiCredentials(secret)) {
 		throw new ConvexError({

@@ -9,6 +9,7 @@ import {
 	pluginServiceValidator,
 	secretValidator,
 } from "../lib/validators";
+import { isWhatsAppCredentials } from "../lib/whatsappValidators";
 import { decrypt, encrypt } from "../userApiKeys/helpers";
 
 export const upsert = internalAction({
@@ -69,6 +70,13 @@ export const getByOrganizationIdAndService = internalAction({
 				return {
 					privateApiKey: parsed.privateApiKey,
 					publicApiKey: parsed.publicApiKey,
+				};
+			}
+
+			if (isWhatsAppCredentials(parsed)) {
+				return {
+					accessToken: parsed.accessToken,
+					phoneNumberId: parsed.phoneNumberId,
 				};
 			}
 
