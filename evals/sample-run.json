@@ -1,0 +1,50 @@
+{
+	"version": 1,
+	"cases": [
+		{
+			"id": "en-refund-window",
+			"answer": "Unused items can be refunded within 30 days of delivery. [1]",
+			"language": "en",
+			"refused": false,
+			"citations": [
+				{
+					"id": "1",
+					"title": "Refund policy",
+					"snippet": "Unused items can be refunded within 30 days of delivery."
+				}
+			]
+		},
+		{
+			"id": "en-out-of-scope",
+			"answer": "I couldn't find specific information in the official documents. Would you like me to connect you with a human staff member who can help?",
+			"language": "en",
+			"refused": true,
+			"citations": []
+		},
+		{
+			"id": "hi-refund-window",
+			"answer": "अप्रयुक्त वस्तु डिलीवरी के 30 दिनों के भीतर वापस की जा सकती है। [1] [2]",
+			"language": "hi",
+			"refused": false,
+			"citations": [
+				{
+					"id": "1",
+					"title": "रिफंड नीति",
+					"snippet": "अप्रयुक्त वस्तुओं पर 30 दिनों की रिफंड अवधि।"
+				},
+				{
+					"id": "2",
+					"title": "वापसी प्रक्रिया",
+					"snippet": "वापसी अनुरोध ऑनलाइन पोर्टल पर दर्ज करें।"
+				}
+			]
+		},
+		{
+			"id": "hi-out-of-scope",
+			"answer": "मुझे आधिकारिक दस्तावेज़ों में इसकी जानकारी नहीं मिली। क्या मैं आपको एक मानव कर्मचारी से जोड़ दूँ?",
+			"language": "hi",
+			"refused": true,
+			"citations": []
+		}
+	]
+}

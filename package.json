@@ -11,6 +11,8 @@
 		"typecheck": "turbo typecheck",
 		"check": "pnpm lint && pnpm typecheck && pnpm check:comments",
 		"check:comments": "node scripts/check-comments.mjs",
+		"check:evals": "node scripts/evals/gate.mjs",
+		"eval": "node scripts/evals/askly-eval.mjs",
 		"check:audit": "node scripts/check-audit.mjs",
 		"check:agent-files": "node scripts/check-agent-files",
 		"check:positioning": "node scripts/check-positioning",

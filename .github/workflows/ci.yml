@@ -50,5 +50,8 @@ jobs:
       - name: Comments
         run: pnpm check:comments
 
+      - name: Eval gate
+        run: pnpm check:evals
+
       - name: File size
         run: pnpm check:file-size --ref origin/main

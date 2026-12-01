@@ -1,0 +1,16 @@
+{
+	"version": 1,
+	"language": "en",
+	"cases": [
+		{
+			"id": "en-refund-window",
+			"question": "What is the refund window for an unused item?",
+			"expect": "grounded"
+		},
+		{
+			"id": "en-out-of-scope",
+			"question": "Which interplanetary flights can I book?",
+			"expect": "refusal"
+		}
+	]
+}
