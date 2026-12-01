@@ -43,6 +43,9 @@ export const updateStatus = authedMutation({
 
 		await ctx.db.patch(args.conversationId, {
 			status: args.status,
+			...(args.status === "escalated"
+				? { handoffAt: conversation.handoffAt ?? Date.now() }
+				: {}),
 		});
 		await adjustConversationStats(ctx, {
 			organizationId: ctx.orgId,

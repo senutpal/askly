@@ -24,6 +24,11 @@ import {
 	widgetSettingsAtom,
 } from "@/features/widget";
 import {
+	type AnswerRating,
+	type HandoffRating,
+	useWidgetCsat,
+} from "@/features/widget/hooks/use-widget-csat";
+import {
 	type ChatFormValues,
 	chatFormSchema,
 	type FailedSend,
@@ -31,6 +36,7 @@ import {
 } from "./widget-chat-composer";
 import { WidgetChatHeader } from "./widget-chat-header";
 import { WidgetChatMessage } from "./widget-chat-message";
+import { WidgetCsatHandoff } from "./widget-csat-handoff";
 
 const newIdempotencyKey = () =>
 	globalThis.crypto?.randomUUID?.() ??
@@ -66,6 +72,10 @@ export default function WidgetChatScreen() {
 	const organizationId = useAtomValue(organizationIdAtom);
 	const contactSessionId = useAtomValue(
 		contactSessionIdAtomFamily(organizationId || ""),
+	);
+	const { ratings, onRateAnswer, onRateHandoff } = useWidgetCsat(
+		contactSessionId,
+		conversationId,
 	);
 
 	const suggestions = useMemo(() => {
@@ -149,6 +159,16 @@ export default function WidgetChatScreen() {
 	};
 
 	const onSubmit = (values: ChatFormValues) => sendMessage(values.message);
+	const handleRateAnswer = (answerId: string, value: AnswerRating) => {
+		void onRateAnswer(answerId, value).catch(() => {
+			setSendError("Your feedback couldn't be saved. Please try again.");
+		});
+	};
+	const handleRateHandoff = (value: HandoffRating) => {
+		void onRateHandoff(value).catch(() => {
+			setSendError("Your feedback couldn't be saved. Please try again.");
+		});
+	};
 	const onRetry = () => {
 		if (failedSend) {
 			void sendMessage(failedSend.text, failedSend.idempotencyKey);
@@ -214,16 +234,33 @@ export default function WidgetChatScreen() {
 
 						return (
 							<WidgetChatMessage
+								answerId={message.role === "assistant" ? message.id : undefined}
 								citations={getAnswerCitations(message.parts)}
 								from={message.role === "user" ? "user" : "assistant"}
 								isLoading={isLoading}
 								key={message.id}
+								onRate={
+									message.role === "assistant"
+										? (value) => handleRateAnswer(message.id, value)
+										: undefined
+								}
+								rating={
+									ratings?.answers.find((item) => item.answerId === message.id)
+										?.value
+								}
 								text={message.text}
 							/>
 						);
 					})}
 				</AIConversationContent>
 			</AIConversation>
+
+			{conversation?.status === "resolved" && conversation.handoffAt && (
+				<WidgetCsatHandoff
+					onRate={handleRateHandoff}
+					value={ratings?.handoff ?? null}
+				/>
+			)}
 
 			{showSuggestions && (
 				<AISuggestions className="flex w-full flex-col items-end p-4 gap-2">

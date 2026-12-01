@@ -62,6 +62,7 @@ export const conversationDocFields = {
 	contactSessionId: v.id("contactSessions"),
 	status: conversationStatusValidator,
 	lastMessage: v.optional(lastMessageValidator),
+	handoffAt: v.optional(v.number()),
 };
 
 export const conversationDocValidator = v.object(conversationDocFields);
@@ -90,6 +91,7 @@ export const publicConversationValidator = v.object({
 	_id: v.id("conversations"),
 	status: conversationStatusValidator,
 	threadId: v.string(),
+	handoffAt: v.optional(v.number()),
 });
 
 export const conversationStatsValidator = v.object({

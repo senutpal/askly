@@ -9,6 +9,10 @@ export type AnalyticsSeriesPoint = AnalyticsOverview["series"][number];
 
 export type AnalyticsCounter = AnalyticsOverview["topIntents"][number];
 
+export type CsatOverview = FunctionReturnType<
+	typeof api.private.csat.getOverview
+>;
+
 export type AnalyticsTotals = AnalyticsOverview["totals"];
 
 export type AnalyticsRangeDays = 7 | 30 | 90;

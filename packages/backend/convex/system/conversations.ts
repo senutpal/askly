@@ -35,7 +35,10 @@ export const escalate = internalMutation({
 
 		if (conversation.status === "escalated") return null;
 
-		await ctx.db.patch(conversation._id, { status: "escalated" });
+		await ctx.db.patch(conversation._id, {
+			status: "escalated",
+			handoffAt: conversation.handoffAt ?? Date.now(),
+		});
 		await adjustConversationStats(ctx, {
 			organizationId: conversation.organizationId,
 			from: conversation.status,

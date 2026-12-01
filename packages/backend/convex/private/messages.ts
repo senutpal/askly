@@ -67,7 +67,10 @@ export const create = authedMutation({
 		}
 
 		if (conversation.status === "unresolved") {
-			await ctx.db.patch(args.conversationId, { status: "escalated" });
+			await ctx.db.patch(args.conversationId, {
+				status: "escalated",
+				handoffAt: conversation.handoffAt ?? Date.now(),
+			});
 			await adjustConversationStats(ctx, {
 				organizationId: ctx.orgId,
 				from: "unresolved",

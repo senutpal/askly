@@ -1,6 +1,7 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { auditEventFields } from "./lib/audit";
+import { csatKindValidator, csatValueValidator } from "./lib/csatValidators";
 import { documentRevisionSourceTypeValidator } from "./lib/documentRevisionValidators";
 import { faqGapDigestItemValidator } from "./lib/faqGapValidators";
 import {
@@ -29,6 +30,7 @@ export default defineSchema({
 		contactSessionId: v.id("contactSessions"),
 		status: conversationStatusValidator,
 		lastMessage: v.optional(lastMessageValidator),
+		handoffAt: v.optional(v.number()),
 	})
 		.index("by_organization_id", ["organizationId"])
 		.index("by_contact_session_id", ["contactSessionId"])
@@ -54,6 +56,25 @@ export default defineSchema({
 		resolutions: v.number(),
 		updatedAt: v.number(),
 	}).index("by_organization_id_and_day", ["organizationId", "day"]),
+
+	csatRatings: defineTable({
+		organizationId: v.string(),
+		contactSessionId: v.id("contactSessions"),
+		conversationId: v.id("conversations"),
+		kind: csatKindValidator,
+		target: v.string(),
+		value: csatValueValidator,
+		day: v.number(),
+		createdAt: v.number(),
+		updatedAt: v.number(),
+	})
+		.index("by_organization_and_conversation_and_kind_and_target", [
+			"organizationId",
+			"conversationId",
+			"kind",
+			"target",
+		])
+		.index("by_organization_and_day", ["organizationId", "day"]),
 
 	analyticsCounters: defineTable({
 		organizationId: v.string(),
