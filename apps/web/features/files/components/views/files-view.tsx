@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuth } from "@clerk/nextjs";
 import { api } from "@workspace/backend/api";
 import type { PublicFile } from "@workspace/backend/types";
 import {
@@ -21,14 +22,17 @@ import {
 	useInfiniteScroll,
 } from "@workspace/ui";
 import { usePaginatedQuery } from "convex-helpers/react/cache/hooks";
-import { FileText, GlobeIcon, PlusIcon } from "lucide-react";
+import { BookOpenIcon, FileText, GlobeIcon, PlusIcon } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
+import { helpCenterPath } from "@/features/help-center/config/paths";
 import { DeleteFileDialog } from "../delete-file-dialog";
 import { FileRow } from "../file-row";
 import { UploadDialog } from "../upload-dialog";
 import { WebCrawlerDialog } from "../web-crawler-dialog";
 
 export const FilesView = () => {
+	const { orgId } = useAuth();
 	const files = usePaginatedQuery(
 		api.private.files.list,
 		{},
@@ -53,6 +57,9 @@ export const FilesView = () => {
 	const [crawlerDialogOpen, setCrawlerDialogOpen] = useState(false);
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 	const [selectedFile, setSelectedFile] = useState<PublicFile | null>(null);
+	const helpCenterHref = orgId
+		? helpCenterPath({ locale: "en", organizationId: orgId })
+		: "/help";
 
 	const handleDeleteClick = (file: PublicFile) => {
 		setSelectedFile(file);
@@ -96,7 +103,18 @@ export const FilesView = () => {
 								</p>
 							</div>
 
-							<div className="flex items-center gap-3">
+							<div className="flex flex-wrap items-center gap-3">
+								<Button
+									asChild
+									variant="outline"
+									size="lg"
+									className="h-12 rounded-xl border-border/50 bg-background/50 hover:bg-background"
+								>
+									<Link href={helpCenterHref}>
+										<BookOpenIcon className="mr-2 h-4 w-4" />
+										View public help center
+									</Link>
+								</Button>
 								<Button
 									variant="outline"
 									size="lg"

@@ -1,0 +1,33 @@
+import type { HelpCenterCopy } from "../copy.types";
+
+export const kn: HelpCenterCopy = {
+	helpCenter: "ಸಹಾಯ ಕೇಂದ್ರ",
+	tagline: "ಈ ಸಂಸ್ಥೆ ಪ್ರಕಟಿಸಿದ ಸಹಾಯ ಲೇಖನಗಳನ್ನು ನೋಡಿ.",
+	description: "ಈ ಸಂಸ್ಥೆ ತನ್ನ ಜ್ಞಾನಾಧಾರದಿಂದ ಪ್ರಕಟಿಸಿದ ಸಾರ್ವಜನಿಕ ಸಹಾಯ ಲೇಖನಗಳನ್ನು ಓದಿ.",
+	languageLabel: "ಭಾಷೆ",
+	documentation: "ದಾಖಲೆಗಳು",
+	organizationIdLabel: "ಸಂಸ್ಥೆ ಐಡಿ",
+	organizationIdPlaceholder: "org_...",
+	organizationIdHint: "ವಿಜೆಟ್ ಎಂಬೆಡ್ ಕೋಡ್‌ನಲ್ಲಿರುವ ಸಂಸ್ಥೆ ಐಡಿ ಬಳಸಿ.",
+	openHelpCenter: "ಸಹಾಯ ಕೇಂದ್ರ ತೆರೆಯಿರಿ",
+	invalidOrganizationId: "ಮಾನ್ಯ ಸಂಸ್ಥೆ ಐಡಿ ನಮೂದಿಸಿ.",
+	articlesTitle: "ಸಹಾಯ ಲೇಖನಗಳು",
+	articlesDescription: "ಈ ಸಂಸ್ಥೆ ಪ್ರಕಟಿಸಿದ ಸಾರ್ವಜನಿಕ ಲೇಖನಗಳು.",
+	articlesLabel: "ಲೇಖನಗಳು",
+	noArticlesTitle: "ಇನ್ನೂ ಸಾರ್ವಜನಿಕ ಲೇಖನಗಳಿಲ್ಲ",
+	noArticlesDescription: "ಈ ಸಂಸ್ಥೆ ಇನ್ನೂ ಯಾವುದೇ ಸಹಾಯ ಲೇಖನವನ್ನು ಪ್ರಕಟಿಸಿಲ್ಲ.",
+	unavailableTitle: "ಸಹಾಯ ಕೇಂದ್ರ ಕಂಡುಬಂದಿಲ್ಲ",
+	unavailableDescription: "ಸಂಸ್ಥೆ ಐಡಿ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+	loadErrorTitle: "ಸಹಾಯ ಕೇಂದ್ರವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ",
+	loadErrorDescription: "ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+	readArticle: "ಲೇಖನ ಓದಿ",
+	backToHelpCenter: "ಎಲ್ಲಾ ಲೇಖನಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
+	updatedLabel: "ನವೀಕರಿಸಲಾಗಿದೆ",
+	truncatedNotice:
+		"ಈ ಲೇಖನವು ಸಾರ್ವಜನಿಕ ವೀಕ್ಷಣೆಗಿಂತ ಉದ್ದವಾಗಿದೆ. ಪೂರ್ಣ ದಾಖಲೆಗಾಗಿ ಸಂಸ್ಥೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+	hubLanguages: "ಲಭ್ಯವಿರುವ ಭಾಷೆಗಳು",
+	footerNote: "ಈ ಸಂಸ್ಥೆಯ ಜ್ಞಾನಾಧಾರದಿಂದ ಪ್ರಕಟಿಸಿದ ಸಾರ್ವಜನಿಕ ಸಹಾಯ ಲೇಖನಗಳು.",
+	loading: "ಲೋಡ್ ಆಗುತ್ತಿದೆ...",
+	emptyArticle: "ಈ ಲೇಖನದಲ್ಲಿ ಇನ್ನೂ ಓದಬಹುದಾದ ವಿಷಯವಿಲ್ಲ.",
+	moreArticlesNotice: "ಮೊದಲ 50 ಸಾರ್ವಜನಿಕ ಲೇಖನಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+};

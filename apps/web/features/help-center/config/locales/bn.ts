@@ -1,0 +1,33 @@
+import type { HelpCenterCopy } from "../copy.types";
+
+export const bn: HelpCenterCopy = {
+	helpCenter: "সহায়তা কেন্দ্র",
+	tagline: "এই সংস্থার প্রকাশিত সহায়তা নিবন্ধগুলি দেখুন।",
+	description: "এই সংস্থা তার জ্ঞানভাণ্ডার থেকে প্রকাশিত সর্বজনীন সহায়তা নিবন্ধগুলি পড়ুন।",
+	languageLabel: "ভাষা",
+	documentation: "নথি",
+	organizationIdLabel: "সংস্থা আইডি",
+	organizationIdPlaceholder: "org_...",
+	organizationIdHint: "উইজেট এমবেড কোডে থাকা সংস্থা আইডি ব্যবহার করুন।",
+	openHelpCenter: "সহায়তা কেন্দ্র খুলুন",
+	invalidOrganizationId: "একটি বৈধ সংস্থা আইডি লিখুন।",
+	articlesTitle: "সহায়তা নিবন্ধ",
+	articlesDescription: "এই সংস্থার প্রকাশিত সর্বজনীন নিবন্ধ।",
+	articlesLabel: "নিবন্ধ",
+	noArticlesTitle: "এখনও কোনও সর্বজনীন নিবন্ধ নেই",
+	noArticlesDescription: "এই সংস্থা এখনও কোনও সহায়তা নিবন্ধ প্রকাশ করেনি।",
+	unavailableTitle: "সহায়তা কেন্দ্র পাওয়া যায়নি",
+	unavailableDescription: "সংস্থা আইডি পরীক্ষা করে আবার চেষ্টা করুন।",
+	loadErrorTitle: "সহায়তা কেন্দ্র লোড করা যায়নি",
+	loadErrorDescription: "কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+	readArticle: "নিবন্ধ পড়ুন",
+	backToHelpCenter: "সমস্ত নিবন্ধে ফিরে যান",
+	updatedLabel: "আপডেট করা হয়েছে",
+	truncatedNotice:
+		"এই নিবন্ধটি সর্বজনীন দৃশ্যের চেয়ে দীর্ঘ। সম্পূর্ণ নথির জন্য সংস্থার সাথে যোগাযোগ করুন।",
+	hubLanguages: "উপলব্ধ ভাষা",
+	footerNote: "এই সংস্থার জ্ঞানভাণ্ডার থেকে প্রকাশিত সর্বজনীন সহায়তা নিবন্ধ।",
+	loading: "লোড হচ্ছে...",
+	emptyArticle: "এই নিবন্ধে এখনও পাঠযোগ্য বিষয়বস্তু নেই।",
+	moreArticlesNotice: "প্রথম ৫০টি সর্বজনীন নিবন্ধ দেখানো হচ্ছে।",
+};
