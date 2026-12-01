@@ -4,19 +4,8 @@ import { api } from "@workspace/backend/api";
 import {
 	AIConversation,
 	AIConversationContent,
-	AIInput,
-	AIInputSubmit,
-	AIInputTextarea,
-	AIInputToolbar,
-	AIInputTools,
-	AIMessage,
-	AIMessageContent,
-	AIResponse,
 	AISuggestion,
 	AISuggestions,
-	DiceBearAvatar,
-	Form,
-	FormField,
 	InfiniteScrollTrigger,
 	useInfiniteScroll,
 } from "@workspace/ui";
@@ -25,7 +14,6 @@ import { ConvexError } from "convex/values";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import {
 	contactSessionIdAtomFamily,
 	conversationIdAtom,
@@ -33,14 +21,18 @@ import {
 	organizationIdAtom,
 	widgetSettingsAtom,
 } from "@/features/widget";
+import {
+	type ChatFormValues,
+	chatFormSchema,
+	type FailedSend,
+	WidgetChatComposer,
+} from "./widget-chat-composer";
 import { WidgetChatHeader } from "./widget-chat-header";
+import { WidgetChatMessage } from "./widget-chat-message";
 
-const formSchema = z.object({
-	message: z
-		.string()
-		.min(1, "Message is required")
-		.max(4000, "Message is too long"),
-});
+const newIdempotencyKey = () =>
+	globalThis.crypto?.randomUUID?.() ??
+	`${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 function getErrorMessage(error: unknown, fallback: string): string {
 	if (error instanceof ConvexError) {
@@ -61,6 +53,11 @@ function getErrorMessage(error: unknown, fallback: string): string {
 export default function WidgetChatScreen() {
 	const setErrorMessage = useSetAtom(errorMessageAtom);
 	const [sendError, setSendError] = useState<string | null>(null);
+	const [failedSend, setFailedSend] = useState<FailedSend | null>(null);
+	const [isSending, setIsSending] = useState(false);
+	const [optimistic, setOptimistic] = useState<{ id: string; text: string }[]>(
+		[],
+	);
 
 	const widgetSettings = useAtomValue(widgetSettingsAtom);
 	const conversationId = useAtomValue(conversationIdAtom);
@@ -105,8 +102,8 @@ export default function WidgetChatScreen() {
 			loadSize: 10,
 		});
 
-	const form = useForm<z.infer<typeof formSchema>>({
-		resolver: zodResolver(formSchema),
+	const form = useForm<ChatFormValues>({
+		resolver: zodResolver(chatFormSchema),
 		defaultValues: {
 			message: "",
 		},
@@ -114,16 +111,23 @@ export default function WidgetChatScreen() {
 	});
 
 	const createMessage = useAction(api.public.messages.create);
-	const onSubmit = async (values: z.infer<typeof formSchema>) => {
-		if (!conversation || !contactSessionId) {
+	const sendMessage = async (
+		text: string,
+		idempotencyKey = newIdempotencyKey(),
+	) => {
+		if (!conversation || !contactSessionId || isSending) {
 			return;
 		}
 		setSendError(null);
+		setFailedSend(null);
+		setIsSending(true);
+		setOptimistic((current) => [...current, { id: idempotencyKey, text }]);
 		try {
 			await createMessage({
 				threadId: conversation.threadId,
-				prompt: values.message,
+				prompt: text,
 				contactSessionId,
+				idempotencyKey,
 			});
 			form.reset();
 		} catch (error) {
@@ -132,9 +136,27 @@ export default function WidgetChatScreen() {
 				"Your message couldn't be sent. Please try again.",
 			);
 			setSendError(message);
+			setFailedSend({ text, idempotencyKey });
 			setErrorMessage(message);
+		} finally {
+			setIsSending(false);
+			setOptimistic((current) =>
+				current.filter((item) => item.id !== idempotencyKey),
+			);
 		}
 	};
+
+	const onSubmit = (values: ChatFormValues) => sendMessage(values.message);
+	const onRetry = () => {
+		if (failedSend) {
+			void sendMessage(failedSend.text, failedSend.idempotencyKey);
+		}
+	};
+
+	const uiMessages = useMemo(
+		() => toUIMessages(messages.results ?? []),
+		[messages.results],
+	);
 
 	return (
 		<div className="flex h-full flex-col bg-white">
@@ -147,63 +169,44 @@ export default function WidgetChatScreen() {
 						onLoadMore={handleLoadMore}
 						ref={topElementRef}
 					/>
-					{toUIMessages(messages.results ?? [])?.map((message) => {
+					{optimistic
+						.filter(
+							(item) =>
+								!uiMessages.some(
+									(real) => real.role === "user" && real.text === item.text,
+								),
+						)
+						.map((item) => (
+							<WidgetChatMessage
+								from="user"
+								isSending
+								key={item.id}
+								text={item.text}
+							/>
+						))}
+					{uiMessages.map((message) => {
 						const hasText = !!(message.text && message.text.trim().length > 0);
 						const isLoading =
 							message.role === "assistant" &&
 							!hasText &&
 							(message.status === "streaming" || message.status === "pending");
-						const shouldShow = hasText || isLoading;
-						if (!shouldShow) return null;
+						if (!hasText && !isLoading) {
+							return null;
+						}
 
 						return (
-							<AIMessage
+							<WidgetChatMessage
 								from={message.role === "user" ? "user" : "assistant"}
+								isLoading={isLoading}
 								key={message.id}
-								className="gap-3"
-							>
-								<AIMessageContent
-									className={
-										message.role === "user"
-											? "bg-black text-white rounded-2xl rounded-tr-sm px-4 py-2.5 shadow-sm text-[15px] leading-relaxed"
-											: "bg-gray-100 text-gray-900 rounded-2xl rounded-tl-sm px-4 py-2.5 text-[15px] leading-relaxed"
-									}
-								>
-									{isLoading ? (
-										// biome-ignore lint/a11y/useSemanticElements: role="status" is the correct live-region semantics for a typing indicator; <output> is for form results
-										<div
-											role="status"
-											aria-live="polite"
-											aria-label="Assistant is typing"
-											className="flex items-center gap-2 text-gray-500"
-										>
-											<div className="flex space-x-1">
-												<div className="w-1.5 h-1.5 bg-current rounded-full animate-bounce [animation-delay:-0.3s]" />
-												<div className="w-1.5 h-1.5 bg-current rounded-full animate-bounce [animation-delay:-0.15s]" />
-												<div className="w-1.5 h-1.5 bg-current rounded-full animate-bounce" />
-											</div>
-										</div>
-									) : (
-										<AIResponse>{message.text}</AIResponse>
-									)}
-								</AIMessageContent>
-								{message.role === "assistant" && (
-									<div className="mt-1">
-										<DiceBearAvatar
-											imageUrl="/logo.svg"
-											seed="assistant"
-											size={32}
-											className="h-8 w-8 rounded-full bg-gray-100 ring-2 ring-white"
-										/>
-									</div>
-								)}
-							</AIMessage>
+								text={message.text}
+							/>
 						);
 					})}
 				</AIConversationContent>
 			</AIConversation>
 
-			{toUIMessages(messages.results ?? [])?.length === 1 && (
+			{uiMessages.length === 1 && (
 				<AISuggestions className="flex w-full flex-col items-end p-4 gap-2">
 					{suggestions?.map((suggestion) => {
 						if (!suggestion) {
@@ -213,14 +216,10 @@ export default function WidgetChatScreen() {
 						return (
 							<AISuggestion
 								key={suggestion}
-								onClick={() => {
-									form.setValue("message", suggestion, {
-										shouldValidate: true,
-										shouldDirty: true,
-										shouldTouch: true,
-									});
-									form.handleSubmit(onSubmit)();
+								onClick={(text) => {
+									void sendMessage(text);
 								}}
+								disabled={isSending}
 								suggestion={suggestion}
 								className="bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 rounded-xl px-4 py-2 text-sm shadow-sm transition-all"
 							/>
@@ -228,69 +227,15 @@ export default function WidgetChatScreen() {
 					})}
 				</AISuggestions>
 			)}
-			<div className="p-4 bg-white/80 backdrop-blur-md border-t border-gray-100">
-				{sendError && (
-					<p
-						role="alert"
-						aria-live="polite"
-						className="mb-3 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600"
-					>
-						{sendError}
-					</p>
-				)}
-				<Form {...form}>
-					<AIInput
-						className="rounded-2xl border border-gray-200 bg-white shadow-lg shadow-black/5 focus-within:border-black/10 focus-within:ring-4 focus-within:ring-black/[0.03] transition-all overflow-hidden"
-						onSubmit={form.handleSubmit(onSubmit)}
-					>
-						<FormField
-							control={form.control}
-							disabled={conversation?.status === "resolved"}
-							name="message"
-							render={({ field }) => (
-								<AIInputTextarea
-									data-askly-composer
-									id="widget-message"
-									disabled={conversation?.status === "resolved"}
-									maxLength={4000}
-									onChange={field.onChange}
-									onKeyDown={(e) => {
-										if (e.key === "Enter" && !e.shiftKey) {
-											form.handleSubmit(onSubmit)();
-										}
-									}}
-									placeholder={
-										conversation?.status === "resolved"
-											? "This conversation has been resolved"
-											: "Type a message..."
-									}
-									value={field.value}
-									className="min-h-[44px] py-3 px-4 text-[15px] placeholder:text-gray-400"
-								/>
-							)}
-						/>
-						<AIInputToolbar className="pr-2 pb-2">
-							<AIInputTools
-								role="group"
-								aria-label="Message attachments"
-								className="text-gray-400 hover:text-gray-600"
-							/>
-							<AIInputSubmit
-								disabled={
-									conversation?.status === "resolved" || !form.formState.isValid
-								}
-								status="ready"
-								type="submit"
-								aria-label="Send message"
-								className="bg-black text-white hover:bg-gray-800 rounded-xl h-8 w-8 p-0 flex items-center justify-center transition-colors"
-							/>
-						</AIInputToolbar>
-						<label className="sr-only" htmlFor="widget-message">
-							Message
-						</label>
-					</AIInput>
-				</Form>
-			</div>
+			<WidgetChatComposer
+				form={form}
+				failedSend={failedSend}
+				isResolved={conversation?.status === "resolved"}
+				isSending={isSending}
+				onRetry={onRetry}
+				onSubmit={onSubmit}
+				sendError={sendError}
+			/>
 		</div>
 	);
 }
