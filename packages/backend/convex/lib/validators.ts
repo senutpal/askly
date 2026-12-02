@@ -1,6 +1,5 @@
 import { type Infer, v } from "convex/values";
 import { aiProviderValidator, embeddingProviderValidator } from "./aiProviders";
-import { whatsAppCredentialsValidator } from "./whatsappValidators";
 import { widgetThemingValidator } from "./widgetThemingValidators";
 
 export const conversationStatusValidator = v.union(
@@ -110,7 +109,10 @@ export const pluginServiceValidator = v.union(
 	v.literal("openai"),
 	v.literal("anthropic"),
 	v.literal("whatsapp"),
+	v.literal("instagram"),
 );
+
+export type PluginService = Infer<typeof pluginServiceValidator>;
 
 export const pluginDocValidator = v.object({
 	_id: v.id("plugins"),
@@ -203,34 +205,6 @@ export const widgetSettingsDocValidator = v.object({
 	updatedAt: v.optional(v.number()),
 });
 
-export const vapiCredentialsValidator = v.object({
-	privateApiKey: v.string(),
-	publicApiKey: v.string(),
-});
-
-export type VapiCredentials = Infer<typeof vapiCredentialsValidator>;
-
-export const secretValidator = v.union(
-	v.string(),
-	vapiCredentialsValidator,
-	whatsAppCredentialsValidator,
-);
-
-export const isVapiCredentials = (value: unknown): value is VapiCredentials => {
-	if (typeof value !== "object" || value === null) {
-		return false;
-	}
-
-	return (
-		"privateApiKey" in value &&
-		typeof value.privateApiKey === "string" &&
-		value.privateApiKey.length > 0 &&
-		"publicApiKey" in value &&
-		typeof value.publicApiKey === "string" &&
-		value.publicApiKey.length > 0
-	);
-};
-
 export const vapiPhoneNumberValidator = v.object({
 	id: v.string(),
 	number: v.optional(v.string()),
@@ -292,6 +266,13 @@ export const fileListValidator = v.object({
 	continueCursor: v.string(),
 });
 
+export type { Secret, VapiCredentials } from "./secretValidators";
+
+export {
+	isVapiCredentials,
+	secretValidator,
+	vapiCredentialsValidator,
+} from "./secretValidators";
 export {
 	messagePaginationValidator,
 	paginationResultValidator,
