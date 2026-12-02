@@ -130,7 +130,11 @@ const PerAnswerTable = ({
 					<th className="py-2 pr-4 font-semibold text-right">Out</th>
 					<th className="py-2 pr-4 font-semibold text-right">Total</th>
 					<th className="py-2 pr-4 font-semibold text-right">Latency</th>
-					<th className="py-2 font-semibold text-right">Cost</th>
+					<th className="py-2 pr-4 font-semibold text-right">Cost</th>
+					<th className="py-2 pr-4 font-semibold">Fingerprint</th>
+					<th className="py-2 pr-4 font-semibold">Consistency</th>
+					<th className="py-2 pr-4 font-semibold">Source links</th>
+					<th className="py-2 font-semibold">Last verified</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -159,8 +163,36 @@ const PerAnswerTable = ({
 						<td className="py-2 pr-4 text-right tabular-nums">
 							{formatLatencyMs(answer.latencyMs)}
 						</td>
-						<td className="py-2 text-right tabular-nums">
+						<td className="py-2 pr-4 text-right tabular-nums">
 							{answer.costPriced ? formatUsd(answer.costUsd) : "—"}
+						</td>
+						<td className="py-2 pr-4 font-mono text-xs">
+							{answer.answerFingerprint
+								? answer.answerFingerprint.slice(0, 12)
+								: "—"}
+						</td>
+						<td className="py-2 pr-4 text-xs">
+							{answer.conflictDetected ? (
+								<span className="font-medium text-destructive">
+									Conflict ({answer.conflictCount ?? 0})
+								</span>
+							) : (
+								<span className="text-muted-foreground">No conflicts</span>
+							)}
+						</td>
+						<td className="py-2 pr-4 text-xs">
+							{(answer.sourceLinkBrokenCount ?? 0) > 0 ? (
+								<span className="font-medium text-destructive">
+									{answer.sourceLinkBrokenCount} broken
+								</span>
+							) : (
+								<span className="text-muted-foreground">OK</span>
+							)}
+						</td>
+						<td className="py-2 text-xs text-muted-foreground">
+							{answer.lastVerified
+								? new Date(answer.lastVerified).toLocaleString()
+								: "—"}
 						</td>
 					</tr>
 				))}

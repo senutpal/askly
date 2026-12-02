@@ -25,6 +25,7 @@ import {
 	FormField,
 	GroundedAnswer,
 	getAnswerCitations,
+	getAnswerConsistency,
 	InfiniteScrollTrigger,
 } from "@workspace/ui";
 import { cn } from "@workspace/ui/lib/utils";
@@ -174,6 +175,11 @@ export const ConversationIdView = ({
 														message.role === "assistant"
 															? getAnswerCitations(message.parts)
 															: []
+													}
+													consistency={
+														message.role === "assistant"
+															? getAnswerConsistency(message.parts)
+															: null
 													}
 													text={message.text}
 												/>

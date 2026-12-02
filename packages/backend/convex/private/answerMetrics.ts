@@ -45,6 +45,20 @@ const answerMetricValidator = v.object({
 	latencyMs: v.number(),
 	costUsd: v.number(),
 	costPriced: v.boolean(),
+	answerFingerprint: v.optional(v.string()),
+	fingerprintVersion: v.optional(v.number()),
+	conflictDetected: v.optional(v.boolean()),
+	conflictCount: v.optional(v.number()),
+	lastVerified: v.optional(v.number()),
+	sourceLinkHealth: v.optional(
+		v.object({
+			ok: v.number(),
+			broken: v.number(),
+			unknown: v.number(),
+			noLink: v.number(),
+		}),
+	),
+	sourceLinkBrokenCount: v.optional(v.number()),
 });
 
 const answerMetricTotalsValidator = v.object({
@@ -75,6 +89,31 @@ const messageRole = (message: MessageDoc): string =>
 
 const messageText = (message: MessageDoc): string =>
 	(message.text ?? "").trim();
+
+const readAnswerConsistency = (
+	message: MessageDoc,
+): Record<string, unknown> => {
+	const content = message.message?.content;
+	if (!Array.isArray(content)) return {};
+	for (const part of content) {
+		if (!part || typeof part !== "object" || part.type !== "text") continue;
+		const meta = (part as { providerMetadata?: Record<string, unknown> })
+			.providerMetadata;
+		const askly = meta?.askly;
+		if (askly && typeof askly === "object")
+			return askly as Record<string, unknown>;
+	}
+	return {};
+};
+
+const sourceLinkBrokenCount = (
+	consistency: Record<string, unknown>,
+): number => {
+	const health = consistency.sourceLinkHealth;
+	if (!health || typeof health !== "object") return 0;
+	const broken = (health as { broken?: unknown }).broken;
+	return typeof broken === "number" ? broken : 0;
+};
 
 const collectThreadAnswers = (
 	messages: MessageDoc[],
@@ -112,6 +151,33 @@ const collectThreadAnswers = (
 			return;
 		}
 		const { costUsd, costPriced } = estimateCostUsd(usage, model);
+		const consistency = readAnswerConsistency(lastAssistant);
+		const answerFingerprint =
+			typeof consistency.answerFingerprint === "string"
+				? consistency.answerFingerprint
+				: undefined;
+		const fingerprintVersion =
+			typeof consistency.fingerprintVersion === "number"
+				? consistency.fingerprintVersion
+				: undefined;
+		const conflictDetected = consistency.conflictDetected === true;
+		const conflictCount = Array.isArray(consistency.conflicts)
+			? consistency.conflicts.length
+			: 0;
+		const lastVerified =
+			typeof consistency.lastVerified === "number"
+				? consistency.lastVerified
+				: undefined;
+		const sourceLinkHealth =
+			consistency.sourceLinkHealth &&
+			typeof consistency.sourceLinkHealth === "object"
+				? (consistency.sourceLinkHealth as {
+						ok: number;
+						broken: number;
+						unknown: number;
+						noLink: number;
+					})
+				: undefined;
 		answers.push({
 			messageId: lastAssistant._id,
 			threadId,
@@ -125,6 +191,13 @@ const collectThreadAnswers = (
 			latencyMs,
 			costUsd,
 			costPriced,
+			...(answerFingerprint ? { answerFingerprint } : {}),
+			...(fingerprintVersion !== undefined ? { fingerprintVersion } : {}),
+			conflictDetected,
+			conflictCount,
+			...(lastVerified !== undefined ? { lastVerified } : {}),
+			...(sourceLinkHealth ? { sourceLinkHealth } : {}),
+			sourceLinkBrokenCount: sourceLinkBrokenCount(consistency),
 		});
 		group = [];
 	};
