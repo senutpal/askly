@@ -12,6 +12,7 @@ export const auditEventFields = {
 	action: v.union(
 		v.literal("widgetSettings.upsert"),
 		v.literal("aiSettings.save"),
+		v.literal("aiSettings.grounding"),
 		v.literal("aiSettings.removeKey"),
 		v.literal("secrets.upsert"),
 		v.literal("plugins.remove"),

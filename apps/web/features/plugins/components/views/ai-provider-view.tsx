@@ -3,6 +3,7 @@
 import { api } from "@workspace/backend/api";
 import { Separator, Skeleton } from "@workspace/ui";
 import { useQuery } from "convex-helpers/react/cache/hooks";
+import { AiGroundingCard } from "../ai-grounding-card";
 import { AiProviderForm } from "../ai-provider-form";
 import { AiProviderReembedBanner } from "../ai-provider-reembed-banner";
 
@@ -38,6 +39,7 @@ export const AiProviderView = () => {
 							/>
 						) : null}
 						<AiProviderForm settings={settings} />
+						<AiGroundingCard />
 					</div>
 				)}
 			</div>
