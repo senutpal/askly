@@ -2,11 +2,11 @@ import {
 	type AnswerLanguage,
 	isAnswerLanguage,
 } from "../../lib/languageDetection";
-import { STRICT_REFUSAL_MESSAGE } from "../../lib/strictGrounding";
 import {
 	buildPedagogyInstructions,
 	type PedagogyMode,
 } from "../../lib/pedagogy";
+import { STRICT_REFUSAL_MESSAGE } from "../../lib/strictGrounding";
 import { SEARCH_INTERPRETER_PROMPT, SUPPORT_AGENT_PROMPT } from "./constants";
 
 const LANGUAGE_NAMES: Record<AnswerLanguage, string> = {
