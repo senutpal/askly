@@ -40,3 +40,28 @@ export const formatResolutionRate = (totals: AnalyticsTotals) => {
 	if (attempts === 0) return "—";
 	return `${Math.round((totals.resolutions / attempts) * 100)}%`;
 };
+
+const usdFormatter = new Intl.NumberFormat("en-US", {
+	style: "currency",
+	currency: "USD",
+	minimumFractionDigits: 4,
+	maximumFractionDigits: 4,
+});
+
+const usdWholeFormatter = new Intl.NumberFormat("en-US", {
+	style: "currency",
+	currency: "USD",
+	minimumFractionDigits: 2,
+	maximumFractionDigits: 2,
+});
+
+export const formatUsd = (value: number) =>
+	value >= 1 ? usdWholeFormatter.format(value) : usdFormatter.format(value);
+
+export const formatUsdPrecise = (value: number) => usdFormatter.format(value);
+
+export const formatLatencyMs = (ms: number) => {
+	if (ms <= 0) return "—";
+	if (ms < 1000) return `${Math.round(ms)} ms`;
+	return `${(ms / 1000).toFixed(2)} s`;
+};

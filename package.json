@@ -20,7 +20,8 @@
 		"check:file-size": "node scripts/check-file-size",
 		"check:freeze": "node scripts/check-freeze",
 		"report:bundle": "node scripts/report-bundle.mjs",
-		"setup:hooks": "git config core.hooksPath scripts/hooks"
+		"setup:hooks": "git config core.hooksPath scripts/hooks",
+		"demo": "node scripts/demo.mjs"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.3.7",

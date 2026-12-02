@@ -43,6 +43,18 @@ needs node 22.14+, pnpm 10.4+
 
 create `.env.local` files in each app with your keys (clerk, convex, vapi, gemini).
 
+## zero-key seeded preview
+
+```bash
+pnpm demo
+```
+
+`pnpm demo` serves a local seeded preview (no Clerk, Convex, or AI provider keys
+required; no production data is touched). It renders sample analytics plus
+per-answer tokens, cost, and latency. Pass `--no-serve` to write the static
+page to `.demo/preview.html`, or set `PORT`. See
+[docs/unit-economics.md](docs/unit-economics.md).
+
 ## embed
 
 ```html
