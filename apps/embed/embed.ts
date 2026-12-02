@@ -80,18 +80,16 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 		button.addEventListener("mouseenter", handleMouseEnter);
 		button.addEventListener("mouseleave", handleMouseLeave);
 
-		document.body.appendChild(button);
-
 		container = document.createElement("div");
 		container.id = "askly-widget-container";
 		container.style.cssText = containerStyles(position);
 
 		iframe = document.createElement("iframe");
 		iframe.title = "Askly support chat";
-		iframe.loading = "lazy";
+		iframe.loading = "eager";
 		iframe.setAttribute(
 			"sandbox",
-			"allow-scripts allow-forms allow-same-origin",
+			"allow-scripts allow-forms allow-same-origin allow-popups",
 		);
 		iframe.style.cssText = `
       width: 100%;
@@ -99,12 +97,22 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
       border: none;
     `;
 		iframe.allow = "microphone; clipboard-read; clipboard-write";
+		iframe.addEventListener("load", () => {
+			iframeLoaded = true;
+			applyPosition([button, container], position);
+		});
 
 		container.appendChild(iframe);
+
+		applyPosition([button, container], position);
+
+		document.body.appendChild(button);
 		document.body.appendChild(container);
 
 		window.addEventListener("message", handleMessage);
 		applyPosition([button, container], position);
+
+		iframe.src = buildWidgetUrl();
 	}
 
 	function buildWidgetUrl(): string {
@@ -182,14 +190,11 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 
 	function show() {
 		if (container && button) {
+			applyPosition([button, container], position);
 			isOpen = true;
 			if (visibilityTimer) {
 				clearTimeout(visibilityTimer);
 				visibilityTimer = null;
-			}
-			if (!iframeLoaded && iframe) {
-				iframe.src = buildWidgetUrl();
-				iframeLoaded = true;
 			}
 			container.style.display = "block";
 			visibilityTimer = setTimeout(() => {

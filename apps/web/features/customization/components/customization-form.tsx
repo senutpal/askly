@@ -15,7 +15,7 @@ import {
 	Textarea,
 	useForm,
 } from "@workspace/ui";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { MessageSquare, Sparkles, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { VapiFormField } from "@/features/integrations/components/vapi-form-fields";
@@ -40,6 +40,8 @@ export const CustomizationForm = ({
 	hasVapiPlugin,
 }: CustomisationFormProps) => {
 	const upsertWidgetSettings = useMutation(api.private.widgetSettings.upsert);
+	const myRole = useQuery(api.private.memberships.myRole);
+	const isAdmin = myRole?.isAdmin === true;
 
 	const form = useForm<FormSchema>({
 		resolver: zodResolver(widgetSettingsSchema),
@@ -93,7 +95,7 @@ export const CustomizationForm = ({
 				greetMessage: values.greetMessage,
 				defaultSuggestions: values.defaultSuggestions,
 				vapiSettings,
-				theming: buildThemingPayload(values.theming),
+				...(isAdmin ? { theming: buildThemingPayload(values.theming) } : {}),
 			});
 			toast.success("Widget settings saved");
 		} catch (error) {
@@ -214,7 +216,7 @@ export const CustomizationForm = ({
 							</div>
 						)}
 
-						<ThemingFields form={form} />
+						{isAdmin && <ThemingFields form={form} />}
 
 						<div className="flex justify-end pt-4">
 							<Button
