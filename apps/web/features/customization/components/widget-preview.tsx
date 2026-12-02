@@ -24,6 +24,9 @@ export const WidgetPreview = ({ data }: WidgetPreviewProps) => {
 		? theming.branding.name
 		: "Askly";
 	const showPoweredBy = theming?.branding?.showPoweredBy ?? true;
+	const position = theming?.position ?? "bottom-right";
+	const panelAlign = position === "bottom-left" ? "left-4" : "right-4";
+	const launcherAlign = position === "bottom-left" ? "left-0" : "right-0";
 	const panelStyle = {
 		backgroundColor: background,
 		color: textColor,
@@ -50,7 +53,7 @@ export const WidgetPreview = ({ data }: WidgetPreviewProps) => {
 			<div className="relative flex h-full flex-col">
 				{isOpen && (
 					<div
-						className="absolute bottom-8 right-4 z-10 flex w-[300px] flex-col overflow-hidden rounded-2xl border bg-background shadow-xl"
+						className={`absolute bottom-8 ${panelAlign} z-10 flex w-[300px] flex-col overflow-hidden rounded-2xl border bg-background shadow-xl`}
 						style={{ ...previewStyle, ...panelStyle }}
 					>
 						<div
@@ -103,7 +106,7 @@ export const WidgetPreview = ({ data }: WidgetPreviewProps) => {
 									key={`${msg.role}-${msg.content}`}
 									className={`max-w-[80%] rounded-2xl p-3 text-sm ${
 										msg.role === "agent"
-											? "bg-muted text-foreground rounded-tl-none"
+											? "bg-[var(--widget-surface,var(--color-muted))] text-foreground rounded-tl-none"
 											: "bg-primary text-primary-foreground ml-auto rounded-tr-none"
 									}`}
 								>
@@ -152,7 +155,7 @@ export const WidgetPreview = ({ data }: WidgetPreviewProps) => {
 				<button
 					type="button"
 					onClick={() => setIsOpen(true)}
-					className="absolute bottom-0 right-0 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg hover:scale-105 transition-transform"
+					className={`absolute bottom-0 ${launcherAlign} flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg hover:scale-105 transition-transform`}
 				>
 					<MessageCircle className="h-7 w-7" />
 				</button>
