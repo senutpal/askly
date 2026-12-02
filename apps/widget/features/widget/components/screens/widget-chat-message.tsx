@@ -11,6 +11,7 @@ import {
 import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { AnswerRating } from "@/features/widget/hooks/use-widget-csat";
+import { type PedagogyMode, WidgetAnswerChips } from "./widget-answer-chips";
 import { WidgetCsatAnswer } from "./widget-csat-answer";
 
 interface Props {
@@ -22,6 +23,8 @@ interface Props {
 	answerId?: string;
 	rating?: AnswerRating;
 	onRate?: (value: AnswerRating) => void;
+	onPedagogy?: (mode: PedagogyMode) => void;
+	pedagogyDisabled?: boolean;
 }
 
 export const WidgetChatMessage = ({
@@ -33,6 +36,8 @@ export const WidgetChatMessage = ({
 	answerId,
 	rating,
 	onRate,
+	onPedagogy,
+	pedagogyDisabled = false,
 }: Props) => {
 	const [copied, setCopied] = useState(false);
 
@@ -84,6 +89,9 @@ export const WidgetChatMessage = ({
 					/>
 				)}
 			</AIMessageContent>
+			{from === "assistant" && !isLoading && onPedagogy && (
+				<WidgetAnswerChips disabled={pedagogyDisabled} onSelect={onPedagogy} />
+			)}
 			{from === "assistant" && (
 				<div className="mt-1 flex items-center gap-1">
 					{!isLoading && (

@@ -11,7 +11,6 @@ import {
 	useInfiniteScroll,
 } from "@workspace/ui";
 import { useAction, useQuery } from "convex/react";
-import { ConvexError } from "convex/values";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Users } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -28,6 +27,7 @@ import {
 	type HandoffRating,
 	useWidgetCsat,
 } from "@/features/widget/hooks/use-widget-csat";
+import { useWidgetPedagogy } from "@/features/widget/hooks/use-widget-pedagogy";
 import {
 	type ChatFormValues,
 	chatFormSchema,
@@ -36,27 +36,8 @@ import {
 } from "./widget-chat-composer";
 import { WidgetChatHeader } from "./widget-chat-header";
 import { WidgetChatMessage } from "./widget-chat-message";
+import { getErrorMessage, newIdempotencyKey } from "./widget-chat-utils";
 import { WidgetCsatHandoff } from "./widget-csat-handoff";
-
-const newIdempotencyKey = () =>
-	globalThis.crypto?.randomUUID?.() ??
-	`${Date.now()}-${Math.random().toString(36).slice(2)}`;
-
-function getErrorMessage(error: unknown, fallback: string): string {
-	if (error instanceof ConvexError) {
-		const data = error.data;
-		if (typeof data === "string") return data;
-		if (
-			data &&
-			typeof data === "object" &&
-			"message" in data &&
-			typeof (data as { message?: unknown }).message === "string"
-		) {
-			return (data as { message: string }).message;
-		}
-	}
-	return fallback;
-}
 
 export default function WidgetChatScreen() {
 	const setErrorMessage = useSetAtom(errorMessageAtom);
@@ -179,6 +160,12 @@ export default function WidgetChatScreen() {
 		() => toUIMessages(messages.results ?? []),
 		[messages.results],
 	);
+	const { rerunAnswer, isRerunning } = useWidgetPedagogy({
+		contactSessionId,
+		messages: uiMessages,
+		onError: setSendError,
+		threadId: conversation?.threadId,
+	});
 	const lastMessage = uiMessages.at(-1);
 	const isLastMessageLoading =
 		lastMessage?.role === "assistant" &&
@@ -239,11 +226,18 @@ export default function WidgetChatScreen() {
 								from={message.role === "user" ? "user" : "assistant"}
 								isLoading={isLoading}
 								key={message.id}
+								onPedagogy={
+									message.role === "assistant" &&
+									conversation?.status === "unresolved"
+										? (mode) => void rerunAnswer(message.id, mode)
+										: undefined
+								}
 								onRate={
 									message.role === "assistant"
 										? (value) => handleRateAnswer(message.id, value)
 										: undefined
 								}
+								pedagogyDisabled={isRerunning || isSending}
 								rating={
 									ratings?.answers.find((item) => item.answerId === message.id)
 										?.value

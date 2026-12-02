@@ -3,6 +3,10 @@ import {
 	isAnswerLanguage,
 } from "../../lib/languageDetection";
 import { STRICT_REFUSAL_MESSAGE } from "../../lib/strictGrounding";
+import {
+	buildPedagogyInstructions,
+	type PedagogyMode,
+} from "../../lib/pedagogy";
 import { SEARCH_INTERPRETER_PROMPT, SUPPORT_AGENT_PROMPT } from "./constants";
 
 const LANGUAGE_NAMES: Record<AnswerLanguage, string> = {
@@ -55,8 +59,10 @@ const NO_ANSWER_MESSAGES: Record<AnswerLanguage, string> = {
 export const buildAgentInstructions = (
 	language: string | null | undefined,
 	strictGrounded = false,
+	pedagogy?: PedagogyMode | null,
 ): string => {
 	const resolved = isAnswerLanguage(language) ? language : "en";
+	const pedagogyInstructions = buildPedagogyInstructions(pedagogy);
 	const instructions = [
 		SUPPORT_AGENT_PROMPT,
 		SEARCH_INTERPRETER_PROMPT,
@@ -66,6 +72,7 @@ export const buildAgentInstructions = (
 		"Write every user-facing sentence in this language, including greetings, clarifying questions, escalation offers, and refusals.",
 		"Keep product names, document titles, URLs, numbers, amounts, and dates exactly as written. If a tool, source document, or error message is in another language, translate its meaning instead of copying it.",
 		`When search finds nothing or the tool reports no answer, respond exactly with: "${NO_ANSWER_MESSAGES[resolved]}"`,
+		...(pedagogyInstructions ? [pedagogyInstructions] : []),
 	];
 
 	if (strictGrounded) {

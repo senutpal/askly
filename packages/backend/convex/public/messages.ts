@@ -11,6 +11,7 @@ import {
 import { ErrorCodes } from "../lib/errors";
 import { detectLanguage } from "../lib/languageDetection";
 import { markComplete, recordFailure } from "../lib/messageRequestLifecycle";
+import { pedagogyValidator } from "../lib/pedagogy";
 import { RATE_LIMITS } from "../lib/rateLimit";
 import { uniqueDoc } from "../lib/uniqueDoc";
 import { messagePaginationValidator } from "../lib/validators";
@@ -22,13 +23,13 @@ import {
 import { escalateConversation } from "../system/ai/tools/escalateConversation";
 import { resolveConversation } from "../system/ai/tools/resolveConversation";
 import { search } from "../system/ai/tools/search";
-
 export const create = action({
 	args: {
 		prompt: v.string(),
 		threadId: v.string(),
 		contactSessionId: v.id("contactSessions"),
 		idempotencyKey: v.optional(v.string()),
+		pedagogy: v.optional(pedagogyValidator),
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
@@ -103,10 +104,10 @@ export const create = action({
 						ctx,
 						conversation.organizationId,
 						detectLanguage(args.prompt).language,
+						args.pedagogy,
 					)
 				: null;
 		const idempotencyKey = args.idempotencyKey;
-
 		if (idempotencyKey) {
 			const claim = await ctx.runMutation(
 				internal.system.conversations.claimMessageRequest,
@@ -125,7 +126,6 @@ export const create = action({
 				});
 			}
 		}
-
 		try {
 			await ctx.runMutation(internal.system.rateLimit.consumeMany, {
 				buckets: [
