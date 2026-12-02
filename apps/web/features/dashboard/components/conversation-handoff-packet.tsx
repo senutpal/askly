@@ -94,12 +94,14 @@ export const ConversationHandoffPacket = ({
 	return (
 		<Card className="mx-2 my-2 border-dashed">
 			<CardHeader className="gap-2">
-				<div className="flex items-center justify-between gap-2">
+				<div className="flex flex-wrap items-center gap-2">
 					<CardTitle className="text-sm">Warm handoff packet</CardTitle>
+					<Badge variant="outline">Transcript carried over</Badge>
 					<Badge variant="secondary">{packet.intentLabel}</Badge>
 				</div>
 				<CardDescription className="text-xs">
-					Generated for the operator. Edit the draft reply before sending.
+					Full visitor transcript and context are included for the operator.
+					Edit the draft reply before sending.
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-3">

@@ -6,6 +6,7 @@ import { mutation, query } from "../_generated/server";
 import { recordAnalyticsConversation } from "../lib/analyticsStore";
 import { adjustConversationStats } from "../lib/conversationStats";
 import { ErrorCodes } from "../lib/errors";
+import { getOperatorAvailability } from "../lib/operatorAvailability";
 import { consumeRateLimit, RATE_LIMITS } from "../lib/rateLimit";
 import { uniqueDoc } from "../lib/uniqueDoc";
 import {
@@ -105,10 +106,17 @@ export const getOne = query({
 			});
 		}
 
+		const operatorAvailability = await getOperatorAvailability(
+			ctx,
+			conversation.organizationId,
+		);
+
 		return {
 			_id: conversation._id,
 			status: conversation.status,
 			threadId: conversation.threadId,
+			humanControlled: conversation.status === "escalated",
+			operatorAvailability,
 			...(conversation.handoffAt ? { handoffAt: conversation.handoffAt } : {}),
 		};
 	},
