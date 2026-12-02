@@ -19,9 +19,19 @@ const normalizeSnippet = (text: string | undefined): string =>
 const normalizeTitle = (text: string | undefined): string =>
 	text ? normalizeAnswerText(text) : "";
 
+const normalizeUrlIdentity = (raw: string): string => {
+	const trimmed = raw.trim();
+	try {
+		const parsed = new URL(trimmed);
+		return `${parsed.protocol}//${parsed.host}${parsed.pathname}${parsed.search}`;
+	} catch {
+		return trimmed;
+	}
+};
+
 export const sourceIdentityOf = (citation: FingerprintCitation): string => {
 	if (citation.sourceEntryId) return `entry:${citation.sourceEntryId}`;
-	if (citation.url) return `url:${citation.url.trim().toLowerCase()}`;
+	if (citation.url) return `url:${normalizeUrlIdentity(citation.url)}`;
 	if (citation.title) return `title:${normalizeTitle(citation.title)}`;
 	if (citation.id) return `id:${citation.id}`;
 	return "unknown";

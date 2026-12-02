@@ -105,6 +105,26 @@ export const AnalyticsUnitEconomics = ({
 	);
 };
 
+const sourceLinkLabel = (answer: AnswerMetric) => {
+	const health = answer.sourceLinkHealth;
+	const broken = answer.sourceLinkBrokenCount ?? health?.broken ?? 0;
+	if (broken > 0) {
+		return (
+			<span className="font-medium text-destructive">{broken} broken</span>
+		);
+	}
+	if (health && health.ok > 0 && health.unknown === 0 && health.broken === 0) {
+		return <span className="text-muted-foreground">OK</span>;
+	}
+	if (health && health.noLink > 0 && health.ok === 0 && health.unknown === 0) {
+		return <span className="text-muted-foreground">No source link</span>;
+	}
+	if (health && health.unknown > 0) {
+		return <span className="text-muted-foreground">Unchecked</span>;
+	}
+	return <span className="text-muted-foreground">Unchecked</span>;
+};
+
 const PerAnswerTable = ({
 	answers,
 	totals,
@@ -172,23 +192,19 @@ const PerAnswerTable = ({
 								: "—"}
 						</td>
 						<td className="py-2 pr-4 text-xs">
-							{answer.conflictDetected ? (
-								<span className="font-medium text-destructive">
-									Conflict ({answer.conflictCount ?? 0})
-								</span>
+							{answer.consistencyChecked ? (
+								answer.conflictDetected ? (
+									<span className="font-medium text-destructive">
+										Conflict ({answer.conflictCount ?? 0})
+									</span>
+								) : (
+									<span className="text-muted-foreground">No conflicts</span>
+								)
 							) : (
-								<span className="text-muted-foreground">No conflicts</span>
+								<span className="text-muted-foreground">Not checked</span>
 							)}
 						</td>
-						<td className="py-2 pr-4 text-xs">
-							{(answer.sourceLinkBrokenCount ?? 0) > 0 ? (
-								<span className="font-medium text-destructive">
-									{answer.sourceLinkBrokenCount} broken
-								</span>
-							) : (
-								<span className="text-muted-foreground">OK</span>
-							)}
-						</td>
+						<td className="py-2 pr-4 text-xs">{sourceLinkLabel(answer)}</td>
 						<td className="py-2 text-xs text-muted-foreground">
 							{answer.lastVerified
 								? new Date(answer.lastVerified).toLocaleString()

@@ -8,7 +8,7 @@ import { handoffCitationValidator } from "./lib/handoffPacketValidators";
 import { operatorPresenceFields } from "./lib/operatorPresenceValidators";
 import { proactiveTriggersValidator } from "./lib/proactiveTriggerValidators";
 import { membershipFields } from "./lib/rbac";
-import { sourceLinkHealthValidator } from "./lib/sourceLinkHealth";
+import { sourceLinkHealthFields } from "./lib/sourceLinkHealth";
 import {
 	aiSettingsFields,
 	contactSessionFields,
@@ -22,7 +22,6 @@ import {
 } from "./lib/validators";
 import { webhookEventValidator } from "./lib/webhookEvents";
 import { widgetThemingValidator } from "./lib/widgetThemingValidators";
-
 export default defineSchema({
 	widgetSettings: defineTable({
 		organizationId: v.string(),
@@ -253,8 +252,9 @@ export default defineSchema({
 		.index("by_token", ["token"])
 		.index("by_expires_at", ["expiresAt"]),
 
-	// biome-ignore format: keep schema within file-size budget
-	sourceLinkHealth: defineTable({ organizationId: v.string(), url: v.string(), status: sourceLinkHealthValidator, httpStatus: v.optional(v.number()), error: v.optional(v.string()), lastCheckedAt: v.number(), lastOkAt: v.optional(v.number()) }).index("by_organization_id", ["organizationId"]).index("by_organization_and_url", ["organizationId", "url"]),
+	sourceLinkHealth: defineTable(sourceLinkHealthFields)
+		.index("by_organization_id", ["organizationId"])
+		.index("by_organization_and_url", ["organizationId", "url"]),
 
 	handoffPackets: defineTable({
 		organizationId: v.string(),

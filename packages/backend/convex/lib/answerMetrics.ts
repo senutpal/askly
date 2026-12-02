@@ -24,6 +24,7 @@ export type AnswerMetric = {
 	answerFingerprint?: string;
 	fingerprintVersion?: number;
 	conflictDetected?: boolean;
+	consistencyChecked?: boolean;
 	conflictCount?: number;
 	lastVerified?: number;
 	sourceLinkHealth?: {

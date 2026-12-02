@@ -48,6 +48,7 @@ const answerMetricValidator = v.object({
 	answerFingerprint: v.optional(v.string()),
 	fingerprintVersion: v.optional(v.number()),
 	conflictDetected: v.optional(v.boolean()),
+	consistencyChecked: v.optional(v.boolean()),
 	conflictCount: v.optional(v.number()),
 	lastVerified: v.optional(v.number()),
 	sourceLinkHealth: v.optional(
@@ -160,6 +161,9 @@ const collectThreadAnswers = (
 			typeof consistency.fingerprintVersion === "number"
 				? consistency.fingerprintVersion
 				: undefined;
+		const consistencyChecked =
+			typeof consistency.answerFingerprint === "string" ||
+			typeof consistency.conflictDetected === "boolean";
 		const conflictDetected = consistency.conflictDetected === true;
 		const conflictCount = Array.isArray(consistency.conflicts)
 			? consistency.conflicts.length
@@ -193,7 +197,9 @@ const collectThreadAnswers = (
 			costPriced,
 			...(answerFingerprint ? { answerFingerprint } : {}),
 			...(fingerprintVersion !== undefined ? { fingerprintVersion } : {}),
-			conflictDetected,
+			...(consistencyChecked
+				? { conflictDetected, consistencyChecked: true }
+				: {}),
 			conflictCount,
 			...(lastVerified !== undefined ? { lastVerified } : {}),
 			...(sourceLinkHealth ? { sourceLinkHealth } : {}),

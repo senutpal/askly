@@ -80,6 +80,7 @@ import type * as private_messages from "../private/messages.js";
 import type * as private_plugins from "../private/plugins.js";
 import type * as private_presence from "../private/presence.js";
 import type * as private_safeFetch from "../private/safeFetch.js";
+import type * as private_sourceLinkProbe from "../private/sourceLinkProbe.js";
 import type * as private_secrets from "../private/secrets.js";
 import type * as private_vapi from "../private/vapi.js";
 import type * as private_webCrawl from "../private/webCrawl.js";
@@ -226,6 +227,7 @@ declare const fullApi: ApiFromModules<{
   "private/plugins": typeof private_plugins;
   "private/presence": typeof private_presence;
   "private/safeFetch": typeof private_safeFetch;
+  "private/sourceLinkProbe": typeof private_sourceLinkProbe;
   "private/secrets": typeof private_secrets;
   "private/vapi": typeof private_vapi;
   "private/webCrawl": typeof private_webCrawl;
