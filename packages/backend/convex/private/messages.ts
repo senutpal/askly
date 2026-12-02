@@ -9,6 +9,7 @@ import { authedAction, authedMutation, authedQuery } from "../lib/functions";
 import { requireDepartmentAccess } from "../lib/rbac";
 import { uniqueDoc } from "../lib/uniqueDoc";
 import { messagePaginationValidator } from "../lib/validators";
+import { emitWebhookEvent } from "../lib/webhookEvents";
 import { supportAgent } from "../system/ai/agents/supportAgent";
 import { getOrganizationLanguageModel } from "../system/ai/config";
 import { OPERATOR_MESSAGE_ENHANCEMENT_PROMPT } from "../system/ai/constants";
@@ -80,6 +81,17 @@ export const create = authedMutation({
 				from: "unresolved",
 				to: "escalated",
 			});
+			await emitWebhookEvent(ctx, {
+				organizationId: ctx.orgId,
+				type: "conversation.escalated",
+				data: {
+					conversationId: conversation._id,
+					threadId: conversation.threadId,
+					organizationId: conversation.organizationId,
+					contactSessionId: conversation.contactSessionId,
+					status: "escalated",
+				},
+			});
 		}
 
 		const { message } = await saveMessage(ctx, components.agent, {
@@ -104,6 +116,21 @@ export const create = authedMutation({
 				},
 			});
 		}
+
+		await emitWebhookEvent(ctx, {
+			organizationId: conversation.organizationId,
+			type: "message.created",
+			data: {
+				conversationId: conversation._id,
+				threadId: conversation.threadId,
+				organizationId: conversation.organizationId,
+				messageId: message._id,
+				role: "assistant",
+				text: args.prompt,
+				at: message._creationTime,
+				...(message.agentName ? { agentName: message.agentName } : {}),
+			},
+		});
 
 		if (escalatedNow) {
 			await ctx.runMutation(internal.system.handoffPackets.generate, {

@@ -14,6 +14,7 @@ import {
 	lastMessageValidator,
 	providerFailureValidator,
 } from "../lib/validators";
+import { emitWebhookEvent } from "../lib/webhookEvents";
 
 export const escalate = internalMutation({
 	args: {
@@ -44,6 +45,12 @@ export const escalate = internalMutation({
 			organizationId: conversation.organizationId,
 			from: conversation.status,
 			to: "escalated",
+		});
+
+		await emitWebhookEvent(ctx, {
+			organizationId: conversation.organizationId,
+			type: "conversation.escalated",
+			data: conversationEventData(conversation, "escalated"),
 		});
 
 		await ctx.runMutation(internal.system.handoffPackets.generate, {
@@ -80,6 +87,12 @@ export const resolve = internalMutation({
 			organizationId: conversation.organizationId,
 			from: conversation.status,
 			to: "resolved",
+		});
+
+		await emitWebhookEvent(ctx, {
+			organizationId: conversation.organizationId,
+			type: "conversation.resolved",
+			data: conversationEventData(conversation, "resolved"),
 		});
 
 		return null;
@@ -130,6 +143,23 @@ export const getByThreadId = internalQuery({
 });
 
 const MESSAGE_REQUEST_STALE_MS = 60_000;
+
+const conversationEventData = (
+	conversation: {
+		_id: string;
+		threadId: string;
+		organizationId: string;
+		contactSessionId: string;
+		status: string;
+	},
+	status: string,
+) => ({
+	conversationId: conversation._id,
+	threadId: conversation.threadId,
+	organizationId: conversation.organizationId,
+	contactSessionId: conversation.contactSessionId,
+	status,
+});
 
 const findMessageRequest = async (
 	ctx: MutationCtx,

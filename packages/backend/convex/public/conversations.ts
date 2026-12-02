@@ -14,6 +14,7 @@ import {
 	publicConversationValidator,
 	toLastMessage,
 } from "../lib/validators";
+import { emitWebhookEvent } from "../lib/webhookEvents";
 import { supportAgent } from "../system/ai/agents/supportAgent";
 
 export const getMany = query({
@@ -179,6 +180,33 @@ export const create = mutation({
 			to: "unresolved",
 		});
 		await recordAnalyticsConversation(ctx, organizationId, Date.now());
+
+		const conversationData = {
+			conversationId,
+			threadId,
+			organizationId,
+			contactSessionId: session._id,
+			status: "unresolved",
+		};
+
+		await emitWebhookEvent(ctx, {
+			organizationId,
+			type: "conversation.created",
+			data: conversationData,
+		});
+		await emitWebhookEvent(ctx, {
+			organizationId,
+			type: "message.created",
+			data: {
+				conversationId,
+				threadId,
+				organizationId,
+				messageId: greetingMessage._id,
+				role: "assistant",
+				text: greeting,
+				at: greetingMessage._creationTime,
+			},
+		});
 
 		return conversationId;
 	},

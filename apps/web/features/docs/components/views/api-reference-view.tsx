@@ -214,7 +214,8 @@ export const ApiReferenceView = () => {
 								</div>
 								<h4 className="font-medium mb-2">Configuration</h4>
 								<p className="text-sm text-zinc-500">
-									Configure endpoints in the Dashboard settings panel.
+									Configure endpoints in the Dashboard at Admin → Webhooks
+									(admin only).
 								</p>
 							</div>
 							<div className="p-6">
@@ -223,7 +224,10 @@ export const ApiReferenceView = () => {
 								</div>
 								<h4 className="font-medium mb-2">Events</h4>
 								<p className="text-sm text-zinc-500">
-									Listen for `message.created` and `thread.escalated`.
+									Signed `conversation.created`, `conversation.escalated`,
+									`conversation.resolved`, `message.created`, `rating.created`,
+									and `handoff.created`, filtered per endpoint. Recipes for
+									Slack and Zapier are in the webhooks guide.
 								</p>
 							</div>
 							<div className="p-6">
@@ -232,7 +236,8 @@ export const ApiReferenceView = () => {
 								</div>
 								<h4 className="font-medium mb-2">Security</h4>
 								<p className="text-sm text-zinc-500">
-									All payloads are signed with your secret key.
+									All payloads are signed with `X-Askly-Signature` (HMAC-SHA256)
+									using your per-endpoint secret.
 								</p>
 							</div>
 						</div>

@@ -3,6 +3,7 @@ import { internalMutation, internalQuery } from "../_generated/server";
 import { recordAnalyticsConversation } from "../lib/analyticsStore";
 import { adjustConversationStats } from "../lib/conversationStats";
 import { conversationDocValidator } from "../lib/validators";
+import { emitWebhookEvent } from "../lib/webhookEvents";
 import { supportAgent } from "./ai/agents/supportAgent";
 
 export const createForChannel = internalMutation({
@@ -28,6 +29,18 @@ export const createForChannel = internalMutation({
 			to: "unresolved",
 		});
 		await recordAnalyticsConversation(ctx, args.organizationId, Date.now());
+
+		await emitWebhookEvent(ctx, {
+			organizationId: args.organizationId,
+			type: "conversation.created",
+			data: {
+				conversationId,
+				threadId,
+				organizationId: args.organizationId,
+				contactSessionId: args.contactSessionId,
+				status: "unresolved",
+			},
+		});
 
 		return conversationId;
 	},

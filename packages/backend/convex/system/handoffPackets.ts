@@ -6,6 +6,7 @@ import { internalMutation, internalQuery } from "../_generated/server";
 import { classifyIntent } from "../lib/analytics";
 import { extractCitationsFromMessages } from "../lib/answerCitations";
 import { uniqueDoc } from "../lib/uniqueDoc";
+import { emitWebhookEvent } from "../lib/webhookEvents";
 import { supportAgent } from "./ai/agents/supportAgent";
 
 const PAGE_SIZE = 100;
@@ -160,6 +161,20 @@ export const generate = internalMutation({
 					draftEdited: false,
 					createdAt: now,
 					updatedAt: now,
+				});
+				await emitWebhookEvent(ctx, {
+					organizationId: conversation.organizationId,
+					type: "handoff.created",
+					data: {
+						organizationId: conversation.organizationId,
+						conversationId: conversation._id,
+						threadId: args.threadId,
+						intentKey: intent.key,
+						intentLabel: intent.label,
+						citations: uniqueCitations,
+						draftReply: generatedDraft,
+						createdAt: now,
+					},
 				});
 			}
 

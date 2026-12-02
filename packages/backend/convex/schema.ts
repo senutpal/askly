@@ -17,6 +17,7 @@ import {
 	providerFailureValidator,
 	vapiSettingsValidator,
 } from "./lib/validators";
+import { webhookEventValidator } from "./lib/webhookEvents";
 
 export default defineSchema({
 	widgetSettings: defineTable({
@@ -266,6 +267,20 @@ export default defineSchema({
 	auditEvents: defineTable(auditEventFields).index("by_organization_id", [
 		"organizationId",
 	]),
+
+	webhookEndpoints: defineTable({
+		organizationId: v.string(),
+		name: v.optional(v.string()),
+		url: v.string(),
+		secretContent: v.string(),
+		iv: v.string(),
+		authTag: v.string(),
+		keyVersion: v.optional(v.string()),
+		events: v.array(webhookEventValidator),
+		active: v.boolean(),
+		createdAt: v.number(),
+		updatedAt: v.number(),
+	}).index("by_organization_id", ["organizationId"]),
 
 	memberships: defineTable(membershipFields)
 		.index("by_organization_id", ["organizationId"])

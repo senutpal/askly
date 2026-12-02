@@ -23,6 +23,7 @@ import {
 	conversationWithContactSessionValidator,
 	paginationResultValidator,
 } from "../lib/validators";
+import { emitWebhookEvent } from "../lib/webhookEvents";
 
 export const updateStatus = authedMutation({
 	args: {
@@ -61,6 +62,23 @@ export const updateStatus = authedMutation({
 			from: conversation.status,
 			to: args.status,
 		});
+
+		if (args.status === "escalated" || args.status === "resolved") {
+			await emitWebhookEvent(ctx, {
+				organizationId: conversation.organizationId,
+				type:
+					args.status === "escalated"
+						? "conversation.escalated"
+						: "conversation.resolved",
+				data: {
+					conversationId: conversation._id,
+					threadId: conversation.threadId,
+					organizationId: conversation.organizationId,
+					contactSessionId: conversation.contactSessionId,
+					status: args.status,
+				},
+			});
+		}
 
 		if (args.status === "escalated") {
 			await ctx.runMutation(internal.system.handoffPackets.generate, {
