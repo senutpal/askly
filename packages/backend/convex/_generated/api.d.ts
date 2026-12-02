@@ -130,6 +130,7 @@ import type * as system_retention from "../system/retention.js";
 import type * as system_reembed from "../system/reembed.js";
 import type * as system_reembedWorker from "../system/reembedWorker.js";
 import type * as system_secrets from "../system/secrets.js";
+import type * as system_sourceLinkHealth from "../system/sourceLinkHealth.js";
 import type * as system_whatsapp from "../system/whatsapp.js";
 import type * as system_webhookDelivery from "../system/webhookDelivery.js";
 import type * as system_webhookEvents from "../system/webhookEvents.js";
@@ -275,6 +276,7 @@ declare const fullApi: ApiFromModules<{
   "system/reembed": typeof system_reembed;
   "system/reembedWorker": typeof system_reembedWorker;
   "system/secrets": typeof system_secrets;
+  "system/sourceLinkHealth": typeof system_sourceLinkHealth;
   "system/whatsapp": typeof system_whatsapp;
   "system/webhookDelivery": typeof system_webhookDelivery;
   "system/webhookEvents": typeof system_webhookEvents;

@@ -4,6 +4,7 @@ import {
 	AIMessage,
 	AIMessageContent,
 	type AnswerCitation,
+	type AnswerConsistency,
 	Button,
 	DiceBearAvatar,
 	GroundedAnswer,
@@ -18,6 +19,7 @@ interface Props {
 	from: "user" | "assistant";
 	text: string;
 	citations?: AnswerCitation[];
+	consistency?: AnswerConsistency | null;
 	isLoading?: boolean;
 	isSending?: boolean;
 	answerId?: string;
@@ -32,6 +34,7 @@ export const WidgetChatMessage = ({
 	from,
 	text,
 	citations = [],
+	consistency = null,
 	isLoading = false,
 	isSending = false,
 	answerId,
@@ -85,6 +88,7 @@ export const WidgetChatMessage = ({
 			) : (
 				<GroundedAnswer
 					citations={from === "assistant" ? citations : []}
+					consistency={from === "assistant" ? consistency : null}
 					text={text}
 				/>
 			)}

@@ -7,6 +7,7 @@ import {
 	AISuggestion,
 	AISuggestions,
 	getAnswerCitations,
+	getAnswerConsistency,
 	InfiniteScrollTrigger,
 	useInfiniteScroll,
 } from "@workspace/ui";
@@ -42,7 +43,6 @@ import {
 } from "./widget-chat-utils";
 import { WidgetCsatHandoff } from "./widget-csat-handoff";
 import { WidgetHandoffStatus } from "./widget-handoff-status";
-
 export default function WidgetChatScreen() {
 	const setErrorMessage = useSetAtom(errorMessageAtom);
 	const [sendError, setSendError] = useState<string | null>(null);
@@ -226,6 +226,7 @@ export default function WidgetChatScreen() {
 								answerId={message.role === "assistant" ? message.id : undefined}
 								author={humanAgentName(message)}
 								citations={getAnswerCitations(message.parts)}
+								consistency={getAnswerConsistency(message.parts)}
 								from={message.role === "user" ? "user" : "assistant"}
 								isLoading={isLoading}
 								key={message.id}

@@ -2,6 +2,11 @@ import type { MessageDoc } from "@convex-dev/agent";
 import { components, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { ActionCtx } from "../_generated/server";
+import {
+	collectPriorAnswers,
+	type PriorAnswerMessage,
+} from "./answerConflicts";
+import { applyAnswerConsistency } from "./answerConsistencyApply";
 import { buildRagContext } from "./ragSafety";
 import {
 	isStrictRefusalToolResult,
@@ -15,17 +20,21 @@ export type AnswerCitation = {
 	snippet: string;
 	page?: string;
 	url?: string;
+	sourceEntryId?: string;
+	sourceContentHash?: string;
+	sourceLastVerified?: number;
 };
 
 const MAX_CITATIONS = 5;
 const MAX_SNIPPET_CHARS = 240;
-const PROVIDER_KEY = "askly";
 
 type RagEntry = {
 	text: string;
 	title?: string;
 	key?: string;
 	metadata?: Record<string, unknown>;
+	contentHash?: string;
+	entryId?: string;
 };
 
 const asText = (value: unknown): string | undefined =>
@@ -34,6 +43,9 @@ const asText = (value: unknown): string | undefined =>
 		: typeof value === "number"
 			? String(value)
 			: undefined;
+
+const asNumber = (value: unknown): number | undefined =>
+	typeof value === "number" && Number.isFinite(value) ? value : undefined;
 
 const normalizeSnippet = (text: string) =>
 	text.replace(/\s+/g, " ").trim().slice(0, MAX_SNIPPET_CHARS);
@@ -48,13 +60,19 @@ export const buildAnswerContext = (entries: RagEntry[]) => {
 			entry.key ??
 			"Official document";
 		const page = asText(metadata.page) ?? asText(metadata.pageNumber);
-		const url = asText(metadata.sourceUrl);
+		const url = asText(metadata.sourceUrl) ?? asText(metadata.url);
+		const sourceContentHash = asText(entry.contentHash);
+		const sourceEntryId = asText(entry.entryId);
+		const sourceLastVerified = asNumber(metadata.revisedAt);
 		return {
 			id: String(index + 1),
 			title,
 			snippet: normalizeSnippet(entry.text),
 			...(page ? { page } : {}),
 			...(url ? { url } : {}),
+			...(sourceContentHash ? { sourceContentHash } : {}),
+			...(sourceEntryId ? { sourceEntryId } : {}),
+			...(sourceLastVerified !== undefined ? { sourceLastVerified } : {}),
 		};
 	});
 
@@ -146,6 +164,32 @@ export const extractCitationsFromMessages = (
 	return [];
 };
 
+const messageText = (message: MessageDoc): string =>
+	(message.text ?? "").trim();
+
+const toPriorAnswerMessages = (messages: MessageDoc[]): PriorAnswerMessage[] =>
+	messages.map((message) => ({
+		id: message._id,
+		role: message.message?.role ?? "unknown",
+		text: messageText(message),
+		order: message.order,
+	}));
+
+const lastUserQuestion = (
+	messages: MessageDoc[],
+	excludeId: string,
+): string => {
+	const ordered = [...messages].sort((a, b) => a.order - b.order);
+	for (let index = ordered.length - 1; index >= 0; index -= 1) {
+		const message = ordered[index];
+		if (!message || message._id === excludeId) continue;
+		if (message.message?.role === "user" && messageText(message).length > 0) {
+			return messageText(message);
+		}
+	}
+	return "";
+};
+
 export const finalizeGroundedAnswer = async (
 	ctx: ActionCtx,
 	conversationId: Id<"conversations">,
@@ -171,70 +215,25 @@ export const finalizeGroundedAnswer = async (
 		...toLastMessage(output),
 	});
 
-	if (!strictRefusal) {
-		await attachGeneratedCitations(ctx, output._id, savedMessages);
-	}
-};
+	const citations = strictRefusal
+		? []
+		: extractCitationsFromMessages(savedMessages);
 
-const attachGeneratedCitations = async (
-	ctx: ActionCtx,
-	messageId: string,
-	savedMessages: MessageDoc[],
-) => {
-	const citations = extractCitationsFromMessages(savedMessages);
-	if (citations.length === 0) return;
-	await attachCitations(ctx, messageId, citations);
-};
-
-const attachCitations = async (
-	ctx: ActionCtx,
-	messageId: string,
-	citations: AnswerCitation[],
-) => {
-	const [saved] = await ctx.runQuery(
-		components.agent.messages.getMessagesByIds,
-		{ messageIds: [messageId] },
+	const conversation = await ctx.runQuery(
+		internal.system.conversations.getByThreadId,
+		{ threadId: output.threadId },
 	);
-	if (!saved?.message || saved.message.role !== "assistant") return;
 
-	const original = saved.message.content;
-	const content =
-		typeof original === "string"
-			? [{ type: "text", text: original }]
-			: original;
-	const sourceParts = citations.map((citation) => {
-		const metadata = {
-			[PROVIDER_KEY]: {
-				snippet: citation.snippet,
-				...(citation.page ? { page: citation.page } : {}),
-			},
-		};
-		return citation.url
-			? {
-					type: "source",
-					sourceType: "url",
-					id: citation.id,
-					title: citation.title,
-					url: citation.url,
-					providerMetadata: metadata,
-				}
-			: {
-					type: "source",
-					sourceType: "document",
-					id: citation.id,
-					title: citation.title,
-					mediaType: "text/plain",
-					providerMetadata: metadata,
-				};
-	});
-
-	await ctx.runMutation(components.agent.messages.updateMessage, {
-		messageId,
-		patch: {
-			message: {
-				role: "assistant",
-				content: [...content, ...sourceParts],
-			} as never,
-		},
+	const priorAnswers = collectPriorAnswers(
+		toPriorAnswerMessages(savedMessages),
+		output._id,
+	);
+	await applyAnswerConsistency(ctx, {
+		messageId: output._id,
+		organizationId: conversation?.organizationId ?? "",
+		question: lastUserQuestion(savedMessages, output._id),
+		priorAnswers,
+		citations,
+		lastVerified: Date.now(),
 	});
 };

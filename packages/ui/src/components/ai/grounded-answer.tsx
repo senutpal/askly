@@ -3,7 +3,10 @@
 import { useMemo } from "react";
 import type { Options } from "react-markdown";
 import { cn } from "../../lib/utils";
+import { AnswerConsistencyLabels } from "./answer-consistency-labels";
 import { AIResponse } from "./response";
+
+export type SourceLinkHealth = "unknown" | "ok" | "broken" | "no-link";
 
 export type AnswerCitation = {
 	id: string;
@@ -11,6 +14,37 @@ export type AnswerCitation = {
 	snippet: string;
 	page?: string;
 	url?: string;
+	sourceContentHash?: string;
+	sourceEntryId?: string;
+	sourceLastVerified?: number;
+	sourceLinkHealth?: SourceLinkHealth;
+};
+
+export type AnswerConflictType =
+	| "source_revision_conflict"
+	| "source_duplicate_conflict"
+	| "answer_conflict";
+
+export type AnswerConflict = {
+	type: AnswerConflictType;
+	sources: string[];
+	detail: string;
+};
+
+export type SourceLinkHealthSnapshot = {
+	ok: number;
+	broken: number;
+	unknown: number;
+	noLink: number;
+};
+
+export type AnswerConsistency = {
+	answerFingerprint: string;
+	fingerprintVersion: number;
+	conflictDetected: boolean;
+	conflicts: AnswerConflict[];
+	lastVerified: number;
+	sourceLinkHealth: SourceLinkHealthSnapshot;
 };
 
 type SourcePart = {
@@ -20,6 +54,14 @@ type SourcePart = {
 	url?: string;
 	providerMetadata?: Record<string, Record<string, unknown>>;
 };
+
+const asSourceLinkHealth = (value: unknown): SourceLinkHealth | undefined =>
+	value === "ok" ||
+	value === "broken" ||
+	value === "unknown" ||
+	value === "no-link"
+		? value
+		: undefined;
 
 export const getAnswerCitations = (
 	parts: readonly unknown[],
@@ -34,6 +76,10 @@ export const getAnswerCitations = (
 		const snippet = metadata.snippet;
 		if (typeof snippet !== "string") return [];
 		const page = metadata.page;
+		const sourceContentHash = metadata.sourceContentHash;
+		const sourceEntryId = metadata.sourceEntryId;
+		const sourceLastVerified = metadata.sourceLastVerified;
+		const sourceLinkHealth = asSourceLinkHealth(metadata.sourceLinkHealth);
 		return [
 			{
 				id: source.sourceId ?? source.url ?? source.title ?? "source",
@@ -43,9 +89,90 @@ export const getAnswerCitations = (
 					? { page: String(page) }
 					: {}),
 				...(source.url ? { url: source.url } : {}),
+				...(typeof sourceContentHash === "string" ? { sourceContentHash } : {}),
+				...(typeof sourceEntryId === "string" ? { sourceEntryId } : {}),
+				...(typeof sourceLastVerified === "number"
+					? { sourceLastVerified }
+					: {}),
+				...(sourceLinkHealth ? { sourceLinkHealth } : {}),
 			},
 		];
 	});
+
+const asNumber = (value: unknown): number | undefined =>
+	typeof value === "number" && Number.isFinite(value) ? value : undefined;
+
+const asConflicts = (value: unknown): AnswerConflict[] =>
+	Array.isArray(value)
+		? value.flatMap((item) => {
+				if (!item || typeof item !== "object") return [];
+				const conflict = item as Record<string, unknown>;
+				if (typeof conflict.type !== "string") return [];
+				return [
+					{
+						type: conflict.type as AnswerConflictType,
+						sources: Array.isArray(conflict.sources)
+							? conflict.sources.filter(
+									(s): s is string => typeof s === "string",
+								)
+							: [],
+						detail: typeof conflict.detail === "string" ? conflict.detail : "",
+					},
+				];
+			})
+		: [];
+
+const asHealthSnapshot = (value: unknown): SourceLinkHealthSnapshot => {
+	const snapshot = { ok: 0, broken: 0, unknown: 0, noLink: 0 };
+	if (value && typeof value === "object") {
+		const v = value as Record<string, unknown>;
+		snapshot.ok = asNumber(v.ok) ?? 0;
+		snapshot.broken = asNumber(v.broken) ?? 0;
+		snapshot.unknown = asNumber(v.unknown) ?? 0;
+		snapshot.noLink = asNumber(v.noLink) ?? 0;
+	}
+	return snapshot;
+};
+
+export const getAnswerConsistency = (
+	parts: readonly unknown[],
+): AnswerConsistency | null => {
+	for (const part of parts) {
+		if (!part || typeof part !== "object") continue;
+		const candidate = part as {
+			type?: string;
+			providerMetadata?: Record<string, Record<string, unknown>>;
+		};
+		if (candidate.type !== "text") continue;
+		const askly = candidate.providerMetadata?.askly;
+		if (!askly || typeof askly.answerFingerprint !== "string") continue;
+		return {
+			answerFingerprint: askly.answerFingerprint,
+			fingerprintVersion: asNumber(askly.fingerprintVersion) ?? 1,
+			conflictDetected: askly.conflictDetected === true,
+			conflicts: asConflicts(askly.conflicts),
+			lastVerified: asNumber(askly.lastVerified) ?? 0,
+			sourceLinkHealth: asHealthSnapshot(askly.sourceLinkHealth),
+		};
+	}
+	return null;
+};
+
+const formatVerified = (timestamp: number): string =>
+	timestamp > 0 ? new Date(timestamp).toLocaleString() : "unknown";
+
+const linkHealthLabel = (health: SourceLinkHealth | undefined): string => {
+	switch (health) {
+		case "ok":
+			return "Link OK";
+		case "broken":
+			return "Link broken";
+		case "no-link":
+			return "No source link";
+		default:
+			return "Link not checked";
+	}
+};
 
 const markdownComponents: Options["components"] = {
 	a: ({ children, href, node: _node, ...props }) =>
@@ -69,12 +196,14 @@ const markdownComponents: Options["components"] = {
 export type GroundedAnswerProps = {
 	text: string;
 	citations: AnswerCitation[];
+	consistency?: AnswerConsistency | null;
 	className?: string;
 };
 
 export const GroundedAnswer = ({
 	text,
 	citations,
+	consistency,
 	className,
 }: GroundedAnswerProps) => {
 	const citedText = useMemo(() => {
@@ -89,6 +218,7 @@ export const GroundedAnswer = ({
 			<AIResponse options={{ components: markdownComponents }}>
 				{citedText}
 			</AIResponse>
+			{consistency && <AnswerConsistencyLabels consistency={consistency} />}
 			{citations.length > 0 && (
 				<details className="rounded-md border border-border bg-background/60 px-2 py-1 text-xs">
 					<summary className="cursor-pointer font-medium">
@@ -109,6 +239,15 @@ export const GroundedAnswer = ({
 									{citation.page && (
 										<span className="text-muted-foreground">
 											p. {citation.page}
+										</span>
+									)}
+									<span className="text-muted-foreground">
+										{linkHealthLabel(citation.sourceLinkHealth)}
+									</span>
+									{citation.sourceLastVerified !== undefined && (
+										<span className="text-muted-foreground">
+											last verified{" "}
+											{formatVerified(citation.sourceLastVerified)}
 										</span>
 									)}
 								</div>

@@ -21,6 +21,18 @@ export type AnswerMetric = {
 	latencyMs: number;
 	costUsd: number;
 	costPriced: boolean;
+	answerFingerprint?: string;
+	fingerprintVersion?: number;
+	conflictDetected?: boolean;
+	conflictCount?: number;
+	lastVerified?: number;
+	sourceLinkHealth?: {
+		ok: number;
+		broken: number;
+		unknown: number;
+		noLink: number;
+	};
+	sourceLinkBrokenCount?: number;
 };
 
 export type AnswerMetricTotals = {
