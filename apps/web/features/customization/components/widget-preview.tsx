@@ -3,6 +3,7 @@
 import { Button } from "@workspace/ui";
 import { MessageCircle, Send, X } from "lucide-react";
 import Image from "next/image";
+import type React from "react";
 import { useEffect, useState } from "react";
 import type { FormSchema } from "../schema";
 
@@ -12,6 +13,26 @@ interface WidgetPreviewProps {
 
 export const WidgetPreview = ({ data }: WidgetPreviewProps) => {
 	const [isOpen, setIsOpen] = useState(true);
+	const theming = data.theming;
+	const primary = theming?.colors?.primary || undefined;
+	const background = theming?.colors?.background || undefined;
+	const textColor = theming?.colors?.text || undefined;
+	const surface = theming?.colors?.surface || undefined;
+	const font = theming?.font?.trim() ? theming.font : undefined;
+	const logo = theming?.logo?.trim() ? theming.logo : undefined;
+	const brandingName = theming?.branding?.name?.trim()
+		? theming.branding.name
+		: "Askly";
+	const showPoweredBy = theming?.branding?.showPoweredBy ?? true;
+	const panelStyle = {
+		backgroundColor: background,
+		color: textColor,
+		fontFamily: font,
+	};
+	const previewStyle = {
+		"--widget-primary": primary,
+		"--widget-surface": surface,
+	} as React.CSSProperties;
 	const [messages, setMessages] = useState<
 		{ role: "agent" | "user"; content: string }[]
 	>([]);
@@ -28,20 +49,43 @@ export const WidgetPreview = ({ data }: WidgetPreviewProps) => {
 		<div className="relative mx-auto h-[600px] w-[350px]">
 			<div className="relative flex h-full flex-col">
 				{isOpen && (
-					<div className="absolute bottom-8 right-4 z-10 flex w-[300px] flex-col overflow-hidden rounded-2xl border bg-background shadow-xl">
-						<div className="flex items-center justify-between bg-gradient-to-b from-blue-400 to-blue-600 p-4">
+					<div
+						className="absolute bottom-8 right-4 z-10 flex w-[300px] flex-col overflow-hidden rounded-2xl border bg-background shadow-xl"
+						style={{ ...previewStyle, ...panelStyle }}
+					>
+						<div
+							className="flex items-center justify-between bg-gradient-to-b from-blue-400 to-blue-600 p-4"
+							style={
+								primary
+									? { backgroundImage: "none", backgroundColor: primary }
+									: undefined
+							}
+						>
 							<div className="flex items-center gap-2">
 								<div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
-									<Image
-										src="/logo.svg"
-										alt="logo"
-										width={24}
-										height={24}
-										className="invert"
-									/>
+									{logo ? (
+										<Image
+											src={logo}
+											alt="logo"
+											width={24}
+											height={24}
+											unoptimized
+											className="h-6 w-6 rounded-md object-contain"
+										/>
+									) : (
+										<Image
+											src="/logo.svg"
+											alt="logo"
+											width={24}
+											height={24}
+											className="invert"
+										/>
+									)}
 								</div>
 								<div>
-									<p className="font-semibold text-sm text-white">Askly</p>
+									<p className="font-semibold text-sm text-white">
+										{brandingName}
+									</p>
 								</div>
 							</div>
 							<button
@@ -82,6 +126,12 @@ export const WidgetPreview = ({ data }: WidgetPreviewProps) => {
 									),
 							)}
 						</div>
+
+						{showPoweredBy && (
+							<div className="border-t px-3 py-1.5 text-center text-[10px] font-medium text-muted-foreground">
+								Powered by {brandingName}
+							</div>
+						)}
 
 						<div className="p-4">
 							<div className="flex items-center gap-2 rounded-full border bg-background p-1 pl-4">

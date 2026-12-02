@@ -21,6 +21,8 @@ import { toast } from "sonner";
 import { VapiFormField } from "@/features/integrations/components/vapi-form-fields";
 import { describeError, logger } from "@/lib/logger";
 import { type FormSchema, widgetSettingsSchema } from "../schema";
+import { buildThemingPayload } from "./build-theming-payload";
+import { ThemingFields } from "./theming-fields";
 import { WidgetPreview } from "./widget-preview";
 
 export type { FormSchema } from "../schema";
@@ -53,6 +55,22 @@ export const CustomizationForm = ({
 				assistantId: initialData?.vapiSettings?.assistantId ?? "",
 				phoneNumber: initialData?.vapiSettings?.phoneNumber ?? "",
 			},
+			theming: {
+				colors: {
+					primary: initialData?.theming?.colors?.primary ?? "",
+					background: initialData?.theming?.colors?.background ?? "",
+					text: initialData?.theming?.colors?.text ?? "",
+					surface: initialData?.theming?.colors?.surface ?? "",
+				},
+				logo: initialData?.theming?.logo ?? "",
+				font: initialData?.theming?.font ?? "",
+				position: initialData?.theming?.position ?? "bottom-right",
+				branding: {
+					name: initialData?.theming?.branding?.name ?? "",
+					url: initialData?.theming?.branding?.url ?? "",
+					showPoweredBy: initialData?.theming?.branding?.showPoweredBy ?? true,
+				},
+			},
 		},
 	});
 
@@ -75,6 +93,7 @@ export const CustomizationForm = ({
 				greetMessage: values.greetMessage,
 				defaultSuggestions: values.defaultSuggestions,
 				vapiSettings,
+				theming: buildThemingPayload(values.theming),
 			});
 			toast.success("Widget settings saved");
 		} catch (error) {
@@ -194,6 +213,8 @@ export const CustomizationForm = ({
 								</div>
 							</div>
 						)}
+
+						<ThemingFields form={form} />
 
 						<div className="flex justify-end pt-4">
 							<Button
