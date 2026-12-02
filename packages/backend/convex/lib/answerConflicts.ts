@@ -104,13 +104,19 @@ export const collectPriorAnswers = (
 	return priorAnswers;
 };
 
+const stripCitationMarkers = (text: string): string =>
+	normalizeAnswerText(text)
+		.replace(/\[\d+\]/g, "")
+		.replace(/\s+/g, " ")
+		.trim();
+
 export const detectAnswerConflict = (
 	priorAnswers: PriorAnswer[],
 	question: string,
 	answer: string,
 ): AnswerConflict[] => {
 	const normalizedQuestion = normalizeQuestion(question);
-	const normalizedAnswer = normalizeAnswerText(answer);
+	const normalizedAnswer = stripCitationMarkers(answer);
 	if (normalizedQuestion.length === 0 || normalizedAnswer.length === 0) {
 		return [];
 	}
@@ -118,7 +124,7 @@ export const detectAnswerConflict = (
 	const conflicting = priorAnswers.filter(
 		(prior) =>
 			normalizeQuestion(prior.question) === normalizedQuestion &&
-			normalizeAnswerText(prior.answer) !== normalizedAnswer,
+			stripCitationMarkers(prior.answer) !== normalizedAnswer,
 	);
 
 	if (conflicting.length === 0) return [];
