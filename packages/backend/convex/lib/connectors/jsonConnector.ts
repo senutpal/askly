@@ -18,9 +18,8 @@ export const jsonConnector: KnowledgeConnector = {
 			decodeSourceText(request.bytes, request.text),
 			"JSON source",
 		);
-		let parsed: unknown;
 		try {
-			parsed = JSON.parse(raw);
+			JSON.parse(raw);
 		} catch {
 			throw appError(ErrorCodes.BAD_REQUEST, "JSON source is invalid");
 		}
@@ -29,7 +28,7 @@ export const jsonConnector: KnowledgeConnector = {
 			key,
 			title: request.title ?? key,
 			filename: request.filename,
-			text: JSON.stringify(parsed, null, 2),
+			text: raw,
 			bytes,
 			mimeType: "application/json",
 			category: request.category ?? null,

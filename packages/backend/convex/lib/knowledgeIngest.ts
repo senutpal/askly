@@ -1,4 +1,8 @@
-import { contentHashFromArrayBuffer, type EntryId } from "@convex-dev/rag";
+import {
+	contentHashFromArrayBuffer,
+	type Entry,
+	type EntryId,
+} from "@convex-dev/rag";
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { ActionCtx } from "../_generated/server";
@@ -69,6 +73,53 @@ export const knowledgeIngestResultValidator = v.object({
 	contentHash: v.string(),
 });
 
+export type PersistedRevisionInfo = {
+	previousContentHash: string;
+	contentHash: string;
+	revisedAt: number;
+	organizationId: string;
+	documentKey: string;
+	title: string;
+	sourceType: DocumentRevisionSourceType;
+	sourceUrl?: string;
+};
+
+export type KnowledgeMetadata = EntryMetadata & {
+	sourceUrl?: string;
+	connector: KnowledgeConnectorKind;
+	revisionInfo?: PersistedRevisionInfo;
+};
+
+export function stableMetadata(value: unknown): string {
+	if (typeof value !== "object" || value === null) return "{}";
+	const metadata = value as Partial<KnowledgeMetadata> & {
+		sourceUrl?: unknown;
+		connector?: unknown;
+	};
+	return JSON.stringify({
+		uploadedBy: metadata.uploadedBy ?? null,
+		filename: metadata.filename ?? null,
+		category: metadata.category ?? null,
+		visibility: metadata.visibility ?? null,
+		connector: metadata.connector ?? null,
+		sourceUrl: metadata.sourceUrl ?? null,
+	});
+}
+
+export function recoverRevision(
+	existingEntry: Entry | undefined,
+	contentHash: string,
+): { previousContentHash: string; revisedAt: number } | null {
+	if (existingEntry?.contentHash !== contentHash) return null;
+	const revisionInfo = (existingEntry.metadata as KnowledgeMetadata | undefined)
+		?.revisionInfo;
+	if (!revisionInfo || revisionInfo.contentHash !== contentHash) return null;
+	return {
+		previousContentHash: revisionInfo.previousContentHash,
+		revisedAt: revisionInfo.revisedAt,
+	};
+}
+
 export async function ingestKnowledgeDocument(
 	ctx: ActionCtx,
 	connector: KnowledgeConnector,
@@ -101,23 +152,35 @@ export async function ingestKnowledgeDocument(
 			})
 		: null;
 
-	if (existing && existing.page.length >= MAX_FILES_PER_ORG) {
+	const existingEntry = existing?.page.find(
+		(entry) => entry.key === normalized.key,
+	);
+	const isReplacement = existingEntry !== undefined;
+
+	if (existing && existing.page.length >= MAX_FILES_PER_ORG && !isReplacement) {
 		throw fileCountExceededError();
 	}
 
 	const contentHash = await contentHashFromArrayBuffer(normalized.bytes);
-	const revision = resolveRevision(
-		existing?.page.find((entry) => entry.key === normalized.key),
-		contentHash,
-		Date.now(),
-	);
+	const revision =
+		resolveRevision(existingEntry, contentHash, Date.now()) ??
+		recoverRevision(existingEntry, contentHash);
 	const storageId = await ctx.storage.store(
 		new Blob([normalized.bytes], { type: normalized.mimeType }),
 	);
-	const metadata: EntryMetadata & {
-		sourceUrl?: string;
-		connector: KnowledgeConnectorKind;
-	} = {
+	const revisionInfo: PersistedRevisionInfo | undefined = revision
+		? {
+				previousContentHash: revision.previousContentHash,
+				contentHash,
+				revisedAt: revision.revisedAt,
+				organizationId: request.organizationId,
+				documentKey: normalized.key,
+				title: normalized.title,
+				sourceType: normalized.sourceType,
+				...(normalized.sourceUrl ? { sourceUrl: normalized.sourceUrl } : {}),
+			}
+		: undefined;
+	const metadata: KnowledgeMetadata = {
 		storageId,
 		uploadedBy: request.organizationId,
 		filename: normalized.filename,
@@ -126,7 +189,16 @@ export async function ingestKnowledgeDocument(
 		connector: connector.kind,
 		...(normalized.sourceUrl ? { sourceUrl: normalized.sourceUrl } : {}),
 		...(revision ? { revisedAt: revision.revisedAt } : {}),
+		...(revisionInfo ? { revisionInfo } : {}),
 	};
+	const contentUnchanged = existingEntry?.contentHash === contentHash;
+	const metadataChanged =
+		existingEntry !== undefined &&
+		stableMetadata(existingEntry.metadata) !== stableMetadata(metadata);
+
+	if (existingEntry !== undefined && contentUnchanged && metadataChanged) {
+		await rag.delete(ctx, { entryId: existingEntry.entryId });
+	}
 
 	let entryId: EntryId;
 	let created: boolean;
@@ -151,14 +223,18 @@ export async function ingestKnowledgeDocument(
 	}
 
 	await captureDocumentRevision(ctx, {
-		organizationId: request.organizationId,
-		documentKey: normalized.key,
-		title: normalized.title,
-		sourceType: normalized.sourceType,
-		...(normalized.sourceUrl ? { sourceUrl: normalized.sourceUrl } : {}),
+		organizationId: revisionInfo?.organizationId ?? request.organizationId,
+		documentKey: revisionInfo?.documentKey ?? normalized.key,
+		title: revisionInfo?.title ?? normalized.title,
+		sourceType: revisionInfo?.sourceType ?? normalized.sourceType,
+		...((revisionInfo?.sourceUrl ?? normalized.sourceUrl)
+			? {
+					sourceUrl: revisionInfo?.sourceUrl ?? normalized.sourceUrl,
+				}
+			: {}),
 		contentHash,
 		entryId,
-		created,
+		created: true,
 		revision,
 	});
 
