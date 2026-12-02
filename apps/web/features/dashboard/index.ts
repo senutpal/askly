@@ -6,6 +6,7 @@ export * from "./components/dashboard-sidebar";
 export * from "./components/layouts/conversation-id-layout";
 export * from "./components/layouts/conversations-layout";
 export * from "./components/layouts/dashboard-layout";
+export * from "./components/operator-availability-toggle";
 export * from "./components/views/conversation-id-view";
 export * from "./components/views/conversations-view";
 export * from "./components/views/overview-view";

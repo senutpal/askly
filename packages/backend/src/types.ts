@@ -10,4 +10,8 @@ export type {
 	HelpCenterDocuments,
 	OrganizationStatus,
 } from "../convex/lib/helpCenterValidators.js";
+export type {
+	OperatorAvailability,
+	OperatorPresenceStatus,
+} from "../convex/lib/operatorPresenceValidators.js";
 export type { PublicFile } from "../convex/private/files.js";

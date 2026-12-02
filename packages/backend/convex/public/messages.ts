@@ -143,12 +143,10 @@ export const create = action({
 			await recordFailure(ctx, args.threadId, idempotencyKey, error);
 			throw error;
 		}
-
 		let promptOrder: number | undefined;
 		let promptCreatedAt: number | undefined;
 		let answeredDocuments: string[] = [];
 		let assistantEvent: MessageDoc | undefined;
-
 		try {
 			const { messageId, message } = await saveMessage(ctx, components.agent, {
 				threadId: args.threadId,
@@ -156,7 +154,6 @@ export const create = action({
 			});
 			promptOrder = message.order;
 			promptCreatedAt = message._creationTime;
-
 			if (idempotencyKey) {
 				await ctx.runMutation(
 					internal.system.conversations.attachMessageRequestOrder,
@@ -167,15 +164,20 @@ export const create = action({
 					},
 				);
 			}
-
 			await ctx.runMutation(internal.system.conversations.updateLastMessage, {
 				conversationId: conversation._id,
 				text: args.prompt,
 				role: "user",
 				at: promptCreatedAt,
 			});
-
-			if (agent) {
+			if (
+				agent &&
+				(
+					await ctx.runQuery(internal.system.conversations.getByThreadId, {
+						threadId: args.threadId,
+					})
+				)?.status === "unresolved"
+			) {
 				const result = await agent.generateText(
 					ctx,
 					{
@@ -190,11 +192,9 @@ export const create = action({
 						},
 					},
 				);
-
 				const lastOutput = result.savedMessages
 					?.filter((message) => (message.text ?? "").trim().length > 0)
 					.at(-1);
-
 				if (lastOutput) {
 					await finalizeGroundedAnswer(
 						ctx,

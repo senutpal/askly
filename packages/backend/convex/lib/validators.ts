@@ -1,5 +1,6 @@
 import { type Infer, v } from "convex/values";
 import { aiProviderValidator, embeddingProviderValidator } from "./aiProviders";
+import { operatorAvailabilityValidator } from "./operatorPresenceValidators";
 import { proactiveTriggersValidator } from "./proactiveTriggerValidators";
 import { widgetThemingValidator } from "./widgetThemingValidators";
 
@@ -95,6 +96,8 @@ export const publicConversationValidator = v.object({
 	status: conversationStatusValidator,
 	threadId: v.string(),
 	handoffAt: v.optional(v.number()),
+	humanControlled: v.optional(v.boolean()),
+	operatorAvailability: v.optional(operatorAvailabilityValidator),
 });
 
 export const conversationStatsValidator = v.object({

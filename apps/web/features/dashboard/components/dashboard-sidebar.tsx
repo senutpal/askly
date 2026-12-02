@@ -35,6 +35,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback } from "react";
+import { OperatorAvailabilityToggle } from "./operator-availability-toggle";
 export const DashboardSidebar = () => {
 	const pathname = usePathname();
 	const { state } = useSidebar();
@@ -162,12 +163,10 @@ export const DashboardSidebar = () => {
 			],
 		},
 	];
-
 	const isActive = (url: string) => {
 		if (url === "/") return pathname === "/";
 		return pathname.startsWith(url);
 	};
-
 	return (
 		<Sidebar
 			collapsible="icon"
@@ -275,6 +274,7 @@ export const DashboardSidebar = () => {
 
 			<SidebarFooter>
 				<SidebarMenu>
+					<OperatorAvailabilityToggle />
 					<SidebarMenuItem>
 						<UserButton
 							showName

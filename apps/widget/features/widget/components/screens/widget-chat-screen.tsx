@@ -12,7 +12,6 @@ import {
 } from "@workspace/ui";
 import { useAction, useQuery } from "convex/react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -36,8 +35,13 @@ import {
 } from "./widget-chat-composer";
 import { WidgetChatHeader } from "./widget-chat-header";
 import { WidgetChatMessage } from "./widget-chat-message";
-import { getErrorMessage, newIdempotencyKey } from "./widget-chat-utils";
+import {
+	getErrorMessage,
+	humanAgentName,
+	newIdempotencyKey,
+} from "./widget-chat-utils";
 import { WidgetCsatHandoff } from "./widget-csat-handoff";
+import { WidgetHandoffStatus } from "./widget-handoff-status";
 
 export default function WidgetChatScreen() {
 	const setErrorMessage = useSetAtom(errorMessageAtom);
@@ -172,7 +176,7 @@ export default function WidgetChatScreen() {
 		!lastMessage.text.trim() &&
 		(lastMessage.status === "streaming" || lastMessage.status === "pending");
 	const showSuggestions =
-		conversation?.status !== "resolved" &&
+		conversation?.status === "unresolved" &&
 		!isSending &&
 		!isLastMessageLoading &&
 		lastMessage?.role === "assistant";
@@ -180,12 +184,10 @@ export default function WidgetChatScreen() {
 	return (
 		<div className="flex h-full flex-col bg-white">
 			<WidgetChatHeader />
-			{conversation?.status === "escalated" && (
-				<output className="flex items-center gap-2 border-b border-amber-100 bg-amber-50 px-4 py-2 text-xs text-amber-800">
-					<Users className="size-4 shrink-0" />A team member has joined. Replies
-					may take a little longer.
-				</output>
-			)}
+			<WidgetHandoffStatus
+				availability={conversation?.operatorAvailability}
+				humanControlled={conversation?.humanControlled}
+			/>
 			<AIConversation className="bg-white">
 				<AIConversationContent className="px-4 py-4 gap-y-6">
 					<InfiniteScrollTrigger
@@ -222,6 +224,7 @@ export default function WidgetChatScreen() {
 						return (
 							<WidgetChatMessage
 								answerId={message.role === "assistant" ? message.id : undefined}
+								author={humanAgentName(message)}
 								citations={getAnswerCitations(message.parts)}
 								from={message.role === "user" ? "user" : "assistant"}
 								isLoading={isLoading}
@@ -254,14 +257,12 @@ export default function WidgetChatScreen() {
 					})}
 				</AIConversationContent>
 			</AIConversation>
-
 			{conversation?.status === "resolved" && conversation.handoffAt && (
 				<WidgetCsatHandoff
 					onRate={handleRateHandoff}
 					value={ratings?.handoff ?? null}
 				/>
 			)}
-
 			{showSuggestions && (
 				<AISuggestions className="flex w-full flex-col items-end p-4 gap-2">
 					{suggestions?.map((suggestion) => {
@@ -286,6 +287,7 @@ export default function WidgetChatScreen() {
 			<WidgetChatComposer
 				form={form}
 				failedSend={failedSend}
+				isEscalated={conversation?.status === "escalated"}
 				isResolved={conversation?.status === "resolved"}
 				isSending={isSending}
 				onRetry={onRetry}

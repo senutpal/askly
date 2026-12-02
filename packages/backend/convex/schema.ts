@@ -5,6 +5,7 @@ import { csatKindValidator, csatValueValidator } from "./lib/csatValidators";
 import { documentRevisionSourceTypeValidator } from "./lib/documentRevisionValidators";
 import { faqGapDigestItemValidator } from "./lib/faqGapValidators";
 import { handoffCitationValidator } from "./lib/handoffPacketValidators";
+import { operatorPresenceFields } from "./lib/operatorPresenceValidators";
 import { proactiveTriggersValidator } from "./lib/proactiveTriggerValidators";
 import { membershipFields } from "./lib/rbac";
 import {
@@ -287,6 +288,9 @@ export default defineSchema({
 	}).index("by_organization_id", ["organizationId"]),
 
 	memberships: defineTable(membershipFields)
+		.index("by_organization_id", ["organizationId"])
+		.index("by_organization_and_user", ["organizationId", "userId"]),
+	operatorPresence: defineTable(operatorPresenceFields)
 		.index("by_organization_id", ["organizationId"])
 		.index("by_organization_and_user", ["organizationId", "userId"]),
 });

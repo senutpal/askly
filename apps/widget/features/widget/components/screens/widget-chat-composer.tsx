@@ -38,6 +38,7 @@ interface Props {
 	sendError: string | null;
 	failedSend: FailedSend | null;
 	isSending: boolean;
+	isEscalated: boolean;
 	isResolved: boolean;
 }
 
@@ -48,6 +49,7 @@ export const WidgetChatComposer = ({
 	sendError,
 	failedSend,
 	isSending,
+	isEscalated,
 	isResolved,
 }: Props) => {
 	const message = useWatch({ control: form.control, name: "message" });
@@ -103,7 +105,9 @@ export const WidgetChatComposer = ({
 								placeholder={
 									isResolved
 										? "This conversation has been resolved"
-										: "Type a message..."
+										: isEscalated
+											? "Message the support team..."
+											: "Type a message..."
 								}
 								value={field.value}
 								className="min-h-[44px] py-3 px-4 text-[15px] placeholder:text-gray-400"
@@ -130,7 +134,9 @@ export const WidgetChatComposer = ({
 				</AIInput>
 				<div className="mt-2 flex items-center justify-between gap-3 px-1 text-[11px] text-gray-400">
 					<span role="note">
-						Askly can make mistakes. Verify important information.
+						{isEscalated
+							? "You're chatting with the support team."
+							: "Askly can make mistakes. Verify important information."}
 					</span>
 					<span
 						className={cn(

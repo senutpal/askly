@@ -21,6 +21,7 @@ interface Props {
 	isLoading?: boolean;
 	isSending?: boolean;
 	answerId?: string;
+	author?: string;
 	rating?: AnswerRating;
 	onRate?: (value: AnswerRating) => void;
 	onPedagogy?: (mode: PedagogyMode) => void;
@@ -34,6 +35,7 @@ export const WidgetChatMessage = ({
 	isLoading = false,
 	isSending = false,
 	answerId,
+	author,
 	rating,
 	onRate,
 	onPedagogy,
@@ -94,8 +96,13 @@ export const WidgetChatMessage = ({
 			{from === "assistant" ? (
 				<>
 					<div className="flex w-full max-w-[80%] flex-col gap-1">
+						{author && (
+							<span className="px-1 text-[11px] font-medium text-gray-500">
+								{author} · Support team
+							</span>
+						)}
 						{answerContent}
-						{!isLoading && onPedagogy && (
+						{!isLoading && onPedagogy && !author && (
 							<WidgetAnswerChips
 								disabled={pedagogyDisabled}
 								onSelect={onPedagogy}
@@ -119,7 +126,7 @@ export const WidgetChatMessage = ({
 								)}
 							</Button>
 						)}
-						{answerId && !isLoading && onRate && (
+						{answerId && !isLoading && onRate && !author && (
 							<WidgetCsatAnswer onRate={onRate} value={rating} />
 						)}
 						<DiceBearAvatar
