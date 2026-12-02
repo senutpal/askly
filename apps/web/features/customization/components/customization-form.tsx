@@ -21,7 +21,12 @@ import { toast } from "sonner";
 import { VapiFormField } from "@/features/integrations/components/vapi-form-fields";
 import { describeError, logger } from "@/lib/logger";
 import { type FormSchema, widgetSettingsSchema } from "../schema";
+import {
+	buildProactiveTriggersPayload,
+	toProactiveTriggerForm,
+} from "./build-proactive-triggers-payload";
 import { buildThemingPayload } from "./build-theming-payload";
+import { ProactiveTriggersFields } from "./proactive-triggers-fields";
 import { ThemingFields } from "./theming-fields";
 import { WidgetPreview } from "./widget-preview";
 
@@ -57,6 +62,9 @@ export const CustomizationForm = ({
 				assistantId: initialData?.vapiSettings?.assistantId ?? "",
 				phoneNumber: initialData?.vapiSettings?.phoneNumber ?? "",
 			},
+			proactiveTriggers: (initialData?.proactiveTriggers ?? []).map(
+				toProactiveTriggerForm,
+			),
 			theming: {
 				colors: {
 					primary: initialData?.theming?.colors?.primary ?? "",
@@ -95,7 +103,14 @@ export const CustomizationForm = ({
 				greetMessage: values.greetMessage,
 				defaultSuggestions: values.defaultSuggestions,
 				vapiSettings,
-				...(isAdmin ? { theming: buildThemingPayload(values.theming) } : {}),
+				...(isAdmin
+					? {
+							theming: buildThemingPayload(values.theming),
+							proactiveTriggers: buildProactiveTriggersPayload(
+								values.proactiveTriggers,
+							),
+						}
+					: {}),
 			});
 			toast.success("Widget settings saved");
 		} catch (error) {
@@ -217,6 +232,8 @@ export const CustomizationForm = ({
 						)}
 
 						{isAdmin && <ThemingFields form={form} />}
+
+						{isAdmin && <ProactiveTriggersFields form={form} />}
 
 						<div className="flex justify-end pt-4">
 							<Button

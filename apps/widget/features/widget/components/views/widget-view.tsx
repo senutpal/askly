@@ -12,6 +12,7 @@ import { WidgetLoadingScreen } from "@/features/widget/components/screens/widget
 import { WidgetOfflineScreen } from "@/features/widget/components/screens/widget-offline-screen";
 import { useAsklyParentMessages } from "@/features/widget/hooks/use-askly-parent-messages";
 import { useNetworkStatus } from "@/features/widget/hooks/use-network-status";
+import { useProactiveTriggers } from "@/features/widget/hooks/use-proactive-triggers";
 import { useWidgetKeyboard } from "@/features/widget/hooks/use-widget-keyboard";
 import { postPositionToParent } from "@/features/widget/lib/widget-post-message";
 import {
@@ -24,6 +25,7 @@ import { WidgetInboxScreen } from "../screens/widget-inbox-screen";
 import { WidgetSelectionScreen } from "../screens/widget-selection-screen";
 import { WidgetVoiceScreen } from "../screens/widget-voice-screen";
 import { WidgetBranding } from "../widget-branding";
+import { WidgetProactivePrompt } from "../widget-proactive-prompt";
 
 interface Props {
 	organizationId: string;
@@ -38,6 +40,7 @@ export const WidgetView = ({ organizationId }: Props) => {
 	const [retryCount, setRetryCount] = useState(0);
 	useAsklyParentMessages();
 	useWidgetKeyboard(containerRef);
+	useProactiveTriggers();
 
 	const retry = useCallback(() => {
 		setRetryCount((count) => count + 1);
@@ -75,6 +78,7 @@ export const WidgetView = ({ organizationId }: Props) => {
 			style={widgetThemingStyles(theming)}
 			className="flex h-full w-full flex-col overflow-hidden rounded-[2rem] border border-black/5 bg-white shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] font-sans antialiased"
 		>
+			<WidgetProactivePrompt />
 			{isOnline ? (
 				screenComponents[screen]
 			) : (
