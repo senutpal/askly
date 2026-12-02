@@ -107,7 +107,7 @@ export const checkSourceLink = internalAction({
 				{
 					timeout: SOURCE_LINK_CHECK_TIMEOUT_MS,
 					responseType: "text",
-					maxContentLength: 1024,
+					maxContentLength: 50_000_000,
 					headers: {
 						"User-Agent": LINK_CHECK_USER_AGENT,
 						accept: "text/html,application/xhtml+xml,*/*",
