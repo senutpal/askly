@@ -1,10 +1,12 @@
 import { ConvexError, v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
-import { ErrorCodes } from "../lib/errors";
+import { appError, ErrorCodes } from "../lib/errors";
 import { authedMutation, authedQuery } from "../lib/functions";
 import {
 	isAdmin,
+	isClerkOrgAdmin,
+	isEffectiveAdmin,
 	membershipRoleValidator,
 	membershipValidator,
 	normalizeMembership,
@@ -23,6 +25,8 @@ export const list = authedQuery({
 	args: {},
 	returns: v.array(membershipValidator),
 	handler: async (ctx) => {
+		requireAdmin(ctx);
+
 		const docs = await ctx.db
 			.query("memberships")
 			.withIndex("by_organization_id", (q) => q.eq("organizationId", ctx.orgId))
@@ -65,22 +69,37 @@ export const setRole = authedMutation({
 			});
 		}
 
-		const department = normalizeDepartment(args.department);
+		if (userId === ctx.userId && args.role !== "admin") {
+			await assertAnotherAdminRemains(ctx, userId);
+		}
+
 		const existing = await findExisting(ctx, ctx.orgId, userId);
 		const updatedAt = Date.now();
 
+		const patch: {
+			role: typeof args.role;
+			updatedAt: number;
+			department?: string;
+		} = {
+			role: args.role,
+			updatedAt,
+		};
+
+		if (args.department !== undefined) {
+			const trimmed = args.department.trim();
+			patch.department = trimmed.length > 0 ? trimmed : undefined;
+		}
+
 		if (existing) {
-			await ctx.db.patch(existing._id, {
-				role: args.role,
-				department: department ?? undefined,
-				updatedAt,
-			});
+			await ctx.db.patch(existing._id, patch);
 		} else {
 			await ctx.db.insert("memberships", {
 				organizationId: ctx.orgId,
 				userId,
 				role: args.role,
-				...(department === null ? {} : { department }),
+				...(args.department !== undefined && patch.department !== undefined
+					? { department: patch.department }
+					: {}),
 				updatedAt,
 			});
 		}
@@ -105,8 +124,16 @@ export const remove = authedMutation({
 	handler: async (ctx, args) => {
 		requireAdmin(ctx);
 
-		const existing = await findExisting(ctx, ctx.orgId, args.userId.trim());
+		const userId = args.userId.trim();
+		const existing = await findExisting(ctx, ctx.orgId, userId);
+
 		if (existing) {
+			if (userId === ctx.userId) {
+				const callerRetainsAdmin = isClerkOrgAdmin(ctx.orgRole);
+				if (!callerRetainsAdmin) {
+					await assertAnotherAdminRemains(ctx, userId);
+				}
+			}
 			await ctx.db.delete(existing._id);
 		}
 		return null;
@@ -127,8 +154,47 @@ const findExisting = async (
 	);
 };
 
-const normalizeDepartment = (department: string | undefined): string | null => {
-	if (department === undefined) return null;
-	const trimmed = department.trim();
-	return trimmed.length > 0 ? trimmed : null;
+const effectiveAdminUserIds = async (
+	ctx: MutationCtx,
+	organizationId: string,
+	callerUserId: string,
+	callerClerkAdmin: boolean,
+): Promise<Set<string>> => {
+	const memberships = await ctx.db
+		.query("memberships")
+		.withIndex("by_organization_id", (q) =>
+			q.eq("organizationId", organizationId),
+		)
+		.collect();
+
+	const byUser = new Map(memberships.map((m) => [m.userId, m]));
+	const userIds = new Set<string>(byUser.keys());
+	userIds.add(callerUserId);
+	const admins = new Set<string>();
+	for (const id of userIds) {
+		const membership = normalizeMembership(byUser.get(id) ?? null);
+		const clerkRole =
+			id === callerUserId && callerClerkAdmin ? "org:admin" : null;
+		if (isEffectiveAdmin(membership, clerkRole)) admins.add(id);
+	}
+	return admins;
+};
+
+const assertAnotherAdminRemains = async (
+	ctx: MutationCtx & { orgId: string; userId: string; orgRole: string | null },
+	excludedUserId: string,
+): Promise<void> => {
+	const admins = await effectiveAdminUserIds(
+		ctx,
+		ctx.orgId,
+		ctx.userId,
+		isClerkOrgAdmin(ctx.orgRole),
+	);
+	const anotherAdminRemains = [...admins].some((id) => id !== excludedUserId);
+	if (!anotherAdminRemains) {
+		throw appError(
+			ErrorCodes.FORBIDDEN,
+			"Cannot remove the final organization admin",
+		);
+	}
 };
