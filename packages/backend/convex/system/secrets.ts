@@ -4,6 +4,7 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { internalAction } from "../_generated/server";
 import { appError, ErrorCodes } from "../lib/errors";
+import { isInstagramCredentials } from "../lib/instagramValidators";
 import {
 	isVapiCredentials,
 	pluginServiceValidator,
@@ -77,6 +78,13 @@ export const getByOrganizationIdAndService = internalAction({
 				return {
 					accessToken: parsed.accessToken,
 					phoneNumberId: parsed.phoneNumberId,
+				};
+			}
+
+			if (isInstagramCredentials(parsed)) {
+				return {
+					accessToken: parsed.accessToken,
+					accountId: parsed.accountId,
 				};
 			}
 
