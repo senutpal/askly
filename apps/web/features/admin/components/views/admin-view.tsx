@@ -4,6 +4,7 @@ import { api } from "@workspace/backend/api";
 import {
 	Badge,
 	Button,
+	Checkbox,
 	Input,
 	Select,
 	SelectContent,
@@ -22,33 +23,50 @@ type Role = (typeof ROLES)[number];
 
 export const AdminView = () => {
 	const myRole = useQuery(api.private.memberships.myRole);
-	const memberships = useQuery(api.private.memberships.list);
+	const isAdmin = myRole?.isAdmin === true;
+	const memberships = useQuery(
+		api.private.memberships.list,
+		isAdmin ? {} : "skip",
+	);
 	const setRole = useMutation(api.private.memberships.setRole);
 	const remove = useMutation(api.private.memberships.remove);
 
 	const [userId, setUserId] = useState("");
 	const [role, setRoleValue] = useState<Role>("operator");
 	const [department, setDepartment] = useState("");
+	const [updateDepartment, setUpdateDepartment] = useState(false);
 	const [saving, setSaving] = useState(false);
 
-	const isAdmin = myRole?.isAdmin === true;
+	const trimmedUserId = userId.trim();
+	const targetMembership = (memberships ?? []).find(
+		(m) => m.userId === trimmedUserId,
+	);
+	const currentDepartment = targetMembership?.department ?? null;
 
 	const onSubmit = async (event: React.FormEvent) => {
 		event.preventDefault();
-		if (userId.trim().length === 0) {
+		if (trimmedUserId.length === 0) {
 			toast.error("Enter a user id");
 			return;
 		}
+
+		const submittedUserId = trimmedUserId;
+		const submittedDepartment = department.trim();
+		const sentDepartment = updateDepartment;
+
 		setSaving(true);
 		try {
 			await setRole({
-				userId: userId.trim(),
+				userId: submittedUserId,
 				role,
-				department: department.trim() || undefined,
+				...(sentDepartment ? { department: submittedDepartment } : {}),
 			});
 			toast.success("Role saved");
-			setUserId("");
-			setDepartment("");
+			setUserId((prev) => (prev.trim() === submittedUserId ? "" : prev));
+			setDepartment((prev) =>
+				prev.trim() === submittedDepartment ? "" : prev,
+			);
+			setUpdateDepartment((prev) => (sentDepartment ? false : prev));
 		} catch (error) {
 			logger.error("membership save failed", { error: describeError(error) });
 			toast.error("Could not save role");
@@ -58,12 +76,16 @@ export const AdminView = () => {
 	};
 
 	const onRemove = async (targetUserId: string) => {
+		if (saving) return;
+		setSaving(true);
 		try {
 			await remove({ userId: targetUserId });
 			toast.success("Membership reset to default");
 		} catch (error) {
 			logger.error("membership remove failed", { error: describeError(error) });
 			toast.error("Could not update membership");
+		} finally {
+			setSaving(false);
 		}
 	};
 
@@ -98,10 +120,12 @@ export const AdminView = () => {
 					<Input
 						placeholder="Clerk user id"
 						value={userId}
+						disabled={saving}
 						onChange={(e) => setUserId(e.target.value)}
 					/>
 					<Select
 						value={role}
+						disabled={saving}
 						onValueChange={(value) => setRoleValue(value as Role)}
 					>
 						<SelectTrigger>
@@ -116,11 +140,28 @@ export const AdminView = () => {
 						</SelectContent>
 					</Select>
 					<Input
-						placeholder="Department (optional)"
+						placeholder="Department"
 						value={department}
+						disabled={saving || !updateDepartment}
 						onChange={(e) => setDepartment(e.target.value)}
 					/>
 				</div>
+
+				<p className="text-muted-foreground text-xs">
+					Current department: {currentDepartment ?? "org-wide"}
+				</p>
+
+				<div className="flex items-center gap-2 text-sm">
+					<Checkbox
+						checked={updateDepartment}
+						disabled={saving}
+						onCheckedChange={(checked) => setUpdateDepartment(checked === true)}
+					/>
+					<span>
+						Update department (blank = org-wide; unchecked keeps current)
+					</span>
+				</div>
+
 				<Button type="submit" disabled={saving}>
 					Save role
 				</Button>
@@ -142,6 +183,7 @@ export const AdminView = () => {
 						<Button
 							type="button"
 							variant="ghost"
+							disabled={saving}
 							onClick={() => onRemove(m.userId)}
 						>
 							Reset

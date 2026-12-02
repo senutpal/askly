@@ -242,7 +242,11 @@ export const setDepartment = authedMutation({
 				? undefined
 				: args.department.trim();
 
-		if (ctx.department !== null && nextDepartment !== ctx.department) {
+		if (
+			ctx.role !== "admin" &&
+			ctx.department !== null &&
+			nextDepartment !== ctx.department
+		) {
 			throw new ConvexError({
 				code: ErrorCodes.FORBIDDEN,
 				message:

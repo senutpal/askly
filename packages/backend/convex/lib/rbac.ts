@@ -83,6 +83,11 @@ export const normalizeMembership = (
 export const isAdmin = (ctx: Pick<AccessCtx, "role">): boolean =>
 	ctx.role === "admin";
 
+export const isEffectiveAdmin = (
+	membership: Membership | null,
+	clerkOrgRole: string | null,
+): boolean => resolveRole(membership, clerkOrgRole) === "admin";
+
 export const canWrite = (ctx: Pick<AccessCtx, "role">): boolean =>
 	ctx.role !== "viewer";
 
