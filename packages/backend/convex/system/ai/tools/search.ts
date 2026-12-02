@@ -5,6 +5,7 @@ import { internal } from "../../../_generated/api";
 import { buildAnswerContext } from "../../../lib/answerCitations";
 import { ErrorCodes } from "../../../lib/errors";
 import { isPublicKnowledge } from "../../../lib/knowledgeVisibility";
+import { STRICT_REFUSAL_TOOL_RESULT } from "../../../lib/strictGrounding";
 import { SEARCH_NO_ANSWER_MESSAGE } from "../constants";
 import { createOrganizationRAG } from "../rag";
 import { resolveAiSettings } from "../settings";
@@ -44,7 +45,9 @@ export const search = createTool({
 			}),
 		]);
 
-		if (resolveAiSettings(settings).reembedRequired || activeJob) {
+		const resolved = resolveAiSettings(settings);
+
+		if (resolved.reembedRequired || activeJob) {
 			throw new ConvexError({
 				code: ErrorCodes.REEMBED_REQUIRED,
 				message:
@@ -58,6 +61,9 @@ export const search = createTool({
 			namespace,
 			query: args.query,
 			limit: PUBLIC_SEARCH_FETCH_LIMIT,
+			...(resolved.strictGrounded
+				? { vectorScoreThreshold: resolved.retrievalThreshold }
+				: {}),
 		});
 
 		const publicEntries = searchResult.entries
@@ -81,6 +87,13 @@ export const search = createTool({
 				);
 			} catch (error) {
 				console.error("Failed to record unanswered question", error);
+			}
+
+			if (resolved.strictGrounded) {
+				await ctx.runMutation(internal.system.conversations.escalate, {
+					threadId: ctx.threadId,
+				});
+				return STRICT_REFUSAL_TOOL_RESULT;
 			}
 
 			return SEARCH_NO_ANSWER_MESSAGE;

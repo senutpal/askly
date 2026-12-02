@@ -3,6 +3,10 @@ import { components, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { ActionCtx } from "../_generated/server";
 import { buildRagContext } from "./ragSafety";
+import {
+	isStrictRefusalToolResult,
+	STRICT_REFUSAL_MESSAGE,
+} from "./strictGrounding";
 import { toLastMessage } from "./validatorsPagination";
 
 export type AnswerCitation = {
@@ -89,6 +93,34 @@ const parseToolResult = (value: string): { citations?: unknown } | null => {
 	}
 };
 
+const searchToolResultValue = (part: unknown): unknown => {
+	if (!part || typeof part !== "object") return undefined;
+	const candidate = part as {
+		type?: string;
+		toolName?: string;
+		output?: unknown;
+	};
+	if (candidate.type !== "tool-result" || candidate.toolName !== "searchTool") {
+		return undefined;
+	}
+	const output = candidate.output;
+	return output && typeof output === "object" && "value" in output
+		? (output as { value?: unknown }).value
+		: undefined;
+};
+
+const lastSearchToolResult = (messages: MessageDoc[]) => {
+	for (let index = messages.length - 1; index >= 0; index -= 1) {
+		const content = messages[index]?.message?.content;
+		if (!Array.isArray(content)) continue;
+		for (let partIndex = content.length - 1; partIndex >= 0; partIndex -= 1) {
+			const value = searchToolResultValue(content[partIndex]);
+			if (value !== undefined) return value;
+		}
+	}
+	return undefined;
+};
+
 export const extractCitationsFromMessages = (
 	messages: MessageDoc[],
 ): AnswerCitation[] => {
@@ -120,11 +152,28 @@ export const finalizeGroundedAnswer = async (
 	output: MessageDoc,
 	savedMessages: MessageDoc[],
 ) => {
+	const strictRefusal = isStrictRefusalToolResult(
+		lastSearchToolResult(savedMessages),
+	);
+
+	if (strictRefusal) {
+		output.text = STRICT_REFUSAL_MESSAGE;
+		await ctx.runMutation(components.agent.messages.updateMessage, {
+			messageId: output._id,
+			patch: {
+				message: { role: "assistant", content: STRICT_REFUSAL_MESSAGE },
+			},
+		});
+	}
+
 	await ctx.runMutation(internal.system.conversations.updateLastMessage, {
 		conversationId,
 		...toLastMessage(output),
 	});
-	await attachGeneratedCitations(ctx, output._id, savedMessages);
+
+	if (!strictRefusal) {
+		await attachGeneratedCitations(ctx, output._id, savedMessages);
+	}
 };
 
 const attachGeneratedCitations = async (

@@ -12,12 +12,15 @@ export async function createSupportAgent(
 	organizationId: string,
 	language: string,
 ) {
-	const { model } = await getOrganizationLanguageModel(ctx, organizationId);
+	const { model, settings } = await getOrganizationLanguageModel(
+		ctx,
+		organizationId,
+	);
 
 	return new Agent(components.agent, {
 		name: "Askly",
 		languageModel: model,
-		instructions: buildAgentInstructions(language),
+		instructions: buildAgentInstructions(language, settings.strictGrounded),
 		stopWhen: stepCountIs(2),
 	});
 }

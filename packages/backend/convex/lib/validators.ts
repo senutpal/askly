@@ -147,8 +147,15 @@ export const aiSettingsFields = {
 	embeddingDimension: v.number(),
 	reembedRequired: v.boolean(),
 	reembedFrom: v.optional(embeddingConfigValidator),
+	strictGrounded: v.optional(v.boolean()),
+	retrievalThreshold: v.optional(v.number()),
 	updatedAt: v.number(),
 };
+
+export const groundingSettingsValidator = v.object({
+	strictGrounded: v.boolean(),
+	retrievalThreshold: v.number(),
+});
 
 export const aiSettingsDocValidator = v.object({
 	_id: v.id("aiSettings"),

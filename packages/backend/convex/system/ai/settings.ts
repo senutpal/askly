@@ -14,6 +14,7 @@ import {
 } from "../../lib/aiProviders";
 import { auditActorValidator } from "../../lib/audit";
 import { ErrorCodes } from "../../lib/errors";
+import { normalizeRetrievalThreshold } from "../../lib/strictGrounding";
 import { uniqueDoc } from "../../lib/uniqueDoc";
 import { aiSettingsDocValidator } from "../../lib/validators";
 import { record } from "../audit";
@@ -24,6 +25,8 @@ export type ResolvedAiSettings = {
 	baseUrl?: string;
 	embedding: EmbeddingConfig;
 	reembedRequired: boolean;
+	strictGrounded: boolean;
+	retrievalThreshold: number;
 };
 
 export const resolveAiSettings = (
@@ -40,6 +43,10 @@ export const resolveAiSettings = (
 				dimension: settings.embeddingDimension,
 			},
 			reembedRequired: settings.reembedRequired,
+			strictGrounded: settings.strictGrounded ?? false,
+			retrievalThreshold: normalizeRetrievalThreshold(
+				settings.retrievalThreshold,
+			),
 		};
 	}
 
@@ -48,6 +55,8 @@ export const resolveAiSettings = (
 		model: DEFAULT_AI_MODEL,
 		embedding: getEmbeddingConfig(DEFAULT_AI_PROVIDER),
 		reembedRequired: false,
+		strictGrounded: false,
+		retrievalThreshold: normalizeRetrievalThreshold(undefined),
 	};
 };
 
