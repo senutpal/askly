@@ -22,7 +22,7 @@ export const WidgetAnswerChips = ({
 	onSelect: (mode: PedagogyMode) => void;
 	disabled?: boolean;
 }) => (
-	<div className="mt-2 w-full basis-full flex flex-wrap gap-1.5">
+	<div className="mt-2 w-full flex flex-wrap gap-1.5">
 		{CHIPS.map(({ icon: Icon, label, mode }) => (
 			<Button
 				aria-label={label}
