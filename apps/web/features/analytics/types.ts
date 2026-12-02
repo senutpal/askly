@@ -18,3 +18,11 @@ export type AnalyticsTotals = AnalyticsOverview["totals"];
 export type AnalyticsRangeDays = 7 | 30 | 90;
 
 export type AnalyticsMetricKey = keyof AnalyticsTotals;
+
+export type AnswerMetricsOverview = FunctionReturnType<
+	typeof api.private.answerMetrics.getAnswerMetrics
+>;
+
+export type AnswerMetric = AnswerMetricsOverview["answers"][number];
+
+export type AnswerMetricTotals = AnswerMetricsOverview["totals"];

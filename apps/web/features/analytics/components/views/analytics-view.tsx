@@ -17,6 +17,7 @@ import { AnalyticsCsat } from "../analytics-csat";
 import { AnalyticsHeader } from "../analytics-header";
 import { AnalyticsStats } from "../analytics-stats";
 import { AnalyticsTrend } from "../analytics-trend";
+import { AnalyticsUnitEconomics } from "../analytics-unit-economics";
 
 const AnalyticsSkeleton = () => (
 	<div className="space-y-6">
@@ -40,6 +41,9 @@ export const AnalyticsView = () => {
 	const [days, setDays] = useState<AnalyticsRangeDays>(DEFAULT_ANALYTICS_RANGE);
 	const overview = useQuery(api.private.analytics.getOverview, { days });
 	const csat = useQuery(api.private.csat.getOverview, { days });
+	const answerMetrics = useQuery(api.private.answerMetrics.getAnswerMetrics, {
+		days,
+	});
 
 	const handleExport = () => {
 		if (overview) downloadAnalyticsCsv(overview, csat ?? null);
@@ -87,6 +91,13 @@ export const AnalyticsView = () => {
 						)}
 
 						<AnalyticsTrend series={overview.series} />
+
+						{answerMetrics ? (
+							<AnalyticsUnitEconomics
+								totals={answerMetrics.totals}
+								answers={answerMetrics.answers}
+							/>
+						) : null}
 
 						<div className="grid gap-6 md:grid-cols-2">
 							<AnalyticsBreakdown
