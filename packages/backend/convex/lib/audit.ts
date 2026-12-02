@@ -15,6 +15,8 @@ export const auditEventFields = {
 		v.literal("aiSettings.removeKey"),
 		v.literal("secrets.upsert"),
 		v.literal("plugins.remove"),
+		v.literal("webhookEndpoints.upsert"),
+		v.literal("webhookEndpoints.remove"),
 	),
 	actor: auditActorValidator,
 	target: v.optional(v.string()),

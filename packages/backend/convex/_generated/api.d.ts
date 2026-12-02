@@ -45,6 +45,7 @@ import type * as lib_uniqueDoc from "../lib/uniqueDoc.js";
 import type * as lib_uploadLimits from "../lib/uploadLimits.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as lib_validatorsPagination from "../lib/validatorsPagination.js";
+import type * as lib_webhookEvents from "../lib/webhookEvents.js";
 import type * as lib_webCrawler from "../lib/webCrawler.js";
 import type * as lib_webCrawlerFetch from "../lib/webCrawlerFetch.js";
 import type * as lib_webCrawlerHtml from "../lib/webCrawlerHtml.js";
@@ -73,6 +74,7 @@ import type * as private_webCrawlImportHandlers from "../private/webCrawlImportH
 import type * as private_webCrawlJobHandlers from "../private/webCrawlJobHandlers.js";
 import type * as private_webCrawlSupport from "../private/webCrawlSupport.js";
 import type * as private_webCrawlValidators from "../private/webCrawlValidators.js";
+import type * as private_webhooks from "../private/webhooks.js";
 import type * as private_widgetSettings from "../private/widgetSettings.js";
 import type * as public_challenges from "../public/challenges.js";
 import type * as public_contactSessions from "../public/contactSessions.js";
@@ -111,6 +113,10 @@ import type * as system_reembed from "../system/reembed.js";
 import type * as system_reembedWorker from "../system/reembedWorker.js";
 import type * as system_secrets from "../system/secrets.js";
 import type * as system_whatsapp from "../system/whatsapp.js";
+import type * as system_webhookDelivery from "../system/webhookDelivery.js";
+import type * as system_webhookEvents from "../system/webhookEvents.js";
+import type * as system_webhookSecrets from "../system/webhookSecrets.js";
+import type * as system_webhookStore from "../system/webhookStore.js";
 import type * as system_whatsappConversations from "../system/whatsappConversations.js";
 import type * as userApiKeys_helpers from "../userApiKeys/helpers.js";
 
@@ -166,6 +172,7 @@ declare const fullApi: ApiFromModules<{
   "lib/uploadLimits": typeof lib_uploadLimits;
   "lib/validators": typeof lib_validators;
   "lib/validatorsPagination": typeof lib_validatorsPagination;
+  "lib/webhookEvents": typeof lib_webhookEvents;
   "lib/webCrawler": typeof lib_webCrawler;
   "lib/webCrawlerFetch": typeof lib_webCrawlerFetch;
   "lib/webCrawlerHtml": typeof lib_webCrawlerHtml;
@@ -194,6 +201,7 @@ declare const fullApi: ApiFromModules<{
   "private/webCrawlJobHandlers": typeof private_webCrawlJobHandlers;
   "private/webCrawlSupport": typeof private_webCrawlSupport;
   "private/webCrawlValidators": typeof private_webCrawlValidators;
+  "private/webhooks": typeof private_webhooks;
   "private/widgetSettings": typeof private_widgetSettings;
   "public/challenges": typeof public_challenges;
   "public/contactSessions": typeof public_contactSessions;
@@ -232,6 +240,10 @@ declare const fullApi: ApiFromModules<{
   "system/reembedWorker": typeof system_reembedWorker;
   "system/secrets": typeof system_secrets;
   "system/whatsapp": typeof system_whatsapp;
+  "system/webhookDelivery": typeof system_webhookDelivery;
+  "system/webhookEvents": typeof system_webhookEvents;
+  "system/webhookSecrets": typeof system_webhookSecrets;
+  "system/webhookStore": typeof system_webhookStore;
   "system/whatsappConversations": typeof system_whatsappConversations;
   "userApiKeys/helpers": typeof userApiKeys_helpers;
 }>;

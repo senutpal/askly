@@ -8,6 +8,7 @@ import {
 	finalizeGroundedAnswer,
 } from "../lib/answerCitations";
 import { detectLanguage } from "../lib/languageDetection";
+import { emitMessageCreatedPairForConversation } from "../lib/webhookEvents";
 import { createSupportAgent, supportAgent } from "./ai/agents/supportAgent";
 import { escalateConversation } from "./ai/tools/escalateConversation";
 import { resolveConversation } from "./ai/tools/resolveConversation";
@@ -133,6 +134,7 @@ export const processInbound = internalAction({
 
 		let promptOrder: number | undefined;
 		let promptCreatedAt: number | undefined;
+		let promptMessageId: string | undefined;
 		let answered = false;
 		let answeredDocuments: string[] = [];
 		let replyText: string | undefined;
@@ -144,6 +146,7 @@ export const processInbound = internalAction({
 			});
 			promptOrder = message.order;
 			promptCreatedAt = message._creationTime;
+			promptMessageId = messageId;
 
 			await ctx.runMutation(
 				internal.system.conversations.attachMessageRequestOrder,
@@ -225,6 +228,17 @@ export const processInbound = internalAction({
 			internal.system.conversations.completeMessageRequest,
 			{ threadId, key: idempotencyKey },
 		);
+
+		await emitMessageCreatedPairForConversation(ctx, conversation, {
+			userText: args.text,
+			userAt: promptCreatedAt ?? Date.now(),
+			...(promptMessageId ? { userMessageId: promptMessageId } : {}),
+			...(replyText === undefined
+				? {}
+				: {
+						assistant: { _id: "", text: replyText, _creationTime: Date.now() },
+					}),
+		});
 
 		try {
 			await ctx.runMutation(internal.system.analytics.recordTurn, {

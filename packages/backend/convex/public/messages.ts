@@ -1,4 +1,4 @@
-import { saveMessage } from "@convex-dev/agent";
+import { type MessageDoc, saveMessage } from "@convex-dev/agent";
 import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components, internal } from "../_generated/api";
@@ -14,6 +14,7 @@ import { markComplete, recordFailure } from "../lib/messageRequestLifecycle";
 import { RATE_LIMITS } from "../lib/rateLimit";
 import { uniqueDoc } from "../lib/uniqueDoc";
 import { messagePaginationValidator } from "../lib/validators";
+import { emitMessageCreatedPairForConversation } from "../lib/webhookEvents";
 import {
 	createSupportAgent,
 	supportAgent,
@@ -145,8 +146,8 @@ export const create = action({
 
 		let promptOrder: number | undefined;
 		let promptCreatedAt: number | undefined;
-		let answered = false;
 		let answeredDocuments: string[] = [];
+		let assistantEvent: MessageDoc | undefined;
 
 		try {
 			const { messageId, message } = await saveMessage(ctx, components.agent, {
@@ -201,10 +202,10 @@ export const create = action({
 						lastOutput,
 						result.savedMessages ?? [],
 					);
-					answered = true;
 					answeredDocuments = extractCitationsFromMessages(
 						result.savedMessages ?? [],
 					).map((citation) => citation.title);
+					assistantEvent = lastOutput;
 				}
 			}
 		} catch (error) {
@@ -233,11 +234,17 @@ export const create = action({
 
 		await markComplete(ctx, args.threadId, idempotencyKey);
 
+		await emitMessageCreatedPairForConversation(ctx, conversation, {
+			userText: args.prompt,
+			userAt: promptCreatedAt ?? Date.now(),
+			...(assistantEvent ? { assistant: assistantEvent } : {}),
+		});
+
 		try {
 			await ctx.runMutation(internal.system.analytics.recordTurn, {
 				organizationId: conversation.organizationId,
 				prompt: args.prompt,
-				answered,
+				answered: assistantEvent !== undefined,
 				documents: answeredDocuments,
 			});
 		} catch (error) {

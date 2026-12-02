@@ -10,6 +10,7 @@ import {
 	csatVisitorValidator,
 } from "../lib/csatValidators";
 import { ErrorCodes } from "../lib/errors";
+import { emitWebhookEvent } from "../lib/webhookEvents";
 
 export const rateAnswer = mutation({
 	args: {
@@ -31,7 +32,7 @@ export const rateAnswer = mutation({
 			});
 		}
 
-		await upsertCsatRating(ctx, {
+		const ratingId = await upsertCsatRating(ctx, {
 			organizationId: session.organizationId,
 			contactSessionId: session._id,
 			conversationId: args.conversationId,
@@ -39,6 +40,20 @@ export const rateAnswer = mutation({
 			target: args.answerId,
 			value: args.value,
 		});
+		if (ratingId !== null) {
+			await emitWebhookEvent(ctx, {
+				organizationId: session.organizationId,
+				type: "rating.created",
+				data: {
+					organizationId: session.organizationId,
+					conversationId: args.conversationId,
+					contactSessionId: session._id,
+					kind: "answer",
+					target: args.answerId,
+					value: args.value,
+				},
+			});
+		}
 		return null;
 	},
 });
@@ -62,7 +77,7 @@ export const rateHandoff = mutation({
 			});
 		}
 
-		await upsertCsatRating(ctx, {
+		const ratingId = await upsertCsatRating(ctx, {
 			organizationId: session.organizationId,
 			contactSessionId: session._id,
 			conversationId: args.conversationId,
@@ -70,6 +85,20 @@ export const rateHandoff = mutation({
 			target: CSAT_HANDOFF_TARGET,
 			value: args.value,
 		});
+		if (ratingId !== null) {
+			await emitWebhookEvent(ctx, {
+				organizationId: session.organizationId,
+				type: "rating.created",
+				data: {
+					organizationId: session.organizationId,
+					conversationId: args.conversationId,
+					contactSessionId: session._id,
+					kind: "handoff",
+					target: CSAT_HANDOFF_TARGET,
+					value: args.value,
+				},
+			});
+		}
 		return null;
 	},
 });

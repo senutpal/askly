@@ -30,17 +30,16 @@ import {
 	Mic,
 	Palette,
 	Shield,
+	Webhook,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback } from "react";
-
 export const DashboardSidebar = () => {
 	const pathname = usePathname();
 	const { state } = useSidebar();
 	const isCollapsed = state === "collapsed";
 	const convex = useConvex();
-
 	const handlePrefetch = useCallback(
 		(url: string) => {
 			if (url === "/conversations") {
@@ -95,7 +94,6 @@ export const DashboardSidebar = () => {
 		},
 		[convex],
 	);
-
 	const escalatedStats = useQuery(api.private.conversations.getStats);
 	const isAdmin = useQuery(api.private.memberships.myRole)?.isAdmin === true;
 	const escalatedCount = escalatedStats?.escalated ?? 0;
@@ -156,7 +154,10 @@ export const DashboardSidebar = () => {
 					icon: Brain,
 				},
 				...(isAdmin
-					? [{ title: "Access Control", url: "/admin", icon: Shield }]
+					? [
+							{ title: "Access Control", url: "/admin", icon: Shield },
+							{ title: "Webhooks", url: "/admin/webhooks", icon: Webhook },
+						]
 					: []),
 			],
 		},
