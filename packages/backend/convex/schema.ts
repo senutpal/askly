@@ -8,6 +8,7 @@ import { handoffCitationValidator } from "./lib/handoffPacketValidators";
 import { operatorPresenceFields } from "./lib/operatorPresenceValidators";
 import { proactiveTriggersValidator } from "./lib/proactiveTriggerValidators";
 import { membershipFields } from "./lib/rbac";
+import { ruleCardTables } from "./lib/ruleCardTables";
 import { sourceLinkHealthFields } from "./lib/sourceLinkHealth";
 import {
 	aiSettingsFields,
@@ -45,7 +46,6 @@ export default defineSchema({
 		.index("by_contact_session_id", ["contactSessionId"])
 		.index("by_thread_id", ["threadId"])
 		.index("by_status_and_organization_id", ["status", "organizationId"]),
-
 	conversationStats: defineTable({
 		organizationId: v.string(),
 		unresolved: v.number(),
@@ -54,7 +54,6 @@ export default defineSchema({
 		approximate: v.optional(v.boolean()),
 		updatedAt: v.number(),
 	}).index("by_organization_id", ["organizationId"]),
-
 	analyticsDaily: defineTable({
 		organizationId: v.string(),
 		day: v.number(),
@@ -65,7 +64,6 @@ export default defineSchema({
 		resolutions: v.number(),
 		updatedAt: v.number(),
 	}).index("by_organization_id_and_day", ["organizationId", "day"]),
-
 	csatRatings: defineTable({
 		organizationId: v.string(),
 		contactSessionId: v.id("contactSessions"),
@@ -290,11 +288,13 @@ export default defineSchema({
 		createdAt: v.number(),
 		updatedAt: v.number(),
 	}).index("by_organization_id", ["organizationId"]),
-
 	memberships: defineTable(membershipFields)
 		.index("by_organization_id", ["organizationId"])
 		.index("by_organization_and_user", ["organizationId", "userId"]),
+
 	operatorPresence: defineTable(operatorPresenceFields)
 		.index("by_organization_id", ["organizationId"])
 		.index("by_organization_and_user", ["organizationId", "userId"]),
+
+	...ruleCardTables,
 });

@@ -14,4 +14,11 @@ export type {
 	OperatorAvailability,
 	OperatorPresenceStatus,
 } from "../convex/lib/operatorPresenceValidators.js";
+export type {
+	RuleCardAction,
+	RuleCardMatching,
+	RuleCardStatus,
+	RuleCardSummary,
+	RuleCardVersion,
+} from "../convex/lib/ruleCardValidators.js";
 export type { PublicFile } from "../convex/private/files.js";
