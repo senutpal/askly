@@ -4,25 +4,15 @@ import { ConvexError, v } from "convex/values";
 import { components, internal } from "../_generated/api";
 import { action, query } from "../_generated/server";
 import { chatFailureError } from "../lib/aiErrors";
-import {
-	extractCitationsFromMessages,
-	finalizeGroundedAnswer,
-} from "../lib/answerCitations";
+import { dispatchAnswer } from "../lib/answerDispatch";
 import { ErrorCodes } from "../lib/errors";
-import { detectLanguage } from "../lib/languageDetection";
 import { markComplete, recordFailure } from "../lib/messageRequestLifecycle";
 import { pedagogyValidator } from "../lib/pedagogy";
 import { RATE_LIMITS } from "../lib/rateLimit";
 import { uniqueDoc } from "../lib/uniqueDoc";
 import { messagePaginationValidator } from "../lib/validators";
 import { emitMessageCreatedPairForConversation } from "../lib/webhookEvents";
-import {
-	createSupportAgent,
-	supportAgent,
-} from "../system/ai/agents/supportAgent";
-import { escalateConversation } from "../system/ai/tools/escalateConversation";
-import { resolveConversation } from "../system/ai/tools/resolveConversation";
-import { search } from "../system/ai/tools/search";
+import { supportAgent } from "../system/ai/agents/supportAgent";
 export const create = action({
 	args: {
 		prompt: v.string(),
@@ -98,15 +88,6 @@ export const create = action({
 			key: `rolling:message:org:${conversation.organizationId}`,
 			...RATE_LIMITS.rollingMessagePerOrganization,
 		});
-		const agent =
-			conversation.status === "unresolved"
-				? await createSupportAgent(
-						ctx,
-						conversation.organizationId,
-						detectLanguage(args.prompt).language,
-						args.pedagogy,
-					)
-				: null;
 		const idempotencyKey = args.idempotencyKey;
 		if (idempotencyKey) {
 			const claim = await ctx.runMutation(
@@ -170,44 +151,14 @@ export const create = action({
 				role: "user",
 				at: promptCreatedAt,
 			});
-			if (
-				agent &&
-				(
-					await ctx.runQuery(internal.system.conversations.getByThreadId, {
-						threadId: args.threadId,
-					})
-				)?.status === "unresolved"
-			) {
-				const result = await agent.generateText(
-					ctx,
-					{
-						threadId: args.threadId,
-					},
-					{
-						promptMessageId: messageId,
-						tools: {
-							escalateConversationTool: escalateConversation,
-							resolveConversationTool: resolveConversation,
-							searchTool: search,
-						},
-					},
-				);
-				const lastOutput = result.savedMessages
-					?.filter((message) => (message.text ?? "").trim().length > 0)
-					.at(-1);
-				if (lastOutput) {
-					await finalizeGroundedAnswer(
-						ctx,
-						conversation._id,
-						lastOutput,
-						result.savedMessages ?? [],
-					);
-					answeredDocuments = extractCitationsFromMessages(
-						result.savedMessages ?? [],
-					).map((citation) => citation.title);
-					assistantEvent = lastOutput;
-				}
-			}
+			const dispatched = await dispatchAnswer(ctx, {
+				conversation,
+				prompt: args.prompt,
+				promptMessageId: messageId,
+				pedagogy: args.pedagogy ?? null,
+			});
+			assistantEvent = dispatched.assistantEvent;
+			answeredDocuments = dispatched.answeredDocuments;
 		} catch (error) {
 			try {
 				if (promptOrder !== undefined) {

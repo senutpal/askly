@@ -1,5 +1,4 @@
 "use client";
-
 import { OrganizationSwitcher, UserButton } from "@clerk/nextjs";
 import { api } from "@workspace/backend/api";
 import {
@@ -27,6 +26,7 @@ import {
 	Inbox,
 	LayoutDashboard,
 	LibraryBig,
+	ListChecks,
 	Mic,
 	Palette,
 	Shield,
@@ -129,6 +129,7 @@ export const DashboardSidebar = () => {
 					url: "/files",
 					icon: LibraryBig,
 				},
+				{ title: "Rule Cards", url: "/rule-cards", icon: ListChecks },
 			],
 		},
 		{
@@ -203,7 +204,6 @@ export const DashboardSidebar = () => {
 					</SidebarMenuItem>
 				</SidebarMenu>
 			</SidebarHeader>
-
 			<SidebarContent className="group-data-[collapsible=icon]:mx-auto px-2 py-4 gap-6 scrollbar-none">
 				{navigationGroups.map((group) => (
 					<SidebarGroup
