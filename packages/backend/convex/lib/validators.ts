@@ -1,6 +1,7 @@
 import { type Infer, v } from "convex/values";
 import { aiProviderValidator, embeddingProviderValidator } from "./aiProviders";
 import { whatsAppCredentialsValidator } from "./whatsappValidators";
+import { widgetThemingValidator } from "./widgetThemingValidators";
 
 export const conversationStatusValidator = v.union(
 	v.literal("unresolved"),
@@ -198,6 +199,7 @@ export const widgetSettingsDocValidator = v.object({
 	greetMessage: v.string(),
 	defaultSuggestions: defaultSuggestionsValidator,
 	vapiSettings: vapiSettingsValidator,
+	theming: v.optional(widgetThemingValidator),
 	updatedAt: v.optional(v.number()),
 });
 

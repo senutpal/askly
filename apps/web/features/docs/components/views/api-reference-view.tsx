@@ -196,6 +196,13 @@ export const ApiReferenceView = () => {
     assistantId?: string;
     phoneNumber?: string;
   };
+  theming?: {
+    colors?: { primary?: string; background?: string; text?: string; surface?: string };
+    logo?: string;
+    font?: string;
+    position?: "bottom-right" | "bottom-left";
+    branding?: { name?: string; url?: string; showPoweredBy?: boolean };
+  };
 }`}
 							/>
 						</div>

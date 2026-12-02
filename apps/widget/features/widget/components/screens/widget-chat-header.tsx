@@ -5,7 +5,7 @@ import {
 	isLanguageSupported,
 	SUPPORTED_LANGUAGES,
 } from "@workspace/shared/config/languages";
-import { Button } from "@workspace/ui";
+import { Avatar, AvatarImage, Button } from "@workspace/ui";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useAtomValue, useSetAtom } from "jotai";
@@ -17,21 +17,31 @@ import {
 	errorMessageAtom,
 	organizationIdAtom,
 	screenAtom,
+	widgetSettingsAtom,
 } from "@/features/widget/atoms/widget-atoms";
 import { WidgetHeader } from "@/features/widget/components/widget-header";
 import { WidgetStatusBadge } from "@/features/widget/components/widget-status-badge";
+import {
+	widgetThemingBrandingName,
+	widgetThemingLogo,
+} from "@/features/widget/lib/widget-theming";
 
 export const WidgetChatHeader = () => {
 	const setScreen = useSetAtom(screenAtom);
 	const setConversationId = useSetAtom(conversationIdAtom);
 	const setErrorMessage = useSetAtom(errorMessageAtom);
 	const organizationId = useAtomValue(organizationIdAtom);
+	const widgetSettings = useAtomValue(widgetSettingsAtom);
 	const contactSessionId = useAtomValue(
 		contactSessionIdAtomFamily(organizationId || ""),
 	);
 	const [language, setLanguage] =
 		useState<keyof typeof SUPPORTED_LANGUAGES>("en");
 	const [isCreating, setIsCreating] = useState(false);
+
+	const theming = widgetSettings?.theming;
+	const logo = widgetThemingLogo(theming);
+	const brandingName = widgetThemingBrandingName(theming);
 	const createConversation = useMutation(api.public.conversations.create);
 
 	useEffect(() => {
@@ -85,7 +95,14 @@ export const WidgetChatHeader = () => {
 						<ArrowLeft className="size-5 text-gray-700" />
 					</Button>
 					<div className="flex items-center gap-2">
-						<span className="text-sm font-semibold text-gray-900">Askly</span>
+						{logo && (
+							<Avatar className="h-6 w-6 rounded-md">
+								<AvatarImage src={logo} alt="" />
+							</Avatar>
+						)}
+						<span className="text-sm font-semibold text-gray-900">
+							{brandingName}
+						</span>
 						<WidgetStatusBadge />
 						<span
 							title={`Language: ${SUPPORTED_LANGUAGES[language].name}`}

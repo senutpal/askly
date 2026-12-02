@@ -2,9 +2,12 @@ import {
 	type AsklyMessageType,
 	createAsklyMessage,
 	isAsklyMessage,
+	isWidgetPosition,
+	type WidgetPosition,
 } from "@workspace/shared/post-message";
 import { EMBED_CONFIG } from "./config";
 import { chatBubbleIcon, closeIcon } from "./icons";
+import { applyPosition, buttonStyles, containerStyles } from "./position";
 
 (() => {
 	let iframe: HTMLIFrameElement | null = null;
@@ -14,7 +17,8 @@ import { chatBubbleIcon, closeIcon } from "./icons";
 	let iframeLoaded = false;
 	let visibilityTimer: ReturnType<typeof setTimeout> | null = null;
 	let organizationId: string | null = null;
-	let position: "bottom-right" | "bottom-left" = EMBED_CONFIG.DEFAULT_POSITION;
+	let position: WidgetPosition = EMBED_CONFIG.DEFAULT_POSITION;
+	let hasExplicitPosition = false;
 	let domReadyListener: (() => void) | null = null;
 
 	const handleMouseEnter = () => {
@@ -28,10 +32,11 @@ import { chatBubbleIcon, closeIcon } from "./icons";
 	const currentScript = document.currentScript as HTMLScriptElement;
 	if (currentScript) {
 		organizationId = currentScript.getAttribute("data-organization-id");
-		position =
-			(currentScript.getAttribute("data-position") as
-				| "bottom-right"
-				| "bottom-left") || EMBED_CONFIG.DEFAULT_POSITION;
+		const attrPosition = currentScript.getAttribute("data-position");
+		if (isWidgetPosition(attrPosition)) {
+			position = attrPosition;
+			hasExplicitPosition = true;
+		}
 	} else {
 		const scripts = document.querySelectorAll('script[src*="embed"]');
 		const embedScript = Array.from(scripts).find((script) =>
@@ -40,10 +45,11 @@ import { chatBubbleIcon, closeIcon } from "./icons";
 
 		if (embedScript) {
 			organizationId = embedScript.getAttribute("data-organization-id");
-			position =
-				(embedScript.getAttribute("data-position") as
-					| "bottom-right"
-					| "bottom-left") || EMBED_CONFIG.DEFAULT_POSITION;
+			const attrPosition = embedScript.getAttribute("data-position");
+			if (isWidgetPosition(attrPosition)) {
+				position = attrPosition;
+				hasExplicitPosition = true;
+			}
 		}
 	}
 
@@ -68,24 +74,7 @@ import { chatBubbleIcon, closeIcon } from "./icons";
 		button.setAttribute("aria-label", "Open Askly support chat");
 		button.setAttribute("aria-expanded", "false");
 		button.innerHTML = chatBubbleIcon;
-		button.style.cssText = `
-      position: fixed;
-      ${position === "bottom-right" ? "right: 20px;" : "left: 20px;"}
-      bottom: 20px;
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: #3b82f6;
-      color: white;
-      border: none;
-      cursor: pointer;
-      z-index: 999999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 24px rgba(59, 130, 246, 0.35);
-      transition: all 0.2s ease;
-    `;
+		button.style.cssText = buttonStyles(position);
 
 		button.addEventListener("click", toggleWidget);
 		button.addEventListener("mouseenter", handleMouseEnter);
@@ -95,23 +84,7 @@ import { chatBubbleIcon, closeIcon } from "./icons";
 
 		container = document.createElement("div");
 		container.id = "askly-widget-container";
-		container.style.cssText = `
-      position: fixed;
-      ${position === "bottom-right" ? "right: 20px;" : "left: 20px;"}
-      bottom: 90px;
-      width: 400px;
-      height: 600px;
-      max-width: calc(100vw - 40px);
-      max-height: calc(100vh - 110px);
-      z-index: 999998;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
-      display: none;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.3s ease;
-    `;
+		container.style.cssText = containerStyles(position);
 
 		iframe = document.createElement("iframe");
 		iframe.title = "Askly support chat";
@@ -131,6 +104,7 @@ import { chatBubbleIcon, closeIcon } from "./icons";
 		document.body.appendChild(container);
 
 		window.addEventListener("message", handleMessage);
+		applyPosition([button, container], position);
 	}
 
 	function buildWidgetUrl(): string {
@@ -174,6 +148,12 @@ import { chatBubbleIcon, closeIcon } from "./icons";
 				break;
 			case "askly:toggle":
 				toggleWidget();
+				break;
+			case "askly:position":
+				if (!hasExplicitPosition && event.data.position) {
+					position = event.data.position;
+					applyPosition([button, container], position);
+				}
 				break;
 		}
 	}
@@ -273,7 +253,7 @@ import { chatBubbleIcon, closeIcon } from "./icons";
 
 	function reinit(newConfig: {
 		organizationId?: string;
-		position?: "bottom-right" | "bottom-left";
+		position?: WidgetPosition;
 	}) {
 		destroy();
 
@@ -282,6 +262,7 @@ import { chatBubbleIcon, closeIcon } from "./icons";
 		}
 		if (newConfig.position) {
 			position = newConfig.position;
+			hasExplicitPosition = true;
 		}
 
 		init();

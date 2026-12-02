@@ -18,6 +18,7 @@ import {
 	vapiSettingsValidator,
 } from "./lib/validators";
 import { webhookEventValidator } from "./lib/webhookEvents";
+import { widgetThemingValidator } from "./lib/widgetThemingValidators";
 
 export default defineSchema({
 	widgetSettings: defineTable({
@@ -25,6 +26,7 @@ export default defineSchema({
 		greetMessage: v.string(),
 		defaultSuggestions: defaultSuggestionsValidator,
 		vapiSettings: vapiSettingsValidator,
+		theming: v.optional(widgetThemingValidator),
 		updatedAt: v.optional(v.number()),
 	}).index("by_organization_id", ["organizationId"]),
 	conversations: defineTable({

@@ -1,5 +1,22 @@
 import z from "zod";
 
+export const widgetThemingSchema = z.object({
+	colors: z.object({
+		primary: z.string().optional(),
+		background: z.string().optional(),
+		text: z.string().optional(),
+		surface: z.string().optional(),
+	}),
+	logo: z.string().optional(),
+	font: z.string().optional(),
+	position: z.enum(["bottom-right", "bottom-left"]),
+	branding: z.object({
+		name: z.string().optional(),
+		url: z.string().optional(),
+		showPoweredBy: z.boolean(),
+	}),
+});
+
 export const widgetSettingsSchema = z.object({
 	greetMessage: z.string().min(1, "Greeting message is required"),
 	defaultSuggestions: z.object({
@@ -11,6 +28,8 @@ export const widgetSettingsSchema = z.object({
 		assistantId: z.string().optional(),
 		phoneNumber: z.string().optional(),
 	}),
+	theming: widgetThemingSchema,
 });
 
 export type FormSchema = z.infer<typeof widgetSettingsSchema>;
+export type WidgetThemingForm = z.infer<typeof widgetThemingSchema>;

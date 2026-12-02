@@ -9,6 +9,7 @@ export * from "./components/screens/widget-offline-screen";
 export * from "./components/screens/widget-selection-screen";
 export * from "./components/screens/widget-voice-screen";
 export * from "./components/views/widget-view";
+export * from "./components/widget-branding";
 export * from "./components/widget-footer";
 export * from "./components/widget-header";
 
@@ -18,4 +19,5 @@ export * from "./hooks/use-network-status";
 export * from "./hooks/use-vapi";
 export * from "./lib/backoff";
 export * from "./lib/widget-post-message";
+export * from "./lib/widget-theming";
 export * from "./types";

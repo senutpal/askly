@@ -58,8 +58,8 @@ export const WidgetChatMessage = ({
 			<AIMessageContent
 				className={
 					from === "user"
-						? "bg-black text-white rounded-2xl rounded-tr-sm px-4 py-2.5 shadow-sm text-[15px] leading-relaxed"
-						: "bg-gray-100 text-gray-900 rounded-2xl rounded-tl-sm px-4 py-2.5 text-[15px] leading-relaxed"
+						? "bg-[var(--widget-primary,#000)] text-[var(--widget-primary-text,#fff)] rounded-2xl rounded-tr-sm px-4 py-2.5 shadow-sm text-[15px] leading-relaxed"
+						: "bg-[var(--widget-surface,#f3f4f6)] text-[var(--widget-text,#111827)] rounded-2xl rounded-tl-sm px-4 py-2.5 text-[15px] leading-relaxed"
 				}
 			>
 				{isLoading ? (
