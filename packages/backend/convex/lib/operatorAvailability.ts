@@ -18,9 +18,16 @@ export const getOperatorAvailability = async (
 
 	let onlineOperators = 0;
 	let lastSeenAt: number | null = null;
+	let availableLastSeenAt: number | null = null;
 	for (const row of presence) {
 		if (lastSeenAt === null || row.lastSeenAt > lastSeenAt) {
 			lastSeenAt = row.lastSeenAt;
+		}
+		if (
+			row.status === "available" &&
+			(availableLastSeenAt === null || row.lastSeenAt > availableLastSeenAt)
+		) {
+			availableLastSeenAt = row.lastSeenAt;
 		}
 		if (
 			row.status === "available" &&
@@ -34,6 +41,7 @@ export const getOperatorAvailability = async (
 		status: onlineOperators > 0 ? "online" : "away",
 		onlineOperators,
 		lastSeenAt,
+		availableLastSeenAt,
 		windowMs: OPERATOR_AVAILABILITY_WINDOW_MS,
 	};
 };

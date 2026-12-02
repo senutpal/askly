@@ -5,12 +5,14 @@ export const AI_AGENT_NAME = "Askly";
 export const humanAgentName = (message: {
 	role: string;
 	agentName?: string;
-}): string | undefined =>
-	message.role === "assistant" &&
-	message.agentName &&
-	message.agentName !== AI_AGENT_NAME
-		? message.agentName
-		: undefined;
+}): string | undefined => {
+	if (message.role !== "assistant" || message.agentName === AI_AGENT_NAME) {
+		return undefined;
+	}
+	const name = (message.agentName ?? "").trim();
+	if (!name) return "Support team";
+	return `${name} · Support team`;
+};
 
 export const newIdempotencyKey = () =>
 	globalThis.crypto?.randomUUID?.() ??

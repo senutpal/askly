@@ -22,6 +22,7 @@ export const operatorAvailabilityValidator = v.object({
 	status: v.union(v.literal("online"), v.literal("away")),
 	onlineOperators: v.number(),
 	lastSeenAt: v.union(v.number(), v.null()),
+	availableLastSeenAt: v.union(v.number(), v.null()),
 	windowMs: v.number(),
 });
 
