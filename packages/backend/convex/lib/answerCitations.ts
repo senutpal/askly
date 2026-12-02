@@ -19,6 +19,9 @@ export type AnswerCitation = {
 	id: string;
 	title: string;
 	snippet: string;
+	chunk?: string;
+	score?: number;
+	confidence?: number | null;
 	page?: string;
 	url?: string;
 	sourceEntryId?: string;
@@ -36,6 +39,7 @@ type RagEntry = {
 	metadata?: Record<string, unknown>;
 	contentHash?: string;
 	entryId?: string;
+	score?: number;
 };
 
 const asText = (value: unknown): string | undefined =>
@@ -65,10 +69,15 @@ export const buildAnswerContext = (entries: RagEntry[]) => {
 		const sourceContentHash = asText(entry.contentHash);
 		const sourceEntryId = asText(entry.entryId);
 		const sourceLastVerified = asNumber(metadata.revisedAt);
+		const score = asNumber(entry.score);
+		const chunk = entry.text;
 		return {
 			id: String(index + 1),
 			title,
 			snippet: normalizeSnippet(entry.text),
+			chunk,
+			...(score !== undefined ? { score } : {}),
+			confidence: score ?? null,
 			...(page ? { page } : {}),
 			...(url ? { url } : {}),
 			...(sourceContentHash ? { sourceContentHash } : {}),

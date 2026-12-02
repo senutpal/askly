@@ -14,7 +14,6 @@ import {
 	AIInputTools,
 	AIMessage,
 	AIMessageContent,
-	Badge,
 	Button,
 	Empty,
 	EmptyDescription,
@@ -24,11 +23,8 @@ import {
 	Form,
 	FormField,
 	GroundedAnswer,
-	getAnswerCitations,
-	getAnswerConsistency,
 	InfiniteScrollTrigger,
 } from "@workspace/ui";
-import { cn } from "@workspace/ui/lib/utils";
 import { MessageSquareIcon, MoreHorizontalIcon, Wand2Icon } from "lucide-react";
 import { useMemo } from "react";
 import { toast } from "sonner";
@@ -39,6 +35,7 @@ import {
 } from "../../lib/message-meta";
 import { ConversationCsatBadge } from "../conversation-csat-badge";
 import { ConversationHandoffPacket } from "../conversation-handoff-packet";
+import { ConversationMessage } from "../conversation-message";
 import { ConversationHeader } from "./conversation-header";
 import { MessageSkeletons } from "./conversation-skeleton";
 import { useConversationView } from "./use-conversation-view";
@@ -144,48 +141,11 @@ export const ConversationIdView = ({
 									(message) => message.text && message.text.trim().length > 0,
 								)
 								.map((message) => (
-									<AIMessage
-										from={message.role === "user" ? "assistant" : "user"}
+									<ConversationMessage
+										conversationId={conversationId}
 										key={message.id}
-									>
-										<div
-											className={cn(
-												"flex max-w-[80%] flex-col gap-1",
-												message.role === "assistant" && "items-end",
-											)}
-										>
-											<div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-												<Badge
-													className="px-1.5 py-0 text-[10px]"
-													variant="secondary"
-												>
-													{getAuthorLabel(message)}
-												</Badge>
-												<time
-													dateTime={new Date(
-														message._creationTime,
-													).toISOString()}
-												>
-													{formatMessageTime(message._creationTime)}
-												</time>
-											</div>
-											<AIMessageContent>
-												<GroundedAnswer
-													citations={
-														message.role === "assistant"
-															? getAnswerCitations(message.parts)
-															: []
-													}
-													consistency={
-														message.role === "assistant"
-															? getAnswerConsistency(message.parts)
-															: null
-													}
-													text={message.text}
-												/>
-											</AIMessageContent>
-										</div>
-									</AIMessage>
+										message={message}
+									/>
 								))}
 							{pendingMessage && (
 								<AIMessage className="opacity-60" from="user">

@@ -18,9 +18,13 @@ export const auditEventFields = {
 		v.literal("plugins.remove"),
 		v.literal("webhookEndpoints.upsert"),
 		v.literal("webhookEndpoints.remove"),
+		v.literal("message.correction"),
 	),
 	actor: auditActorValidator,
 	target: v.optional(v.string()),
+	before: v.optional(v.string()),
+	after: v.optional(v.string()),
+	metadata: v.optional(v.record(v.string(), v.any())),
 };
 
 export const auditEventValidator = v.object(auditEventFields);

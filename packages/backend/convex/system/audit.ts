@@ -10,6 +10,9 @@ const insertEvent = async (db: MutationCtx["db"], event: AuditEvent) => {
 		action: event.action,
 		actor: event.actor,
 		...(event.target === undefined ? {} : { target: event.target }),
+		...(event.before === undefined ? {} : { before: event.before }),
+		...(event.after === undefined ? {} : { after: event.after }),
+		...(event.metadata === undefined ? {} : { metadata: event.metadata }),
 	});
 };
 

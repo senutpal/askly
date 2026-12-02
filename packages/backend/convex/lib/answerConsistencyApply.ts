@@ -1,5 +1,7 @@
+import { v } from "convex/values";
 import { components, internal } from "../_generated/api";
 import type { ActionCtx } from "../_generated/server";
+import { internalMutation } from "../_generated/server";
 import type { AnswerCitation } from "./answerCitations";
 import type { PriorAnswer } from "./answerConflicts";
 import {
@@ -89,6 +91,9 @@ const urlsNeedingCheck = (
 
 const citationMetadata = (citation: ConsistencyCitation) => ({
 	snippet: citation.snippet,
+	...(citation.chunk ? { chunk: citation.chunk } : {}),
+	...(citation.score !== undefined ? { score: citation.score } : {}),
+	confidence: citation.confidence ?? null,
 	...(citation.page ? { page: citation.page } : {}),
 	...(citation.sourceContentHash
 		? { sourceContentHash: citation.sourceContentHash }
@@ -214,14 +219,46 @@ export const applyAnswerConsistency = async (
 
 	const sourceParts = enriched.map(sourcePart);
 
-	await ctx.runMutation(components.agent.messages.updateMessage, {
-		messageId: args.messageId,
-		patch: {
-			message: {
-				...saved.message,
-				role: "assistant",
-				content: [...content, ...sourceParts],
-			} as never,
+	await ctx.runMutation(
+		internal.lib.answerConsistencyApply.updateMessageIfContentMatches,
+		{
+			messageId: args.messageId,
+			expectedContent: original,
+			content: [...content, ...sourceParts],
 		},
-	});
+	);
 };
+
+export const updateMessageIfContentMatches = internalMutation({
+	args: {
+		messageId: v.string(),
+		expectedContent: v.any(),
+		content: v.any(),
+	},
+	returns: v.boolean(),
+	handler: async (ctx, args) => {
+		const [saved] = await ctx.runQuery(
+			components.agent.messages.getMessagesByIds,
+			{ messageIds: [args.messageId] },
+		);
+		if (!saved?.message || saved.message.role !== "assistant") return false;
+		if (
+			JSON.stringify(saved.message.content) !==
+			JSON.stringify(args.expectedContent)
+		) {
+			return false;
+		}
+
+		await ctx.runMutation(components.agent.messages.updateMessage, {
+			messageId: args.messageId,
+			patch: {
+				message: {
+					...saved.message,
+					role: "assistant",
+					content: args.content,
+				} as never,
+			},
+		});
+		return true;
+	},
+});

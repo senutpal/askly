@@ -16,6 +16,9 @@ import {
 } from "./sourceLinkHealth";
 
 export type ConsistencyCitation = FingerprintCitation & {
+	chunk?: string;
+	score?: number;
+	confidence?: number | null;
 	sourceLinkHealth?: SourceLinkHealth;
 	sourceLastVerified?: number;
 };

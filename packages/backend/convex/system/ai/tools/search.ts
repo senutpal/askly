@@ -66,9 +66,22 @@ export const search = createTool({
 				: {}),
 		});
 
+		const scoreByEntry = new Map<string, number>();
+		for (const result of searchResult.results) {
+			const score = scoreByEntry.get(result.entryId);
+			scoreByEntry.set(
+				result.entryId,
+				score === undefined ? result.score : Math.max(score, result.score),
+			);
+		}
+
 		const publicEntries = searchResult.entries
 			.filter((entry) => isPublicKnowledge(entry.metadata))
-			.slice(0, PUBLIC_SEARCH_RESULT_LIMIT);
+			.slice(0, PUBLIC_SEARCH_RESULT_LIMIT)
+			.map((entry) => ({
+				...entry,
+				score: scoreByEntry.get(entry.entryId),
+			}));
 
 		if (publicEntries.length === 0) {
 			const lastMessage = conversation.lastMessage;
