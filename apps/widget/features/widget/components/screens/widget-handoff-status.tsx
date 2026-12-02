@@ -24,8 +24,9 @@ export const WidgetHandoffStatus = ({
 
 	const isOnline =
 		availability?.status === "online" &&
-		availability.lastSeenAt !== null &&
-		now - availability.lastSeenAt < availability.windowMs;
+		availability.availableLastSeenAt !== null &&
+		availability.availableLastSeenAt !== undefined &&
+		now - availability.availableLastSeenAt < availability.windowMs;
 
 	return (
 		<output

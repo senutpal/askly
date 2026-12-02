@@ -98,7 +98,7 @@ export const WidgetChatMessage = ({
 					<div className="flex w-full max-w-[80%] flex-col gap-1">
 						{author && (
 							<span className="px-1 text-[11px] font-medium text-gray-500">
-								{author} · Support team
+								{author}
 							</span>
 						)}
 						{answerContent}
