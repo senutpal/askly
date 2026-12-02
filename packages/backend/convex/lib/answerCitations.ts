@@ -2,6 +2,7 @@ import type { MessageDoc } from "@convex-dev/agent";
 import { components, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { ActionCtx } from "../_generated/server";
+import { supportAgent } from "../system/ai/agents/supportAgent";
 import {
 	collectPriorAnswers,
 	type PriorAnswerMessage,
@@ -164,6 +165,34 @@ export const extractCitationsFromMessages = (
 	return [];
 };
 
+const PRIOR_ANSWERS_PAGE_SIZE = 512;
+
+const loadThreadMessages = async (
+	ctx: ActionCtx,
+	threadId: string,
+	excludeId: string,
+	savedMessages: MessageDoc[],
+): Promise<MessageDoc[]> => {
+	let history: MessageDoc[] = [];
+	try {
+		const page = await supportAgent.listMessages(ctx, {
+			threadId,
+			paginationOpts: { numItems: PRIOR_ANSWERS_PAGE_SIZE, cursor: null },
+			statuses: ["success", "pending"],
+		});
+		history = page.page ?? [];
+	} catch {
+		history = [];
+	}
+
+	const byId = new Map<string, MessageDoc>();
+	for (const message of [...history, ...savedMessages]) {
+		if (message._id === excludeId) continue;
+		byId.set(message._id, message);
+	}
+	return [...byId.values()];
+};
+
 const messageText = (message: MessageDoc): string =>
 	(message.text ?? "").trim();
 
@@ -174,6 +203,16 @@ const toPriorAnswerMessages = (messages: MessageDoc[]): PriorAnswerMessage[] =>
 		text: messageText(message),
 		order: message.order,
 	}));
+
+const lastUserOrder = (messages: MessageDoc[], excludeId: string): number => {
+	const ordered = [...messages].sort((a, b) => a.order - b.order);
+	for (let index = ordered.length - 1; index >= 0; index -= 1) {
+		const message = ordered[index];
+		if (!message || message._id === excludeId) continue;
+		if (message.message?.role === "user") return message.order;
+	}
+	return Number.NEGATIVE_INFINITY;
+};
 
 const lastUserQuestion = (
 	messages: MessageDoc[],
@@ -224,14 +263,23 @@ export const finalizeGroundedAnswer = async (
 		{ threadId: output.threadId },
 	);
 
+	const threadMessages = await loadThreadMessages(
+		ctx,
+		output.threadId,
+		output._id,
+		savedMessages,
+	);
+	const currentPromptOrder = lastUserOrder(threadMessages, output._id);
 	const priorAnswers = collectPriorAnswers(
-		toPriorAnswerMessages(savedMessages),
+		toPriorAnswerMessages(
+			threadMessages.filter((message) => message.order < currentPromptOrder),
+		),
 		output._id,
 	);
 	await applyAnswerConsistency(ctx, {
 		messageId: output._id,
 		organizationId: conversation?.organizationId ?? "",
-		question: lastUserQuestion(savedMessages, output._id),
+		question: lastUserQuestion(threadMessages, output._id),
 		priorAnswers,
 		citations,
 		lastVerified: Date.now(),

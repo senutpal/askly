@@ -13,8 +13,10 @@ import {
 } from "./sourceLinkHealth";
 
 const PROVIDER_KEY = "askly";
+const SOURCE_LINK_REFRESH_TTL_MS = 3_600_000;
 
 type ContentPart = Record<string, unknown> & { type: string };
+type EnrichedCitation = ConsistencyCitation & { linkLastCheckedAt?: number };
 
 const asTextPart = (part: ContentPart): boolean => part.type === "text";
 
@@ -40,7 +42,7 @@ const enrichCitation = async (
 	ctx: ActionCtx,
 	organizationId: string,
 	citation: AnswerCitation,
-): Promise<ConsistencyCitation> => {
+): Promise<EnrichedCitation> => {
 	if (!citation.url || !isSourceLinkCheckable(citation.url)) {
 		return {
 			...citation,
@@ -57,15 +59,32 @@ const enrichCitation = async (
 			: null;
 
 	const sourceLinkHealth: SourceLinkHealth = existing?.status ?? "unknown";
-	const lastCheckedAt = asNumber(existing?.lastCheckedAt);
+	const linkLastCheckedAt = asNumber(existing?.lastCheckedAt);
 
 	return {
 		...citation,
 		sourceLinkHealth,
-		...(lastCheckedAt !== undefined
-			? { sourceLastVerified: citation.sourceLastVerified ?? lastCheckedAt }
-			: {}),
+		...(linkLastCheckedAt !== undefined ? { linkLastCheckedAt } : {}),
 	};
+};
+
+const urlsNeedingCheck = (
+	enriched: EnrichedCitation[],
+	now: number,
+): string[] => {
+	const urls = new Set<string>();
+	for (const citation of enriched) {
+		if (!citation.url || !isSourceLinkCheckable(citation.url)) continue;
+		const checkedAt = citation.linkLastCheckedAt;
+		if (
+			checkedAt !== undefined &&
+			now - checkedAt < SOURCE_LINK_REFRESH_TTL_MS
+		) {
+			continue;
+		}
+		urls.add(citation.url);
+	}
+	return [...urls];
 };
 
 const citationMetadata = (citation: ConsistencyCitation) => ({
@@ -120,11 +139,30 @@ export const applyAnswerConsistency = async (
 	);
 	if (!saved?.message || saved.message.role !== "assistant") return;
 
-	const enriched = await Promise.all(
-		args.citations.map((citation) =>
-			enrichCitation(ctx, args.organizationId, citation),
-		),
-	);
+	const organizationId = args.organizationId;
+	const reload = () =>
+		Promise.all(
+			args.citations.map((citation) =>
+				enrichCitation(ctx, organizationId, citation),
+			),
+		);
+
+	let enriched = await reload();
+
+	if (organizationId.length > 0) {
+		const urls = urlsNeedingCheck(enriched, Date.now());
+		if (urls.length > 0) {
+			await Promise.all(
+				urls.map((url) =>
+					ctx.runAction(internal.system.sourceLinkHealth.checkSourceLink, {
+						organizationId,
+						url,
+					}),
+				),
+			);
+			enriched = await reload();
+		}
+	}
 
 	const original = saved.message.content;
 	const rawParts: ContentPart[] =
@@ -180,20 +218,10 @@ export const applyAnswerConsistency = async (
 		messageId: args.messageId,
 		patch: {
 			message: {
+				...saved.message,
 				role: "assistant",
 				content: [...content, ...sourceParts],
 			} as never,
 		},
 	});
-
-	if (args.organizationId.length > 0) {
-		for (const citation of enriched) {
-			if (!citation.url || !isSourceLinkCheckable(citation.url)) continue;
-			await ctx.scheduler.runAfter(
-				0,
-				internal.system.sourceLinkHealth.checkSourceLink,
-				{ organizationId: args.organizationId, url: citation.url },
-			);
-		}
-	}
 };

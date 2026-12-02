@@ -9,23 +9,17 @@ import { authedQuery } from "../lib/functions";
 import {
 	classifyLinkCheck,
 	isSourceLinkCheckable,
-	LINK_CHECK_USER_AGENT,
-	SOURCE_LINK_CHECK_TIMEOUT_MS,
 	type SourceLinkHealth,
+	sourceLinkHealthFields,
 	sourceLinkHealthValidator,
 } from "../lib/sourceLinkHealth";
-import { fetchPublicUrl } from "../lib/webCrawlerFetch";
+
+const SOURCE_LINK_HEALTH_LIST_LIMIT = 200;
 
 const sourceLinkHealthDocValidator = v.object({
 	_id: v.id("sourceLinkHealth"),
 	_creationTime: v.number(),
-	organizationId: v.string(),
-	url: v.string(),
-	status: sourceLinkHealthValidator,
-	httpStatus: v.optional(v.number()),
-	error: v.optional(v.string()),
-	lastCheckedAt: v.number(),
-	lastOkAt: v.optional(v.number()),
+	...sourceLinkHealthFields,
 });
 
 export const getForUrl = internalQuery({
@@ -48,7 +42,8 @@ export const listForOrganization = authedQuery({
 		return await ctx.db
 			.query("sourceLinkHealth")
 			.withIndex("by_organization_id", (q) => q.eq("organizationId", ctx.orgId))
-			.collect();
+			.order("desc")
+			.take(SOURCE_LINK_HEALTH_LIST_LIMIT);
 	},
 });
 
@@ -99,26 +94,11 @@ export const checkSourceLink = internalAction({
 	handler: async (ctx, args) => {
 		if (!isSourceLinkCheckable(args.url)) return null;
 
-		let httpStatus: number | undefined;
-		let error: string | undefined;
-		try {
-			const response = await fetchPublicUrl(
-				args.url,
-				{
-					timeout: SOURCE_LINK_CHECK_TIMEOUT_MS,
-					responseType: "text",
-					maxContentLength: 50_000_000,
-					headers: {
-						"User-Agent": LINK_CHECK_USER_AGENT,
-						accept: "text/html,application/xhtml+xml,*/*",
-					},
-				},
-				ctx,
-			);
-			httpStatus = response.status;
-		} catch (cause) {
-			error = cause instanceof Error ? cause.message : String(cause);
-		}
+		const probe = await ctx.runAction(internal.private.sourceLinkProbe.probe, {
+			url: args.url,
+		});
+		const httpStatus = probe.status;
+		const error = probe.error;
 
 		const status: SourceLinkHealth = classifyLinkCheck(httpStatus, error);
 

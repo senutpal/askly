@@ -66,3 +66,13 @@ export const sourceLinkHealthValidator = v.union(
 	v.literal("broken"),
 	v.literal("no-link"),
 );
+
+export const sourceLinkHealthFields = {
+	organizationId: v.string(),
+	url: v.string(),
+	status: sourceLinkHealthValidator,
+	httpStatus: v.optional(v.number()),
+	error: v.optional(v.string()),
+	lastCheckedAt: v.number(),
+	lastOkAt: v.optional(v.number()),
+};
