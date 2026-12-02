@@ -4,6 +4,7 @@ import { stepCountIs } from "ai";
 import { components } from "../../../_generated/api";
 import type { ActionCtx } from "../../../_generated/server";
 import { DEFAULT_AI_MODEL } from "../../../lib/aiProviders";
+import type { PedagogyMode } from "../../../lib/pedagogy";
 import { getOrganizationLanguageModel } from "../config";
 import { buildAgentInstructions } from "../languagePrompts";
 
@@ -11,6 +12,7 @@ export async function createSupportAgent(
 	ctx: ActionCtx,
 	organizationId: string,
 	language: string,
+	pedagogy?: PedagogyMode | null,
 ) {
 	const { model, settings } = await getOrganizationLanguageModel(
 		ctx,
@@ -20,7 +22,11 @@ export async function createSupportAgent(
 	return new Agent(components.agent, {
 		name: "Askly",
 		languageModel: model,
-		instructions: buildAgentInstructions(language, settings.strictGrounded),
+		instructions: buildAgentInstructions(
+			language,
+			settings.strictGrounded,
+			pedagogy,
+		),
 		stopWhen: stepCountIs(2),
 	});
 }
