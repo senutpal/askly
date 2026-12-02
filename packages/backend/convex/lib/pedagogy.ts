@@ -11,11 +11,11 @@ export const pedagogyValidator = v.union(
 
 const MODE_INSTRUCTIONS: Record<PedagogyMode, string> = {
 	simpler:
-		"The visitor asked for a simpler explanation of the previous answer. Restate the same information in plain words and short sentences. Explain jargon in everyday language without changing the meaning.",
+		"The visitor asked for a simpler explanation of the answer provided in this message. Restate the same information in plain words and short sentences. Explain jargon in everyday language without changing the meaning.",
 	steps:
-		"The visitor asked for the previous answer as steps. Present the same information as a short, ordered list of actions. Keep each step tied to the document facts.",
+		"The visitor asked for the answer provided in this message as steps. Present the same information as a short, ordered list of actions. Keep each step tied to the document facts.",
 	define:
-		"The visitor asked for definitions. Identify the key terms in the previous answer and define each one briefly in plain words, using only the document facts.",
+		"The visitor asked for definitions. Identify the key terms in the answer provided in this message and define each one briefly in plain words, using only the document facts.",
 };
 
 export const buildPedagogyInstructions = (
