@@ -12,6 +12,9 @@ export type AnswerCitation = {
 	id: string;
 	title: string;
 	snippet: string;
+	chunk?: string;
+	score?: number;
+	confidence?: number | null;
 	page?: string;
 	url?: string;
 	sourceContentHash?: string;
@@ -75,6 +78,10 @@ export const getAnswerCitations = (
 		const metadata = source.providerMetadata?.askly ?? {};
 		const snippet = metadata.snippet;
 		if (typeof snippet !== "string") return [];
+		const chunk = metadata.chunk;
+		const score = asNumber(metadata.score);
+		const confidence =
+			metadata.confidence === null ? null : asNumber(metadata.confidence);
 		const page = metadata.page;
 		const sourceContentHash = metadata.sourceContentHash;
 		const sourceEntryId = metadata.sourceEntryId;
@@ -85,6 +92,13 @@ export const getAnswerCitations = (
 				id: source.sourceId ?? source.url ?? source.title ?? "source",
 				title: source.title ?? "Official document",
 				snippet,
+				...(typeof chunk === "string" ? { chunk } : {}),
+				...(score !== undefined ? { score } : {}),
+				...(confidence !== undefined
+					? { confidence }
+					: metadata.confidence === null
+						? { confidence: null }
+						: {}),
 				...(typeof page === "string" || typeof page === "number"
 					? { page: String(page) }
 					: {}),

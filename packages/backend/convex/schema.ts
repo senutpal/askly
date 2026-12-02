@@ -273,9 +273,9 @@ export default defineSchema({
 		.index("by_conversation_id", ["conversationId"])
 		.index("by_thread_id", ["threadId"]),
 
-	auditEvents: defineTable(auditEventFields).index("by_organization_id", [
-		"organizationId",
-	]),
+	auditEvents: defineTable(auditEventFields)
+		.index("by_organization_id", ["organizationId"])
+		.index("by_org_action_target", ["organizationId", "action", "target"]),
 
 	webhookEndpoints: defineTable({
 		organizationId: v.string(),
