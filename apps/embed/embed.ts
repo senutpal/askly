@@ -1,5 +1,6 @@
 import {
 	type AsklyMessageType,
+	type AsklyPageContext,
 	createAsklyMessage,
 	isAsklyMessage,
 	isWidgetPosition,
@@ -7,6 +8,7 @@ import {
 } from "@workspace/shared/post-message";
 import { EMBED_CONFIG } from "./config";
 import { chatBubbleIcon, closeIcon } from "./icons";
+import { currentPageContext } from "./page-context";
 import { applyPosition, buttonStyles, containerStyles } from "./position";
 
 (() => {
@@ -20,7 +22,6 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 	let position: WidgetPosition = EMBED_CONFIG.DEFAULT_POSITION;
 	let hasExplicitPosition = false;
 	let domReadyListener: (() => void) | null = null;
-
 	const handleMouseEnter = () => {
 		if (button) button.style.transform = "scale(1.05)";
 	};
@@ -100,6 +101,7 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 		iframe.addEventListener("load", () => {
 			iframeLoaded = true;
 			applyPosition([button, container], position);
+			notifyPage();
 		});
 
 		container.appendChild(iframe);
@@ -110,6 +112,8 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 		document.body.appendChild(container);
 
 		window.addEventListener("message", handleMessage);
+		window.addEventListener("popstate", notifyPage);
+		window.addEventListener("hashchange", notifyPage);
 		applyPosition([button, container], position);
 
 		iframe.src = buildWidgetUrl();
@@ -166,18 +170,26 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 		}
 	}
 
-	function notifyWidget(type: AsklyMessageType) {
+	function notifyWidget(type: AsklyMessageType, page?: AsklyPageContext) {
 		if (!iframeLoaded || !iframe?.contentWindow) {
 			return;
 		}
 		try {
-			iframe.contentWindow.postMessage(
-				createAsklyMessage(type),
-				new URL(EMBED_CONFIG.WIDGET_URL).origin,
+			const target = new URL(EMBED_CONFIG.WIDGET_URL).origin;
+			const message = createAsklyMessage(
+				type,
+				undefined,
+				undefined,
+				page?.pageUrl,
+				page?.pageTitle,
 			);
+			iframe.contentWindow.postMessage(message, target);
 		} catch {
 			return;
 		}
+	}
+	function notifyPage() {
+		notifyWidget("askly:page", currentPageContext());
 	}
 
 	function toggleWidget() {
@@ -232,6 +244,8 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 
 	function destroy() {
 		window.removeEventListener("message", handleMessage);
+		window.removeEventListener("popstate", notifyPage);
+		window.removeEventListener("hashchange", notifyPage);
 		if (domReadyListener) {
 			document.removeEventListener("DOMContentLoaded", domReadyListener);
 			domReadyListener = null;

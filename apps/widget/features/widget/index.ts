@@ -12,12 +12,15 @@ export * from "./components/views/widget-view";
 export * from "./components/widget-branding";
 export * from "./components/widget-footer";
 export * from "./components/widget-header";
+export * from "./components/widget-proactive-prompt";
 
 export * from "./constants";
 export * from "./hooks/use-askly-parent-messages";
 export * from "./hooks/use-network-status";
+export * from "./hooks/use-proactive-triggers";
 export * from "./hooks/use-vapi";
 export * from "./lib/backoff";
 export * from "./lib/widget-post-message";
+export * from "./lib/widget-proactive";
 export * from "./lib/widget-theming";
 export * from "./types";

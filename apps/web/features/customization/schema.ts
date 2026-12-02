@@ -17,6 +17,18 @@ export const widgetThemingSchema = z.object({
 	}),
 });
 
+export const proactiveTriggerSchema = z.object({
+	id: z.string(),
+	type: z.enum(["page", "dwell", "intent"]),
+	matchUrl: z.string(),
+	afterMs: z.number().int().min(0),
+	keywords: z.string(),
+	message: z.string().min(1, "Message is required"),
+	action: z.enum(["prompt", "open-chat"]),
+	maxPerSession: z.number().int().min(1),
+	cooldownMs: z.number().int().min(0),
+});
+
 export const widgetSettingsSchema = z.object({
 	greetMessage: z.string().min(1, "Greeting message is required"),
 	defaultSuggestions: z.object({
@@ -29,7 +41,9 @@ export const widgetSettingsSchema = z.object({
 		phoneNumber: z.string().optional(),
 	}),
 	theming: widgetThemingSchema,
+	proactiveTriggers: z.array(proactiveTriggerSchema),
 });
 
 export type FormSchema = z.infer<typeof widgetSettingsSchema>;
 export type WidgetThemingForm = z.infer<typeof widgetThemingSchema>;
+export type ProactiveTriggerForm = z.infer<typeof proactiveTriggerSchema>;
