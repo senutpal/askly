@@ -59,7 +59,10 @@ export const WidgetChatMessage = ({
 	};
 
 	return (
-		<AIMessage from={from} className={`gap-3 ${isSending ? "opacity-70" : ""}`}>
+		<AIMessage
+			from={from}
+			className={`gap-3 flex-wrap ${isSending ? "opacity-70" : ""}`}
+		>
 			<AIMessageContent
 				className={
 					from === "user"

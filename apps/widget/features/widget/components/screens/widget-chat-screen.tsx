@@ -209,7 +209,7 @@ export default function WidgetChatScreen() {
 								text={item.text}
 							/>
 						))}
-					{uiMessages.map((message) => {
+					{uiMessages.map((message, index) => {
 						const hasText = !!(message.text && message.text.trim().length > 0);
 						const isLoading =
 							message.role === "assistant" &&
@@ -228,7 +228,13 @@ export default function WidgetChatScreen() {
 								key={message.id}
 								onPedagogy={
 									message.role === "assistant" &&
-									conversation?.status === "unresolved"
+									conversation?.status === "unresolved" &&
+									uiMessages
+										.slice(0, index)
+										.some(
+											(item) =>
+												item.role === "user" && item.text.trim().length > 0,
+										)
 										? (mode) => void rerunAnswer(message.id, mode)
 										: undefined
 								}

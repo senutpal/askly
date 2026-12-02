@@ -32,8 +32,15 @@ export const useWidgetPedagogy = ({
 
 	const rerunAnswer = useCallback(
 		async (answerId: string, mode: PedagogyMode) => {
-			const prompt = previousQuestion(messages, answerId);
-			if (!threadId || !contactSessionId || !prompt || isRerunning) return;
+			const original = previousQuestion(messages, answerId);
+			if (!threadId || !contactSessionId || !original || isRerunning) return;
+			const answerText =
+				messages.find(
+					(item) => item.id === answerId && item.role === "assistant",
+				)?.text ?? "";
+			const prompt = answerText
+				? `${original}\n\nRephrase only this answer below; keep every fact; add nothing new:\n${answerText}`
+				: original;
 			setIsRerunning(true);
 			try {
 				await createMessage({

@@ -25,6 +25,6 @@ export const buildPedagogyInstructions = (
 	return [
 		"## Pedagogy Request",
 		MODE_INSTRUCTIONS[mode],
-		"Reuse the earlier answer and the same document facts. Keep the numbered source markers with the claims they support. Do not add facts, guarantees, or advice the documents do not support. If the documents do not cover a detail, leave it out and offer human support.",
+		"Rephrase only the answer provided in this message and reuse the same document facts. Do not answer anew, do not retrieve or add new facts, guarantees, or advice the documents do not support. Keep the numbered source markers with the claims they support. If the documents do not cover a detail, leave it out and offer human support.",
 	].join("\n");
 };
