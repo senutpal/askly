@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { auditActorFromIdentity } from "../lib/audit";
 import { authedMutation, authedQuery } from "../lib/functions";
+import { proactiveTriggersValidator } from "../lib/proactiveTriggerValidators";
 import { requireAdmin } from "../lib/rbac";
 import { uniqueDoc } from "../lib/uniqueDoc";
 import {
@@ -17,12 +18,14 @@ export const upsert = authedMutation({
 		defaultSuggestions: defaultSuggestionsValidator,
 		vapiSettings: vapiSettingsValidator,
 		theming: v.optional(widgetThemingValidator),
+		proactiveTriggers: v.optional(proactiveTriggersValidator),
 	},
 	returns: v.union(widgetSettingsDocValidator, v.null()),
 	handler: async (ctx, args) => {
 		const updatedAt = Date.now();
 		const includeTheming = args.theming !== undefined;
-		if (includeTheming) {
+		const includeProactiveTriggers = args.proactiveTriggers !== undefined;
+		if (includeTheming || includeProactiveTriggers) {
 			requireAdmin(ctx);
 		}
 		const existingWidgetSettings = await uniqueDoc(
@@ -39,6 +42,9 @@ export const upsert = authedMutation({
 				defaultSuggestions: args.defaultSuggestions,
 				vapiSettings: args.vapiSettings,
 				...(includeTheming ? { theming: args.theming } : {}),
+				...(includeProactiveTriggers
+					? { proactiveTriggers: args.proactiveTriggers }
+					: {}),
 				updatedAt,
 			});
 			await record(ctx, {
@@ -56,6 +62,9 @@ export const upsert = authedMutation({
 			defaultSuggestions: args.defaultSuggestions,
 			vapiSettings: args.vapiSettings,
 			...(includeTheming ? { theming: args.theming } : {}),
+			...(includeProactiveTriggers
+				? { proactiveTriggers: args.proactiveTriggers }
+				: {}),
 			updatedAt,
 		});
 		await record(ctx, {

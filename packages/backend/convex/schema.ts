@@ -5,6 +5,7 @@ import { csatKindValidator, csatValueValidator } from "./lib/csatValidators";
 import { documentRevisionSourceTypeValidator } from "./lib/documentRevisionValidators";
 import { faqGapDigestItemValidator } from "./lib/faqGapValidators";
 import { handoffCitationValidator } from "./lib/handoffPacketValidators";
+import { proactiveTriggersValidator } from "./lib/proactiveTriggerValidators";
 import { membershipFields } from "./lib/rbac";
 import {
 	aiSettingsFields,
@@ -27,6 +28,7 @@ export default defineSchema({
 		defaultSuggestions: defaultSuggestionsValidator,
 		vapiSettings: vapiSettingsValidator,
 		theming: v.optional(widgetThemingValidator),
+		proactiveTriggers: v.optional(proactiveTriggersValidator),
 		updatedAt: v.optional(v.number()),
 	}).index("by_organization_id", ["organizationId"]),
 	conversations: defineTable({

@@ -1,5 +1,6 @@
 import { type Infer, v } from "convex/values";
 import { aiProviderValidator, embeddingProviderValidator } from "./aiProviders";
+import { proactiveTriggersValidator } from "./proactiveTriggerValidators";
 import { widgetThemingValidator } from "./widgetThemingValidators";
 
 export const conversationStatusValidator = v.union(
@@ -202,6 +203,7 @@ export const widgetSettingsDocValidator = v.object({
 	defaultSuggestions: defaultSuggestionsValidator,
 	vapiSettings: vapiSettingsValidator,
 	theming: v.optional(widgetThemingValidator),
+	proactiveTriggers: v.optional(proactiveTriggersValidator),
 	updatedAt: v.optional(v.number()),
 });
 
