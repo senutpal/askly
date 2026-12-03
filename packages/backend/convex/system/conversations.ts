@@ -15,10 +15,10 @@ import {
 	providerFailureValidator,
 } from "../lib/validators";
 import { emitWebhookEvent } from "../lib/webhookEvents";
-
 export const escalate = internalMutation({
 	args: {
 		threadId: v.string(),
+		department: v.optional(v.union(v.string(), v.null())),
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
@@ -35,11 +35,18 @@ export const escalate = internalMutation({
 			});
 		}
 
-		if (conversation.status === "escalated") return null;
+		if (
+			conversation.status === "resolved" ||
+			conversation.status === "escalated"
+		)
+			return null;
 
 		await ctx.db.patch(conversation._id, {
 			status: "escalated",
 			handoffAt: conversation.handoffAt ?? Date.now(),
+			...(args.department === undefined || args.department === null
+				? {}
+				: { department: args.department }),
 		});
 		await adjustConversationStats(ctx, {
 			organizationId: conversation.organizationId,

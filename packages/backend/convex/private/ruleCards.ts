@@ -133,10 +133,10 @@ export const match = authedQuery({
 				question,
 				department: args.department ?? null,
 			},
-			RULE_CARD_MATCH_LIMIT,
+			Number.POSITIVE_INFINITY,
 		);
-		return results.filter((result) =>
-			canAccessDepartment(ctx, result.department ?? null),
-		);
+		return results
+			.filter((result) => canAccessDepartment(ctx, result.department ?? null))
+			.slice(0, RULE_CARD_MATCH_LIMIT);
 	},
 });
