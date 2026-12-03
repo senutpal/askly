@@ -1,4 +1,5 @@
 import { appError, ErrorCodes } from "./errors";
+import { tokenize } from "./ruleCardMatching";
 import {
 	RULE_CARD_ACTION_TYPES,
 	RULE_CARD_ANSWER_MAX,
@@ -115,11 +116,20 @@ export function assertValidMatching(
 	if (phrases.length === 0 && keywordsAll.length === 0) {
 		badRequest("matching requires at least one phrase or keywordAll entry");
 	}
+	for (const keyword of keywordsAll) {
+		if (tokenize(keyword).length === 0) {
+			badRequest("matching.keywordsAll entries require at least one token");
+		}
+	}
 	const inclusions = new Set(
-		[...phrases, ...keywordsAll].map((value) => value.toLowerCase()),
+		[...phrases, ...keywordsAll].flatMap((value) => tokenize(value)),
 	);
 	for (const keyword of keywordsNone) {
-		if (inclusions.has(keyword.toLowerCase())) {
+		const keywordTokens = tokenize(keyword);
+		if (
+			keywordTokens.length > 0 &&
+			keywordTokens.every((token) => inclusions.has(token))
+		) {
 			badRequest("matching.keywordsNone cannot exclude a required match term");
 		}
 	}

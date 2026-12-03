@@ -52,6 +52,12 @@ export const createDraft = authedMutation({
 		if (content.department !== undefined) {
 			requireDepartmentAccess(ctx, content.department);
 		}
+		if (
+			content.action.type === "escalate" &&
+			content.action.department !== undefined
+		) {
+			requireDepartmentAccess(ctx, content.action.department);
+		}
 
 		const now = Date.now();
 		const cardId = await ctx.db.insert("ruleCards", {

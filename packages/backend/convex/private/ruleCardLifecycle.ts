@@ -3,7 +3,7 @@ import type { MutationCtx } from "../_generated/server";
 import { auditActorFromIdentity } from "../lib/audit";
 import { appError, ErrorCodes } from "../lib/errors";
 import { authedMutation } from "../lib/functions";
-import { requireDepartmentAccess } from "../lib/rbac";
+import { requireAdmin, requireDepartmentAccess } from "../lib/rbac";
 import { appendVersion } from "../lib/ruleCardAppend";
 import { effectivePublishedVersion } from "../lib/ruleCardMatching";
 import { findCardByKey, listVersions } from "../lib/ruleCardStore";
@@ -81,6 +81,9 @@ export const updateDraft = authedMutation({
 		if (!hasAnyField)
 			badRequest("updateDraft requires at least one field to change");
 
+		if (args.department === null && card.department !== undefined) {
+			requireAdmin(ctx);
+		}
 		const nextDepartment =
 			args.department === undefined
 				? base.department
@@ -115,8 +118,15 @@ export const updateDraft = authedMutation({
 		if (ruleCardContentEquals(base, next)) {
 			throw appError(ErrorCodes.CONFLICT, "updateDraft is a no-op");
 		}
+		if (next.department !== card.department) requireAdmin(ctx);
 		if (next.department !== undefined)
 			requireDepartmentAccess(ctx, next.department);
+		if (
+			next.action.type === "escalate" &&
+			next.action.department !== undefined
+		) {
+			requireDepartmentAccess(ctx, next.action.department);
+		}
 
 		const versionNumber = card.latestVersionNumber + 1;
 		const versionId = await appendVersion(ctx, card, versionNumber, {
@@ -155,6 +165,16 @@ export const publish = authedMutation({
 		}
 		const content = versionContent(latest);
 		const currentPublished = effectivePublishedVersion(versions);
+		requireDepartmentAccess(ctx, content.department ?? null);
+		if (
+			content.action.type === "escalate" &&
+			content.action.department !== undefined
+		) {
+			requireDepartmentAccess(ctx, content.action.department);
+		}
+		if (currentPublished) {
+			requireDepartmentAccess(ctx, currentPublished.department ?? null);
+		}
 		if (
 			currentPublished &&
 			ruleCardContentEquals(versionContent(currentPublished), content)
@@ -190,6 +210,10 @@ export const archive = authedMutation({
 		if (!latest) throw appError(ErrorCodes.NOT_FOUND, "Rule card not found");
 		if (latest.status === "archived") {
 			throw appError(ErrorCodes.CONFLICT, "rule card is already archived");
+		}
+		const currentPublished = effectivePublishedVersion(versions);
+		if (currentPublished) {
+			requireDepartmentAccess(ctx, currentPublished.department ?? null);
 		}
 		const versionNumber = card.latestVersionNumber + 1;
 		const versionId = await appendVersion(ctx, card, versionNumber, {
@@ -238,6 +262,12 @@ export const restore = authedMutation({
 		}
 		if (restoredContent.department !== undefined) {
 			requireDepartmentAccess(ctx, restoredContent.department);
+		}
+		if (
+			restoredContent.action.type === "escalate" &&
+			restoredContent.action.department !== undefined
+		) {
+			requireDepartmentAccess(ctx, restoredContent.action.department);
 		}
 		const versionNumber = card.latestVersionNumber + 1;
 		const versionId = await appendVersion(ctx, card, versionNumber, {

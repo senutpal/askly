@@ -18,10 +18,12 @@ export const RuleCardHistory = ({
 	versions,
 	onRestore,
 	restoringVersion,
+	saving,
 }: {
 	versions: RuleCardVersion[];
-	onRestore: (versionNumber: number) => void | Promise<void>;
+	onRestore: (versionNumber: number) => Promise<boolean>;
 	restoringVersion: number | null;
+	saving: boolean;
 }) => {
 	if (versions.length === 0) {
 		return <p className="text-sm text-muted-foreground">No versions yet.</p>;
@@ -66,7 +68,7 @@ export const RuleCardHistory = ({
 							<Button
 								size="sm"
 								variant="outline"
-								disabled={restoringVersion !== null}
+								disabled={saving || restoringVersion !== null}
 								onClick={() => void onRestore(version.versionNumber)}
 							>
 								{restoringVersion === version.versionNumber

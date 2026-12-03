@@ -11,7 +11,7 @@ import {
 	SelectValue,
 	Textarea,
 } from "@workspace/ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export type RuleCardFormValues = {
 	cardKey: string;
@@ -63,20 +63,42 @@ export const RuleCardForm = ({
 	initial: RuleCardFormValues;
 	cardKeyLocked: boolean;
 	submitLabel: string;
-	onSubmit: (values: RuleCardFormValues) => void | Promise<void>;
+	onSubmit: (values: RuleCardFormValues) => Promise<boolean>;
 	onCancel?: () => void;
 	saving: boolean;
 }) => {
 	const [values, setValues] = useState<RuleCardFormValues>(initial);
-	const set = (key: keyof RuleCardFormValues, value: string) =>
+	const [dirty, setDirty] = useState(false);
+	const [conflict, setConflict] = useState(false);
+	const [appliedInitial, setAppliedInitial] = useState(JSON.stringify(initial));
+	const initialSignature = JSON.stringify(initial);
+	const set = (key: keyof RuleCardFormValues, value: string) => {
 		setValues((prev) => ({ ...prev, [key]: value }));
+		setDirty(true);
+	};
+
+	useEffect(() => {
+		if (initialSignature === appliedInitial) return;
+		if (dirty) {
+			setConflict(true);
+			return;
+		}
+		setValues(initial);
+		setAppliedInitial(initialSignature);
+		setConflict(false);
+	}, [initialSignature, appliedInitial, dirty, initial]);
 
 	return (
 		<form
 			className="space-y-4"
-			onSubmit={(event) => {
+			onSubmit={async (event) => {
 				event.preventDefault();
-				void onSubmit(values);
+				const result = await onSubmit(values);
+				if (result !== false) {
+					setDirty(false);
+					setConflict(false);
+					setAppliedInitial(initialSignature);
+				}
 			}}
 		>
 			<div className="grid gap-4 md:grid-cols-2">
@@ -224,6 +246,11 @@ export const RuleCardForm = ({
 				/>
 			</div>
 
+			{conflict ? (
+				<p className="text-sm text-destructive" role="alert">
+					A newer version arrived. Review your edits before saving.
+				</p>
+			) : null}
 			<div className="flex gap-2">
 				<Button type="submit" disabled={saving}>
 					{saving ? "Saving…" : submitLabel}

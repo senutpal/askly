@@ -10,7 +10,7 @@ import {
 	CardTitle,
 } from "@workspace/ui";
 import { useMutation, useQuery } from "convex/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { describeError, logger } from "@/lib/logger";
 import {
@@ -22,10 +22,16 @@ import {
 import { RuleCardHistory } from "./rule-card-history";
 import { RuleCardList } from "./rule-card-list";
 
+const toPhrases = (value: string): string[] =>
+	value
+		.split(/\r?\n/)
+		.map((entry) => entry.trim())
+		.filter((entry) => entry.length > 0);
+
 const toPayload = (values: RuleCardFormValues) => ({
 	title: values.title.trim(),
 	matching: {
-		phrases: splitList(values.phrases),
+		phrases: toPhrases(values.phrases),
 		keywordsAll: splitList(values.keywordsAll),
 		keywordsNone: splitList(values.keywordsNone),
 	},
@@ -53,6 +59,20 @@ const toPayload = (values: RuleCardFormValues) => ({
 		: {}),
 });
 
+const toUpdatePayload = (values: RuleCardFormValues) => ({
+	...toPayload(values),
+	department: values.department.trim() ? values.department.trim() : null,
+	provenance:
+		values.source.trim() || values.sourceUrl.trim()
+			? {
+					...(values.source.trim() ? { source: values.source.trim() } : {}),
+					...(values.sourceUrl.trim()
+						? { sourceUrl: values.sourceUrl.trim() }
+						: {}),
+				}
+			: null,
+});
+
 const latestDraftValues = (version: RuleCardVersion): RuleCardFormValues => ({
 	cardKey: version.cardKey,
 	title: version.title,
@@ -76,6 +96,7 @@ export const RuleCardsView = () => {
 	const [selectedKey, setSelectedKey] = useState<string | null>(null);
 	const [creating, setCreating] = useState(false);
 	const [saving, setSaving] = useState(false);
+	const savingRef = useRef(false);
 	const [restoringVersion, setRestoringVersion] = useState<number | null>(null);
 
 	const selectedCard =
@@ -93,14 +114,19 @@ export const RuleCardsView = () => {
 
 	const latestVersion = (history ?? []).at(-1);
 	const run = async (label: string, fn: () => Promise<unknown>) => {
+		if (savingRef.current) return false;
+		savingRef.current = true;
 		setSaving(true);
 		try {
 			await fn();
 			toast.success(label);
+			return true;
 		} catch (error) {
 			logger.error("rule card action failed", { error: describeError(error) });
 			toast.error(describeError(error));
+			return false;
 		} finally {
+			savingRef.current = false;
 			setSaving(false);
 		}
 	};
@@ -159,7 +185,7 @@ export const RuleCardsView = () => {
 					) : selectedCard && latestVersion ? (
 						<>
 							<RuleCardForm
-								key={latestVersion._id}
+								key={selectedCard.cardKey}
 								initial={latestDraftValues(latestVersion)}
 								cardKeyLocked
 								submitLabel="Save new draft version"
@@ -168,7 +194,7 @@ export const RuleCardsView = () => {
 									run("Draft saved", async () => {
 										await updateDraft({
 											cardKey: selectedCard.cardKey,
-											...toPayload(values),
+											...toUpdatePayload(values),
 										});
 									})
 								}
@@ -214,6 +240,7 @@ export const RuleCardsView = () => {
 					<CardContent>
 						<RuleCardHistory
 							versions={history ?? []}
+							saving={saving}
 							restoringVersion={restoringVersion}
 							onRestore={(versionNumber) =>
 								run("Version restored", async () => {
