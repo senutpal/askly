@@ -70,3 +70,13 @@ The gate prints one line per documented package and still exits 1 for any
 critical/high advisory that is absent from the table or documented under the
 wrong package. Stale rows are reported as warnings so this document can be
 pruned when advisories are fixed upstream.
+
+## Monthly review
+
+This table is re-verified once per calendar month as part of the scheduled
+`.github/workflows/monthly-security-review.yml` review; see SECURITY.md. On
+each pass, rows whose advisory no longer appears are pruned, installed versions
+and advisory IDs are refreshed, patched-version upgrades are preferred, and no
+new exception is added without a complete row, a real reason, a remediation
+path, and owner approval. The blocking behavior of `pnpm check:audit` is
+unchanged and no finding is hidden.

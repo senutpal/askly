@@ -36,6 +36,47 @@ Include, where possible:
 
 Please give maintainers a reasonable opportunity to investigate and fix the issue before public disclosure.
 
+## Monthly security and dependency review
+
+A scheduled review runs once per calendar month against `main`. The
+[`.github/workflows/monthly-security-review.yml`](.github/workflows/monthly-security-review.yml)
+workflow runs on the first of each month (and can be triggered manually), installs
+with `pnpm install --frozen-lockfile`, and runs the blocking `pnpm check:audit`
+gate. The workflow sets no `continue-on-error`, adds no `|| true`, and waives no
+finding.
+
+### Blocking gate
+
+- Any `critical` or `high` advisory from `pnpm audit --json` must be fixed by a
+  patched-version upgrade or carry a complete exception row in
+  [`docs/security-audit-triage.md`](docs/security-audit-triage.md). The gate
+  fails on an undocumented package, an unlisted advisory ID, a malformed row, or
+  an unreadable or unparseable audit report.
+- `moderate` and `low` advisories are not gated but remain visible in
+  `pnpm audit` output and are reviewed during the monthly pass.
+- Nothing is hidden: no `continue-on-error`, no `|| true`, no audit ignore list,
+  no reduced `--audit-level`, and no lowering of the severity threshold.
+- A stale exception row is reported for pruning; it never silences a finding.
+- New exceptions require owner approval, a real reason, a complete row, and a
+  remediation path; no owner is invented.
+
+### Monthly process
+
+1. Run `pnpm install --frozen-lockfile`, `pnpm audit`, and `pnpm check:audit` on
+   `main` and review the scheduled workflow result.
+2. Review monthly dependency-update pull requests proposed by Dependabot
+   ([`.github/dependabot.yml`](.github/dependabot.yml)). Updates are not
+   auto-merged; a maintainer reviews them, updates the audit exception table if
+   needed, and runs the checks below. No reviewer or assignee is pre-set.
+3. Prefer patched-version upgrades within existing ranges; no new dependency
+   without owner approval.
+4. Keep documented exceptions accurate: refresh installed versions and advisory
+   IDs, keep class, chain, reason, and remediation complete, and prune stale
+   rows the gate reports. Never add a row just to silence a finding.
+5. Run `pnpm check`, `pnpm check:agent-files`, `pnpm check:secrets`, and the CI
+   checks before merging.
+6. Record the outcome in the pull request; vulnerabilities are never hidden.
+
 ## MASTER_KEY Rotation
 
 `MASTER_KEY` derives the AES-256-GCM keys used to encrypt stored user API keys. It accepts a single secret or versioned `v<number>:<secret>` entries. When multiple keys are listed (comma-separated, active first), new ciphertext uses the active key while older ciphertext remains decryptable with the retired keys. An unversioned value is treated as `v0`.
