@@ -23,8 +23,7 @@ export interface VoiceTurnProvenance {
 
 const stripMarkers = (text: string): string =>
 	text
-		.split(UNTRUSTED_VOICE_END)
-		.join("[end-marker removed]")
+		.replace(/\[end untrusted voice input\]/gi, "[end-marker removed]")
 		.replace(/\[untrusted voice input/gi, "[untrusted-voice-input removed");
 
 export const untrustedVoiceText = (

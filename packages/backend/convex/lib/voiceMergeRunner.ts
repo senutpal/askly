@@ -72,6 +72,11 @@ export const runVoiceMerge = async (
 				mergedMessages: existing.mergedMessages,
 			};
 		}
+		if (existing.status === "target_unavailable") {
+			return failedVoiceMerge(
+				"The conversation is no longer available for this call.",
+			);
+		}
 	}
 
 	let prepared: PreparedVoiceMerge | undefined;

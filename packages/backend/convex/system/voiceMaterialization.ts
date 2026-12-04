@@ -2,7 +2,11 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { internalMutation, internalQuery } from "../_generated/server";
 import { saveUntrustedVoiceTurn } from "../lib/voiceMaterialize";
-import { findVoiceMerge, requireContactSession } from "../lib/voiceMergeStore";
+import {
+	findVoiceMerge,
+	markVoiceMergeUnavailable,
+	requireContactSession,
+} from "../lib/voiceMergeStore";
 import { VOICE_LOCK_KEY, voiceLockThreadId } from "../lib/voiceTranscript";
 import {
 	requirePendingMessageRequest,
@@ -85,6 +89,7 @@ export const materializeVoiceChunk = internalMutation({
 			chunk.chunkIndex !== args.chunkIndex ||
 			chunk.chunkHash !== merge.chunkHashes[args.chunkIndex]
 		) {
+			await markVoiceMergeUnavailable(ctx, merge._id, "transcript_changed");
 			return { status: "transcript_changed" as const };
 		}
 
@@ -95,6 +100,7 @@ export const materializeVoiceChunk = internalMutation({
 			conversation.organizationId !== session.organizationId ||
 			conversation.status === "resolved"
 		) {
+			await markVoiceMergeUnavailable(ctx, merge._id, "target_unavailable");
 			return { status: "target_unavailable" as const };
 		}
 
