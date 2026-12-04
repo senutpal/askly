@@ -151,6 +151,7 @@ import type * as system_channelInbound from "../system/channelInbound.js";
 import type * as system_contactSessions from "../system/contactSessions.js";
 import type * as system_conversations from "../system/conversations.js";
 import type * as system_documentRevisions from "../system/documentRevisions.js";
+import type * as system_eraseConversationExtras from "../system/eraseConversationExtras.js";
 import type * as system_faqGaps from "../system/faqGaps.js";
 import type * as system_handoffPackets from "../system/handoffPackets.js";
 import type * as system_instagram from "../system/instagram.js";
@@ -341,6 +342,7 @@ declare const fullApi: ApiFromModules<{
   "system/contactSessions": typeof system_contactSessions;
   "system/conversations": typeof system_conversations;
   "system/documentRevisions": typeof system_documentRevisions;
+  "system/eraseConversationExtras": typeof system_eraseConversationExtras;
   "system/faqGaps": typeof system_faqGaps;
   "system/handoffPackets": typeof system_handoffPackets;
   "system/instagram": typeof system_instagram;

@@ -1,10 +1,9 @@
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { internalMutation } from "../_generated/server";
-import { supportAgent } from "./ai/agents/supportAgent";
+import { scheduleConversationExtrasErase } from "./eraseConversationExtras";
 
 const DEFAULT_BATCH = 50;
-const HANDOFF_ERASE_BATCH = 16;
 
 function readDays(name: string, fallback: number): number {
 	const raw = process.env[name];
@@ -56,33 +55,7 @@ export const cleanupRetention = internalMutation({
 					{ conversationId: conversation._id },
 				);
 
-				const handoffs = await ctx.db
-					.query("handoffPackets")
-					.withIndex("by_conversation_id", (q) =>
-						q.eq("conversationId", conversation._id),
-					)
-					.take(HANDOFF_ERASE_BATCH);
-				for (const handoff of handoffs) {
-					await ctx.db.delete(handoff._id);
-				}
-
-				const csat = await ctx.db
-					.query("csatRatings")
-					.withIndex(
-						"by_organization_and_conversation_and_kind_and_target",
-						(q) =>
-							q
-								.eq("organizationId", conversation.organizationId)
-								.eq("conversationId", conversation._id),
-					)
-					.collect();
-				for (const rating of csat) {
-					await ctx.db.delete(rating._id);
-				}
-
-				await supportAgent.deleteThreadAsync(ctx, {
-					threadId: conversation.threadId,
-				});
+				await scheduleConversationExtrasErase(ctx, conversation);
 
 				await ctx.db.delete(conversation._id);
 				deletedConversations += 1;
