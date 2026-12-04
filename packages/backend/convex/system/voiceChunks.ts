@@ -3,7 +3,6 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx } from "../_generated/server";
 import { answerLanguageValidator } from "../lib/languageDetection";
-import { materializeVoiceTranscript } from "../lib/voiceMaterialize";
 import { findVoiceMerge, requireContactSession } from "../lib/voiceMergeStore";
 import {
 	VOICE_LOCK_KEY,
@@ -33,6 +32,18 @@ const finishResultValidator = v.union(
 	v.object({ status: v.literal("incomplete") }),
 	v.object({ status: v.literal("target_unavailable") }),
 );
+
+const allMaterialized = (merge: {
+	chunkCount: number;
+	materializedChunks?: number[];
+}) => {
+	const seen = new Set(merge.materializedChunks ?? []);
+	if (seen.size < merge.chunkCount) return false;
+	for (let index = 0; index < merge.chunkCount; index += 1) {
+		if (!seen.has(index)) return false;
+	}
+	return true;
+};
 
 export const mergeChunk = internalMutation({
 	args: {
@@ -169,22 +180,44 @@ export const finishMerge = internalMutation({
 			};
 		}
 
-		if (merge.nextChunk < merge.chunkCount) {
+		if (merge.nextChunk < merge.chunkCount || !allMaterialized(merge)) {
 			return { status: "incomplete" as const };
 		}
 
-		const mergedMessages = await materializeVoiceTranscript(ctx, {
-			conversation,
-			mergeId: merge._id,
-			callId: merge.callId,
-			language: merge.language,
-			transcriptHash: merge.transcriptHash,
-		});
+		const chunks = await ctx.db
+			.query("voiceMergeChunks")
+			.withIndex("by_merge_id_and_chunk_index", (q) =>
+				q.eq("mergeId", merge._id),
+			)
+			.order("asc")
+			.take(merge.chunkCount);
+		const entries = chunks.flatMap((chunk) => chunk.entries);
+
+		const alreadyRecorded = await ctx.db
+			.query("voiceTranscripts")
+			.withIndex("by_merge_id", (q) => q.eq("mergeId", merge._id))
+			.unique();
+		if (!alreadyRecorded) {
+			await ctx.db.insert("voiceTranscripts", {
+				conversationId: conversation._id,
+				threadId: conversation.threadId,
+				organizationId: conversation.organizationId,
+				contactSessionId: conversation.contactSessionId,
+				callId: merge.callId,
+				mergeId: merge._id,
+				language: merge.language,
+				transcriptHash: merge.transcriptHash,
+				entries,
+				trust: "untrusted_voice",
+				source: "voice",
+				createdAt: Date.now(),
+			});
+		}
 
 		const now = Date.now();
 		await ctx.db.patch(merge._id, {
 			status: "merged",
-			mergedMessages,
+			mergedMessages: merge.mergedMessages,
 			heartbeatAt: now,
 			updatedAt: now,
 		});
@@ -200,7 +233,7 @@ export const finishMerge = internalMutation({
 			status: "merged" as const,
 			conversationId: merge.conversationId,
 			threadId: merge.threadId,
-			mergedMessages,
+			mergedMessages: merge.mergedMessages,
 		};
 	},
 });

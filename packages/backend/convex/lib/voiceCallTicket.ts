@@ -4,7 +4,7 @@ import { uniqueDoc } from "./uniqueDoc";
 import { requireContactSession } from "./voiceMergeStore";
 
 export const MAX_CALL_TICKET_CHARS = 120;
-export const VOICE_CALL_TICKET_TTL_MS = 24 * 60 * 60_000;
+export const VOICE_CALL_TICKET_TTL_MS = 2 * 60 * 60_000;
 
 export const findVoiceCallTicket = (
 	ctx: MutationCtx | QueryCtx,

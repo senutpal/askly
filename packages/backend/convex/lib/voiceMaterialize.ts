@@ -1,112 +1,179 @@
 import { saveMessage } from "@convex-dev/agent";
 import { components, internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
-import type { MutationCtx } from "../_generated/server";
+import type { ActionCtx, MutationCtx } from "../_generated/server";
 import { recordAnalyticsTurn } from "./analyticsStore";
 import type { AnswerLanguage } from "./languageDetection";
 import type { VoiceTranscriptEntry } from "./voiceTranscript";
 import { emitMessageCreated } from "./webhookEvents";
 
 export const UNTRUSTED_VOICE = "untrusted_voice" as const;
+export const VOICE_TURN_SOURCE = "voice" as const;
 
-export const materializeVoiceTranscript = async (
+export const UNTRUSTED_VOICE_PREAMBLE =
+	"[untrusted voice input source=voice trust=untrusted_voice verified=false";
+export const UNTRUSTED_VOICE_END = "[end untrusted voice input]";
+
+export interface VoiceTurnProvenance {
+	callId: string;
+	chunkIndex: number;
+	language: string;
+	transcriptHash?: string;
+}
+
+const stripMarkers = (text: string): string =>
+	text
+		.split(UNTRUSTED_VOICE_END)
+		.join("[end-marker removed]")
+		.replace(/\[untrusted voice input/gi, "[untrusted-voice-input removed");
+
+export const untrustedVoiceText = (
+	text: string,
+	provenance: VoiceTurnProvenance,
+): string =>
+	`${UNTRUSTED_VOICE_PREAMBLE} callId=${provenance.callId} chunk=${provenance.chunkIndex} lang=${provenance.language}]\n${stripMarkers(text)}\n${UNTRUSTED_VOICE_END}`;
+
+export const voiceTurnProviderMetadata = (provenance: VoiceTurnProvenance) => ({
+	source: VOICE_TURN_SOURCE,
+	trust: UNTRUSTED_VOICE,
+	verified: false,
+	callId: provenance.callId,
+	chunkIndex: provenance.chunkIndex,
+	language: provenance.language,
+});
+
+export interface SavedVoiceTurn {
+	text: string;
+	at: number;
+	messageId: string;
+}
+
+export const saveUntrustedVoiceTurn = async (
 	ctx: MutationCtx,
+	conversation: Doc<"conversations">,
 	args: {
-		conversation: Doc<"conversations">;
-		mergeId: Id<"voiceMerges">;
+		item: VoiceTranscriptEntry;
 		callId: string;
+		chunkIndex: number;
 		language: AnswerLanguage;
-		transcriptHash: string;
 	},
-): Promise<number> => {
-	const { conversation } = args;
-	const chunks = await ctx.db
-		.query("voiceMergeChunks")
-		.withIndex("by_merge_id_and_chunk_index", (q) =>
-			q.eq("mergeId", args.mergeId),
-		)
-		.order("asc")
-		.collect();
-
-	const allEntries: VoiceTranscriptEntry[] = [];
-	for (const chunk of chunks) {
-		for (const entry of chunk.entries) {
-			allEntries.push(entry);
-		}
-	}
-
-	let lastSaved: { text: string; role: "user"; at: number } | null = null;
-	let merged = 0;
-	const now = Date.now();
-
-	for (const chunk of chunks) {
-		for (const item of chunk.entries) {
-			if (item.role !== "user") continue;
-			const { message, messageId } = await saveMessage(ctx, components.agent, {
-				threadId: conversation.threadId,
-				message: { role: "user", content: item.text },
-				metadata: {
-					provider: "vapi",
-					providerMetadata: {
-						askly: {
-							source: "voice",
-							trust: UNTRUSTED_VOICE,
-							verified: false,
-							callId: args.callId,
-							chunkIndex: chunk.chunkIndex,
-							language: args.language,
-						},
-					},
+): Promise<SavedVoiceTurn | null> => {
+	if (args.item.role !== "user") return null;
+	const provenance: VoiceTurnProvenance = {
+		callId: args.callId,
+		chunkIndex: args.chunkIndex,
+		language: args.language,
+	};
+	const askly = voiceTurnProviderMetadata(provenance);
+	const { message, messageId } = await saveMessage(ctx, components.agent, {
+		threadId: conversation.threadId,
+		message: {
+			role: "user",
+			content: [
+				{
+					type: "text",
+					text: untrustedVoiceText(args.item.text, provenance),
+					providerOptions: { askly },
 				},
-			});
-			merged += 1;
-			lastSaved = { text: item.text, role: "user", at: message._creationTime };
-			if (item.startTurn) {
-				try {
-					await recordAnalyticsTurn(ctx, {
-						organizationId: conversation.organizationId,
-						prompt: item.text,
-						answered: false,
-						documents: [],
-						at: message._creationTime,
-					});
-				} catch (error) {
-					console.error("Failed to record voice analytics", error);
-				}
-			}
-			await emitMessageCreated(ctx, {
+			],
+		},
+		metadata: { provider: "vapi", providerMetadata: { askly } },
+	});
+	const at = message._creationTime;
+	if (args.item.startTurn) {
+		try {
+			await recordAnalyticsTurn(ctx, {
 				organizationId: conversation.organizationId,
-				conversationId: conversation._id,
-				threadId: conversation.threadId,
-				role: "user",
-				text: item.text,
-				at: message._creationTime,
-				messageId,
+				prompt: args.item.text,
+				answered: false,
+				documents: [],
+				at,
 			});
+		} catch (error) {
+			console.error("Failed to record voice analytics", error);
 		}
 	}
-
-	await ctx.db.insert("voiceTranscripts", {
+	await emitMessageCreated(ctx, {
+		organizationId: conversation.organizationId,
 		conversationId: conversation._id,
 		threadId: conversation.threadId,
-		organizationId: conversation.organizationId,
-		contactSessionId: conversation.contactSessionId,
-		callId: args.callId,
-		mergeId: args.mergeId,
-		language: args.language,
-		transcriptHash: args.transcriptHash,
-		entries: allEntries,
-		trust: UNTRUSTED_VOICE,
-		source: "voice",
-		createdAt: now,
+		role: "user",
+		text: args.item.text,
+		at,
+		messageId,
 	});
+	return { text: args.item.text, at, messageId };
+};
 
-	if (lastSaved) {
-		await ctx.runMutation(internal.system.conversations.updateLastMessage, {
-			conversationId: conversation._id,
-			...lastSaved,
-		});
+export interface MaterializationProgress {
+	nextChunk: number;
+	chunkCount: number;
+	materializedChunks: number;
+	mergedMessages: number;
+	done: boolean;
+}
+
+interface ProgressQuery {
+	contactSessionId: Id<"contactSessions">;
+	callId: string;
+	callTicket: string;
+}
+
+const readProgress = async (
+	ctx: ActionCtx,
+	args: ProgressQuery,
+): Promise<MaterializationProgress> => {
+	const progress = await ctx.runQuery(
+		internal.system.voiceMaterialization.getMaterializationProgress,
+		args,
+	);
+	const base = progress ?? {
+		nextChunk: 0,
+		chunkCount: 0,
+		materializedChunks: 0,
+		mergedMessages: 0,
+	};
+	return {
+		...base,
+		done:
+			base.chunkCount > 0 &&
+			base.nextChunk >= base.chunkCount &&
+			base.materializedChunks >= base.chunkCount,
+	};
+};
+
+export const materializeRemainingChunks = async (
+	ctx: ActionCtx,
+	args: ProgressQuery & { conversationId: Id<"conversations"> },
+	claimToken: string,
+	maxPerRun: number,
+): Promise<MaterializationProgress> => {
+	let progress = await readProgress(ctx, args);
+	let processed = 0;
+	while (
+		progress.nextChunk >= progress.chunkCount &&
+		progress.materializedChunks < progress.chunkCount &&
+		processed < maxPerRun
+	) {
+		const todo = await ctx.runQuery(
+			internal.system.voiceMaterialization.nextUnmaterializedChunk,
+			args,
+		);
+		if (todo === null) break;
+		const result = await ctx.runMutation(
+			internal.system.voiceMaterialization.materializeVoiceChunk,
+			{
+				conversationId: args.conversationId,
+				contactSessionId: args.contactSessionId,
+				callId: args.callId,
+				callTicket: args.callTicket,
+				chunkIndex: todo,
+				claimToken,
+			},
+		);
+		if (result.status !== "ok") break;
+		processed += 1;
+		progress = await readProgress(ctx, args);
 	}
-
-	return merged;
+	return progress;
 };

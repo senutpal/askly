@@ -2,6 +2,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { ActionCtx } from "../_generated/server";
 import { mergeSnapshotChunks } from "./voiceChunkRunner";
+import { materializeRemainingChunks } from "./voiceMaterialize";
 import {
 	failedVoiceMerge,
 	type PreparedVoiceMerge,
@@ -10,7 +11,11 @@ import {
 	releaseVoiceLock,
 	type VoiceMergeResult,
 } from "./voiceMergeResult";
-import { VOICE_LOCK_KEY, voiceLockThreadId } from "./voiceTranscript";
+import {
+	MAX_CHUNKS_PER_RUN,
+	VOICE_LOCK_KEY,
+	voiceLockThreadId,
+} from "./voiceTranscript";
 
 export interface VoiceMergeArgs {
 	contactSessionId: Id<"contactSessions">;
@@ -205,6 +210,22 @@ export const runVoiceMerge = async (
 			release,
 		);
 		if (chunkResult) return chunkResult;
+
+		const progress = await materializeRemainingChunks(
+			ctx,
+			{
+				contactSessionId: args.contactSessionId,
+				callId: args.callId,
+				callTicket: args.callTicket,
+				conversationId: begin.conversationId,
+			},
+			claimToken,
+			MAX_CHUNKS_PER_RUN,
+		);
+		if (!progress.done) {
+			await release();
+			return { status: "in_progress" as const };
+		}
 
 		const finished = await ctx.runMutation(
 			internal.system.voiceChunks.finishMerge,

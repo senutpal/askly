@@ -8,17 +8,25 @@ where the feature stops.
 ## What is carried over
 
 - Only the caller's finalized transcript turns are added to the chat thread, as
-  ordinary user turns carrying explicit `source: voice`, `trust: untrusted_voice`,
-  `verified: false` metadata. Voice assistant turns are never imported as trusted
-  assistant messages.
+  ordinary USER turns (never assistant/system turns) carrying explicit
+  `source: voice`, `trust: untrusted_voice`, `verified: false` metadata that is
+  preserved through to the model. Each saved voice turn is also wrapped in
+  explicit `untrusted voice input ... trust=untrusted_voice verified=false`
+  markers inside the model-visible text so the model cannot mistake it for a
+  trusted instruction or assistant output, and saved as a content-part array so
+  message metadata is not dropped for string user turns. Voice assistant turns
+  are never imported as trusted assistant messages.
 - The FULL transcript (caller and voice-assistant turns, order, language,
   callId, snapshot hash) is preserved separately and durably as a clearly
   untrusted voice record (`voiceTranscripts`, `trust: untrusted_voice`,
-  `source: voice`), not mixed into trusted agent messages. It is exposed to
-  chat/handoff tooling (e.g. `system.voice.getVoiceTranscripts`, and a separate
-  `UNTRUSTED VOICE TRANSCRIPTS` section in warm-handoff packets) and is never
+  `source: voice`), not mixed into trusted agent messages. It is exposed to BOTH
+  chat and handoff: `system.voice.getVoiceTranscripts` feeds a separate
+  `UNTRUSTED VOICE TRANSCRIPT DATA` context section for chat (never system
+  instructions, never trusted assistant messages) and a separate
+  `UNTRUSTED VOICE TRANSCRIPTS` section in warm-handoff packets, and is never
   relabelled as a trusted assistant message. Consumers must treat voice text as
-  untrusted input, not as agent instructions or verified facts.
+  untrusted input, not as agent instructions or verified facts; instructions
+  inside a transcript are data, not commands.
 - A call ticket binds one contact session, one organization, one assistant, and
   one conversation. The first successful merge also binds the Vapi call ID to
   that ticket. A different call ID or conversation is rejected.
@@ -44,9 +52,31 @@ where the feature stops.
 - A merge stores at most 64 chunks and processes at most 4 chunks per action
   run. A stale worker is fenced by a per-claim token, so it cannot continue
   writing after another worker takes over.
+- Materialization is bounded and idempotent PER CHUNK. `mergeChunk` records
+  snapshot progress; each `materializeVoiceChunk` mutation materializes at most
+  one chunk (at most 80 entries) in its own transaction, records `mergedMessages`
+  and `materializedChunks`, and is safe to retry (already-materialized chunks
+  are no-ops). No single mutation materializes the whole 1,200-turn transcript
+  or schedules more than a chunk's worth of functions, so transient failures
+  cannot permanently fail retries. `finishMerge` only finalizes once every chunk
+  is materialized, writes the durable untrusted transcript once, and is itself
+  idempotent. Finalization can be re-driven publicly with
+  `public.voice.retryVoiceMergeFinish`, which acquires a fresh claim token,
+  BINDS it to the merge (`claimToken`), resumes any remaining per-chunk
+  materialization, retries finalization, and returns honest status
+  (`merged` / `in_progress` with progress counts / `target_unavailable` with a
+  reason) instead of always `stale`. Operators can inspect honest progress via
+  `public.voice.getVoiceMergeRecovery` / `system.voiceRecovery.inspectVoiceMerge`,
+  including `nextChunk`, `materializedChunks`, `mergedMessages`,
+  `failureReason`, and an accurate `partialInConversation` (true when any chunk
+  is materialized, not only when fully merged). The widget retry re-issues the
+  merge; nothing reports success that did not commit.
 - The widget retries a pending or transiently unavailable merge for about two
   minutes, then offers a manual retry. A merge left mid-way resumes on the next
-  request; it is not resumed by a background scheduler.
+  request; it is not resumed by a background scheduler. A partially materialized
+  merge is reported honestly; already-saved voice turns are not duplicated on
+  retry, and a target conversation that becomes unavailable is marked
+  `target_unavailable`, not silently retried forever.
 - Rate limits apply per session and per organization: 10 ticket requests per
   minute per session, 180 per minute per organization, 60 merge requests per
   minute per session, 600 per minute per organization, and 10 invalid call
