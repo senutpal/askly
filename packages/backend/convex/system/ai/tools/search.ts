@@ -106,6 +106,11 @@ export const search = createTool({
 				await ctx.runMutation(internal.system.conversations.escalate, {
 					threadId: ctx.threadId,
 				});
+				await ctx.scheduler.runAfter(
+					0,
+					internal.system.handoffPackets.generate,
+					{ threadId: ctx.threadId },
+				);
 				return STRICT_REFUSAL_TOOL_RESULT;
 			}
 

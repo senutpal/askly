@@ -1,5 +1,4 @@
 import { ConvexError, v } from "convex/values";
-import { internal } from "../_generated/api";
 import type { Doc } from "../_generated/dataModel";
 import { internalMutation, internalQuery } from "../_generated/server";
 import { adjustConversationStats } from "../lib/conversationStats";
@@ -54,10 +53,6 @@ export const escalate = internalMutation({
 			organizationId: conversation.organizationId,
 			type: "conversation.escalated",
 			data: conversationEventData(conversation, "escalated"),
-		});
-
-		await ctx.scheduler.runAfter(0, internal.system.handoffPackets.generate, {
-			threadId: args.threadId,
 		});
 
 		return null;

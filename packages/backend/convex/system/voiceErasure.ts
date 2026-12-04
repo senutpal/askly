@@ -4,6 +4,7 @@ import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { internalMutation } from "../_generated/server";
 import { MAX_MERGE_CHUNKS } from "../lib/voiceTranscript";
+import { eraseConversationExtras } from "./eraseConversationExtras";
 
 const CHUNK_SCAN_LIMIT = MAX_MERGE_CHUNKS + 1;
 const TRANSCRIPT_ERASE_BATCH = 8;
@@ -170,7 +171,6 @@ export const eraseVoiceSessionBatch = async (
 		remainingTranscripts.length === 0;
 	return progress;
 };
-
 export const eraseContactSessionBatch = async (
 	ctx: MutationCtx,
 	contactSessionId: Id<"contactSessions">,
@@ -201,6 +201,7 @@ export const eraseContactSessionBatch = async (
 				{ conversationId: conversation._id },
 			);
 		}
+		await eraseConversationExtras(ctx, conversation);
 		await ctx.db.delete(conversation._id);
 		progress.conversations += 1;
 	}
