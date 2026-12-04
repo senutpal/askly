@@ -122,6 +122,9 @@ export const saveRuleCardAnswer = internalMutation({
 					? {}
 					: { department: args.department }),
 			});
+			await ctx.scheduler.runAfter(0, internal.system.handoffPackets.generate, {
+				threadId: args.threadId,
+			});
 		}
 
 		return message;

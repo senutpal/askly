@@ -99,6 +99,7 @@ export const mergeSnapshotChunks = async (
 			},
 		);
 		if (merged.status === "stale") {
+			await release();
 			return { status: "in_progress" as const };
 		}
 		if (merged.status === "transcript_changed") {

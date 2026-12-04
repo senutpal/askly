@@ -19,17 +19,24 @@ const PAGE_SIZE = 100;
 const MAX_TRANSCRIPT_BYTES = 700_000;
 
 export const listThreadMessages = internalQuery({
-	args: { threadId: v.string() },
+	args: { threadId: v.string(), maxBytes: v.optional(v.number()) },
 	returns: v.array(vMessageDoc),
 	handler: async (ctx, args) => {
 		const messages: MessageDoc[] = [];
 		let cursor: string | null = null;
-		while (true) {
+		let accumulated = 0;
+		const budget = args.maxBytes ?? MAX_TRANSCRIPT_BYTES;
+		while (accumulated < budget) {
 			const result = await supportAgent.listMessages(ctx, {
 				threadId: args.threadId,
 				paginationOpts: { numItems: PAGE_SIZE, cursor },
 			});
 			messages.push(...result.page);
+			for (const message of result.page) {
+				accumulated += utf8Size(
+					message.text ?? extractText(message.message?.content),
+				);
+			}
 			if (result.isDone) break;
 			cursor = result.continueCursor;
 		}
@@ -86,119 +93,115 @@ export const generate = internalMutation({
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		try {
-			const conversation = await uniqueDoc(
-				ctx.db
-					.query("conversations")
-					.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId)),
-			);
-			if (!conversation) return null;
+		const conversation = await uniqueDoc(
+			ctx.db
+				.query("conversations")
+				.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId)),
+		);
+		if (!conversation) return null;
 
-			const messages = await ctx.runQuery(
-				internal.system.handoffPackets.listThreadMessages,
-				{ threadId: args.threadId },
-			);
+		const messages = await ctx.runQuery(
+			internal.system.handoffPackets.listThreadMessages,
+			{ threadId: args.threadId, maxBytes: MAX_TRANSCRIPT_BYTES },
+		);
 
-			const lines = messages.map((message) => {
-				const role = message.message?.role ?? "assistant";
-				const agentName = message.agentName;
-				const text = message.text ?? extractText(message.message?.content);
-				const stamp = new Date(message._creationTime).toISOString();
-				const author = agentName ? ` (${agentName})` : "";
-				return `[${role}${author}] ${stamp}\n${text}`;
+		const lines = messages.map((message) => {
+			const role = message.message?.role ?? "assistant";
+			const agentName = message.agentName;
+			const text = message.text ?? extractText(message.message?.content);
+			const stamp = new Date(message._creationTime).toISOString();
+			const author = agentName ? ` (${agentName})` : "";
+			return `[${role}${author}] ${stamp}\n${text}`;
+		});
+		const voiceSection = await untrustedVoiceHandoffSection(
+			ctx,
+			args.threadId,
+			MAX_VOICE_HANDOFF_BYTES,
+		);
+		const voiceBytes = voiceSection ? voiceSection.bytes + 2 : 0;
+		const messageBudget = MAX_TRANSCRIPT_BYTES - voiceBytes;
+		let transcript = lines.join("\n\n");
+		if (utf8Size(transcript) > messageBudget) {
+			transcript = truncateUtf8Tail(
+				transcript,
+				messageBudget,
+				"[...earlier messages omitted]\n\n",
+			);
+		}
+		if (voiceSection) {
+			transcript += `\n\n${voiceSection.text}`;
+		}
+
+		const citations = extractCitationsFromMessages(messages);
+		const uniqueCitations: typeof citations = [];
+		const seen = new Set<string>();
+		for (const citation of citations) {
+			const key = `${citation.title}|${citation.snippet}|${citation.page ?? ""}|${citation.url ?? ""}`;
+			if (seen.has(key)) continue;
+			seen.add(key);
+			uniqueCitations.push(citation);
+		}
+
+		const userText = messages
+			.filter((message) => (message.message?.role ?? "") === "user")
+			.map((message) => message.text ?? extractText(message.message?.content))
+			.join(" ");
+		const intent = classifyIntent(
+			userText || conversation.lastMessage?.text || "",
+		);
+
+		const generatedDraft = buildDraftReply(intent.label, uniqueCitations);
+
+		const existing = await uniqueDoc(
+			ctx.db
+				.query("handoffPackets")
+				.withIndex("by_conversation_id", (q) =>
+					q.eq("conversationId", conversation._id),
+				),
+		);
+		const now = Date.now();
+		const force = args.force === true;
+		if (existing) {
+			const preserveDraft = !force && existing.draftEdited === true;
+			await ctx.db.patch(existing._id, {
+				transcript,
+				intentKey: intent.key,
+				intentLabel: intent.label,
+				citations: uniqueCitations,
+				draftReply: preserveDraft ? existing.draftReply : generatedDraft,
+				draftEdited: force ? false : existing.draftEdited,
+				updatedAt: now,
 			});
-			const voiceSection = await untrustedVoiceHandoffSection(
-				ctx,
-				args.threadId,
-				MAX_VOICE_HANDOFF_BYTES,
-			);
-			const voiceBytes = voiceSection ? voiceSection.bytes + 2 : 0;
-			const messageBudget = MAX_TRANSCRIPT_BYTES - voiceBytes;
-			let transcript = lines.join("\n\n");
-			if (utf8Size(transcript) > messageBudget) {
-				transcript = truncateUtf8Tail(
-					transcript,
-					messageBudget,
-					"[...earlier messages omitted]\n\n",
-				);
-			}
-			if (voiceSection) {
-				transcript += `\n\n${voiceSection.text}`;
-			}
-
-			const citations = extractCitationsFromMessages(messages);
-			const uniqueCitations: typeof citations = [];
-			const seen = new Set<string>();
-			for (const citation of citations) {
-				const key = `${citation.title}|${citation.snippet}|${citation.page ?? ""}|${citation.url ?? ""}`;
-				if (seen.has(key)) continue;
-				seen.add(key);
-				uniqueCitations.push(citation);
-			}
-
-			const userText = messages
-				.filter((message) => (message.message?.role ?? "") === "user")
-				.map((message) => message.text ?? extractText(message.message?.content))
-				.join(" ");
-			const intent = classifyIntent(
-				userText || conversation.lastMessage?.text || "",
-			);
-
-			const generatedDraft = buildDraftReply(intent.label, uniqueCitations);
-
-			const existing = await uniqueDoc(
-				ctx.db
-					.query("handoffPackets")
-					.withIndex("by_conversation_id", (q) =>
-						q.eq("conversationId", conversation._id),
-					),
-			);
-			const now = Date.now();
-			const force = args.force === true;
-			if (existing) {
-				const preserveDraft = !force && existing.draftEdited === true;
-				await ctx.db.patch(existing._id, {
-					transcript,
-					intentKey: intent.key,
-					intentLabel: intent.label,
-					citations: uniqueCitations,
-					draftReply: preserveDraft ? existing.draftReply : generatedDraft,
-					draftEdited: force ? false : existing.draftEdited,
-					updatedAt: now,
-				});
-			} else {
-				await ctx.db.insert("handoffPackets", {
+		} else {
+			await ctx.db.insert("handoffPackets", {
+				organizationId: conversation.organizationId,
+				conversationId: conversation._id,
+				threadId: args.threadId,
+				transcript,
+				intentKey: intent.key,
+				intentLabel: intent.label,
+				citations: uniqueCitations,
+				draftReply: generatedDraft,
+				draftEdited: false,
+				createdAt: now,
+				updatedAt: now,
+			});
+			await emitWebhookEvent(ctx, {
+				organizationId: conversation.organizationId,
+				type: "handoff.created",
+				data: {
 					organizationId: conversation.organizationId,
 					conversationId: conversation._id,
 					threadId: args.threadId,
-					transcript,
 					intentKey: intent.key,
 					intentLabel: intent.label,
 					citations: uniqueCitations,
 					draftReply: generatedDraft,
-					draftEdited: false,
 					createdAt: now,
-					updatedAt: now,
-				});
-				await emitWebhookEvent(ctx, {
-					organizationId: conversation.organizationId,
-					type: "handoff.created",
-					data: {
-						organizationId: conversation.organizationId,
-						conversationId: conversation._id,
-						threadId: args.threadId,
-						intentKey: intent.key,
-						intentLabel: intent.label,
-						citations: uniqueCitations,
-						draftReply: generatedDraft,
-						createdAt: now,
-					},
-				});
-			}
-
-			return null;
-		} catch {
-			return null;
+				},
+			});
 		}
+
+		return null;
 	},
 });

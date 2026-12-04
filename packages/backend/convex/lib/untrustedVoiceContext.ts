@@ -45,12 +45,20 @@ export const truncateUtf8Tail = (
 	if (encoded.length <= maxBytes) return text;
 	const markerBytes = encoder.encode(marker).length;
 	if (markerBytes >= maxBytes) {
-		return decoder.decode(encoded.slice(encoded.length - maxBytes));
+		return utf8Tail(encoded, maxBytes);
 	}
-	return (
-		marker +
-		decoder.decode(encoded.slice(encoded.length - (maxBytes - markerBytes)))
-	);
+	return marker + utf8Tail(encoded, maxBytes - markerBytes);
+};
+
+const utf8Tail = (encoded: Uint8Array, byteCount: number): string => {
+	if (byteCount <= 0) return "";
+	let start = Math.max(0, encoded.length - byteCount);
+	while (start < encoded.length && ((encoded[start] ?? 0) & 0xc0) === 0x80) {
+		start += 1;
+	}
+	const tail = decoder.decode(encoded.slice(start));
+	if (encoder.encode(tail).length <= byteCount) return tail;
+	return tail.slice(0, byteCount);
 };
 
 export const sanitizeUntrustedVoiceText = (text: string): string =>

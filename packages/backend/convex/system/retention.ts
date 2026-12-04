@@ -2,9 +2,9 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { internalMutation } from "../_generated/server";
 import { supportAgent } from "./ai/agents/supportAgent";
-import { eraseVoiceConversationBatch } from "./voiceErasure";
 
-const DEFAULT_BATCH = 100;
+const DEFAULT_BATCH = 50;
+const HANDOFF_ERASE_BATCH = 16;
 
 function readDays(name: string, fallback: number): number {
 	const raw = process.env[name];
@@ -50,21 +50,18 @@ export const cleanupRetention = internalMutation({
 			for (const conversation of conversations) {
 				if (conversation._creationTime >= cutoff) continue;
 
-				const voice = await eraseVoiceConversationBatch(ctx, conversation._id);
-				if (!voice.done) {
-					await ctx.scheduler.runAfter(
-						0,
-						internal.system.voiceErasure.eraseVoiceConversation,
-						{ conversationId: conversation._id },
-					);
-				}
+				await ctx.scheduler.runAfter(
+					0,
+					internal.system.voiceErasure.eraseVoiceConversation,
+					{ conversationId: conversation._id },
+				);
 
 				const handoffs = await ctx.db
 					.query("handoffPackets")
 					.withIndex("by_conversation_id", (q) =>
 						q.eq("conversationId", conversation._id),
 					)
-					.collect();
+					.take(HANDOFF_ERASE_BATCH);
 				for (const handoff of handoffs) {
 					await ctx.db.delete(handoff._id);
 				}
