@@ -1,27 +1,51 @@
 import {
 	type AsklyMessageType,
-	type AsklyPageContext,
-	createAsklyMessage,
 	isAsklyMessage,
 	isWidgetPosition,
 	type WidgetPosition,
 } from "@workspace/shared/post-message";
 import { EMBED_CONFIG } from "./config";
 import { chatBubbleIcon, closeIcon } from "./icons";
-import { currentPageContext } from "./page-context";
+import {
+	type AsklyWidgetApi,
+	type AsklyWidgetInitConfig,
+	asklyWindow,
+	BUTTON_ID,
+	CONTAINER_ID,
+	findEmbedScript,
+	INSTANCE_MARKER,
+	ORGANIZATION_ID_ATTRIBUTE,
+	POSITION_ATTRIBUTE,
+	WIDGET_GLOBAL,
+} from "./instance";
+import {
+	buildWidgetUrl,
+	notifyPage as notifyPageImpl,
+	notifyWidget as notifyWidgetImpl,
+	widgetOrigin,
+} from "./messaging";
 import { applyPosition, buttonStyles, containerStyles } from "./position";
+import { createSpaNavigationHook } from "./spa-navigation";
 
 (() => {
+	const win = asklyWindow();
+	if (win[INSTANCE_MARKER]) {
+		return;
+	}
+
 	let iframe: HTMLIFrameElement | null = null;
 	let container: HTMLDivElement | null = null;
 	let button: HTMLButtonElement | null = null;
 	let isOpen = false;
 	let iframeLoaded = false;
+	let rendered = false;
 	let visibilityTimer: ReturnType<typeof setTimeout> | null = null;
 	let organizationId: string | null = null;
 	let position: WidgetPosition = EMBED_CONFIG.DEFAULT_POSITION;
 	let hasExplicitPosition = false;
 	let domReadyListener: (() => void) | null = null;
+	let restoreSpaNavigation: (() => void) | null = null;
+
 	const handleMouseEnter = () => {
 		if (button) button.style.transform = "scale(1.05)";
 	};
@@ -30,33 +54,27 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 		if (button) button.style.transform = "scale(1)";
 	};
 
-	const currentScript = document.currentScript as HTMLScriptElement;
-	if (currentScript) {
-		organizationId = currentScript.getAttribute("data-organization-id");
-		const attrPosition = currentScript.getAttribute("data-position");
+	const embedScript = findEmbedScript();
+	if (embedScript) {
+		organizationId = embedScript.getAttribute(ORGANIZATION_ID_ATTRIBUTE);
+		const attrPosition = embedScript.getAttribute(POSITION_ATTRIBUTE);
 		if (isWidgetPosition(attrPosition)) {
 			position = attrPosition;
 			hasExplicitPosition = true;
-		}
-	} else {
-		const scripts = document.querySelectorAll('script[src*="embed"]');
-		const embedScript = Array.from(scripts).find((script) =>
-			script.hasAttribute("data-organization-id"),
-		) as HTMLScriptElement;
-
-		if (embedScript) {
-			organizationId = embedScript.getAttribute("data-organization-id");
-			const attrPosition = embedScript.getAttribute("data-position");
-			if (isWidgetPosition(attrPosition)) {
-				position = attrPosition;
-				hasExplicitPosition = true;
-			}
 		}
 	}
 
 	if (!organizationId) {
 		console.error("Askly Widget: data-organization-id attribute is required");
 		return;
+	}
+
+	function notifyWidget(type: AsklyMessageType) {
+		notifyWidgetImpl(iframe, iframeLoaded, type);
+	}
+
+	function notifyPage() {
+		notifyPageImpl(iframe, iframeLoaded);
 	}
 
 	function init() {
@@ -69,8 +87,13 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 	}
 
 	function render() {
+		if (rendered) {
+			return;
+		}
+		rendered = true;
+
 		button = document.createElement("button");
-		button.id = "askly-widget-button";
+		button.id = BUTTON_ID;
 		button.type = "button";
 		button.setAttribute("aria-label", "Open Askly support chat");
 		button.setAttribute("aria-expanded", "false");
@@ -82,7 +105,7 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 		button.addEventListener("mouseleave", handleMouseLeave);
 
 		container = document.createElement("div");
-		container.id = "askly-widget-container";
+		container.id = CONTAINER_ID;
 		container.style.cssText = containerStyles(position);
 
 		iframe = document.createElement("iframe");
@@ -92,17 +115,9 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 			"sandbox",
 			"allow-scripts allow-forms allow-same-origin allow-popups",
 		);
-		iframe.style.cssText = `
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
+		iframe.style.cssText = "width: 100%; height: 100%; border: none;";
 		iframe.allow = "microphone; clipboard-read; clipboard-write";
-		iframe.addEventListener("load", () => {
-			iframeLoaded = true;
-			applyPosition([button, container], position);
-			notifyPage();
-		});
+		iframe.addEventListener("load", handleIframeLoad);
 
 		container.appendChild(iframe);
 
@@ -114,24 +129,22 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 		window.addEventListener("message", handleMessage);
 		window.addEventListener("popstate", notifyPage);
 		window.addEventListener("hashchange", notifyPage);
+		restoreSpaNavigation = createSpaNavigationHook(notifyPage);
 		applyPosition([button, container], position);
 
-		iframe.src = buildWidgetUrl();
+		iframe.src = buildWidgetUrl(organizationId);
 	}
 
-	function buildWidgetUrl(): string {
-		if (!organizationId) {
-			throw new Error("Askly Widget: organization id is required");
-		}
-		const params = new URLSearchParams();
-		params.append("organizationId", organizationId);
-		return `${EMBED_CONFIG.WIDGET_URL}?${params.toString()}`;
+	function handleIframeLoad() {
+		iframeLoaded = true;
+		applyPosition([button, container], position);
+		notifyPage();
 	}
 
 	function handleMessage(event: MessageEvent) {
-		let widgetOrigin: string;
+		let origin: string;
 		try {
-			widgetOrigin = new URL(EMBED_CONFIG.WIDGET_URL).origin;
+			origin = widgetOrigin();
 		} catch (error) {
 			console.error("Askly Widget: Invalid WIDGET_URL configuration", error);
 			return;
@@ -140,7 +153,7 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 		const fromHost =
 			event.origin === window.location.origin && event.source === window;
 		const fromWidget =
-			event.origin === widgetOrigin &&
+			event.origin === origin &&
 			iframe !== null &&
 			event.source === iframe.contentWindow;
 		if (!fromHost && !fromWidget) {
@@ -168,28 +181,6 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 				}
 				break;
 		}
-	}
-
-	function notifyWidget(type: AsklyMessageType, page?: AsklyPageContext) {
-		if (!iframeLoaded || !iframe?.contentWindow) {
-			return;
-		}
-		try {
-			const target = new URL(EMBED_CONFIG.WIDGET_URL).origin;
-			const message = createAsklyMessage(
-				type,
-				undefined,
-				undefined,
-				page?.pageUrl,
-				page?.pageTitle,
-			);
-			iframe.contentWindow.postMessage(message, target);
-		} catch {
-			return;
-		}
-	}
-	function notifyPage() {
-		notifyWidget("askly:page", currentPageContext());
 	}
 
 	function toggleWidget() {
@@ -246,6 +237,10 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 		window.removeEventListener("message", handleMessage);
 		window.removeEventListener("popstate", notifyPage);
 		window.removeEventListener("hashchange", notifyPage);
+		if (restoreSpaNavigation) {
+			restoreSpaNavigation();
+			restoreSpaNavigation = null;
+		}
 		if (domReadyListener) {
 			document.removeEventListener("DOMContentLoaded", domReadyListener);
 			domReadyListener = null;
@@ -254,10 +249,14 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 			clearTimeout(visibilityTimer);
 			visibilityTimer = null;
 		}
+		if (iframe) {
+			iframe.removeEventListener("load", handleIframeLoad);
+			iframe.remove();
+			iframe = null;
+		}
 		if (container) {
 			container.remove();
 			container = null;
-			iframe = null;
 		}
 		if (button) {
 			button.removeEventListener("click", toggleWidget);
@@ -268,12 +267,11 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 		}
 		iframeLoaded = false;
 		isOpen = false;
+		rendered = false;
+		win[INSTANCE_MARKER] = false;
 	}
 
-	function reinit(newConfig: {
-		organizationId?: string;
-		position?: WidgetPosition;
-	}) {
+	function reinit(newConfig: AsklyWidgetInitConfig) {
 		destroy();
 
 		if (newConfig.organizationId) {
@@ -284,17 +282,18 @@ import { applyPosition, buttonStyles, containerStyles } from "./position";
 			hasExplicitPosition = true;
 		}
 
+		win[INSTANCE_MARKER] = true;
 		init();
 	}
 
-	const widgetApi = {
+	const widgetApi: AsklyWidgetApi = {
 		init: reinit,
 		show,
 		hide,
 		destroy,
 	};
-	(window as typeof window & { AsklyWidget: typeof widgetApi }).AsklyWidget =
-		widgetApi;
+	win[WIDGET_GLOBAL] = widgetApi;
+	win[INSTANCE_MARKER] = true;
 
 	init();
 })();
