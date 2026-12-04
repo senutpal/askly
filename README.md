@@ -86,3 +86,8 @@ packages/
 ## license
 
 gpl-3.0
+
+## Deployment
+
+See the [deployment guide](docs/deployment.md) for Convex, Vercel, previews,
+and rollback.
