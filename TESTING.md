@@ -2,8 +2,7 @@
 
 **No tests by policy.**
 
-Askly does not use automated tests. This is a deliberate project constraint,
-not a gap:
+New work follows the project’s no-tests policy:
 
 - **Do not add test files** (`*.test.*`, `*.spec.*`, `__tests__/`, `__mocks__/`,
   fixtures, snapshots, or eval-like test harnesses presented as tests).
@@ -13,7 +12,6 @@ not a gap:
   `convex-test`, `playwright`, `cypress`, etc.), which also means no lockfile
   churn for them. No new dependencies at all without owner approval.
 - **Do not extend or rely on existing test files** (see note below).
-- No hand-written comments were added for tests; there are none to comment.
 
 If you find a bug, fix it and verify manually; do not encode it as a test.
 Reviewers should reject any pull request that adds tests.
@@ -85,8 +83,7 @@ declares a `test` script (`vitest run`) with `vitest`/`convex-test`
 devDependencies. These predate the no-tests policy. They are **not** part of
 `pnpm check`, not run by CI, and not to be extended; new work must not add
 tests. (They are still linted, typechecked, and counted by Biome; test files
-are exempt from the 300-line budget.) Removing them is tracked separately and
-is not part of P6-01.
+are exempt from the 300-line budget.) Their removal is outside the scope of this document.
 
 ## Manual verification
 
