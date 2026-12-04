@@ -10,6 +10,9 @@ under `[Unreleased]`. Entries are grouped by the phase that landed them.
 
 ### Added
 
+- **Phase 6** — Root contributor docs: `CONTRIBUTING.md`, `ARCHITECTURE.md`,
+  `TESTING.md` (states no tests by policy), `CODE_OF_CONDUCT.md`, alongside
+  existing `SECURITY.md` and this changelog (P6-01).
 - **Phase 0** — Canonical positioning constants in `packages/shared`, reused by
   web metadata, docs, and backend support-agent prompts (p0-06).
 - **Phase 0** — Zod environment validation schemas with startup validation for
