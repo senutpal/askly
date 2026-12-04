@@ -105,6 +105,8 @@ export const saveUntrustedVoiceTurn = async (
 };
 
 export interface MaterializationProgress {
+	status: "merging" | "merged" | "target_unavailable";
+	failureReason?: string;
 	nextChunk: number;
 	chunkCount: number;
 	materializedChunks: number;
@@ -127,6 +129,7 @@ const readProgress = async (
 		args,
 	);
 	const base = progress ?? {
+		status: "merging" as const,
 		nextChunk: 0,
 		chunkCount: 0,
 		materializedChunks: 0,
@@ -135,9 +138,10 @@ const readProgress = async (
 	return {
 		...base,
 		done:
-			base.chunkCount > 0 &&
-			base.nextChunk >= base.chunkCount &&
-			base.materializedChunks >= base.chunkCount,
+			base.status === "merged" ||
+			(base.chunkCount > 0 &&
+				base.nextChunk >= base.chunkCount &&
+				base.materializedChunks >= base.chunkCount),
 	};
 };
 
@@ -170,7 +174,10 @@ export const materializeRemainingChunks = async (
 				claimToken,
 			},
 		);
-		if (result.status !== "ok") break;
+		if (result.status !== "ok") {
+			const latest = await readProgress(ctx, args);
+			return latest.status === "merging" ? progress : latest;
+		}
 		processed += 1;
 		progress = await readProgress(ctx, args);
 	}

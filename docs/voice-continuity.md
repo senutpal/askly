@@ -84,10 +84,11 @@ where the feature stops.
 - A merge target must be an unresolved conversation owned by the same contact
   session. If no conversation was bound, a new conversation is created for the
   call instead of guessing from the latest conversation.
-- Expired call tickets are deleted after a retention day. Merge records and
-  their stored transcript chunks are deleted seven days after last update;
-  durable untrusted voice transcript records are not part of that short merge
-  cleanup.
+- Expired call tickets are deleted after a retention day. Merge records,
+  their stored transcript snapshots, and durable untrusted voice transcript
+  records are deleted seven days after last update. Voice retention, visitor
+  erasure, and conversation/session retention remove all voice transcripts,
+  snapshots, and tickets in bounded batches.
 
 ## Voice input and bandwidth
 

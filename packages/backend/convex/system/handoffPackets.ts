@@ -7,14 +7,16 @@ import { classifyIntent } from "../lib/analytics";
 import { extractCitationsFromMessages } from "../lib/answerCitations";
 import { uniqueDoc } from "../lib/uniqueDoc";
 import {
-	sanitizeUntrustedVoiceText,
-	UNTRUSTED_VOICE_HANDOFF_HEADER,
+	MAX_VOICE_HANDOFF_BYTES,
+	truncateUtf8Tail,
+	untrustedVoiceHandoffSection,
+	utf8Size,
 } from "../lib/untrustedVoiceContext";
 import { emitWebhookEvent } from "../lib/webhookEvents";
 import { supportAgent } from "./ai/agents/supportAgent";
 
 const PAGE_SIZE = 100;
-const MAX_TRANSCRIPT_CHARS = 900_000;
+const MAX_TRANSCRIPT_BYTES = 700_000;
 
 export const listThreadMessages = internalQuery({
 	args: { threadId: v.string() },
@@ -105,30 +107,23 @@ export const generate = internalMutation({
 				const author = agentName ? ` (${agentName})` : "";
 				return `[${role}${author}] ${stamp}\n${text}`;
 			});
-			let transcript = lines.join("\n\n");
-
-			const voiceRecords = await ctx.runQuery(
-				internal.system.voice.getVoiceTranscripts,
-				{ threadId: args.threadId },
+			const voiceSection = await untrustedVoiceHandoffSection(
+				ctx,
+				args.threadId,
+				MAX_VOICE_HANDOFF_BYTES,
 			);
-			if (voiceRecords.length > 0) {
-				const voiceSections = voiceRecords.map((record) => {
-					const header = `[untrusted voice record call=${record.callId} lang=${record.language} hash=${record.transcriptHash}]`;
-					const body = record.entries
-						.map(
-							(entry) =>
-								`${entry.role}: ${sanitizeUntrustedVoiceText(entry.text)}`,
-						)
-						.join("\n");
-					return `${header}\n${body}`;
-				});
-				transcript += `\n\n${UNTRUSTED_VOICE_HANDOFF_HEADER}\n${voiceSections.join("\n\n")}`;
+			const voiceBytes = voiceSection ? voiceSection.bytes + 2 : 0;
+			const messageBudget = MAX_TRANSCRIPT_BYTES - voiceBytes;
+			let transcript = lines.join("\n\n");
+			if (utf8Size(transcript) > messageBudget) {
+				transcript = truncateUtf8Tail(
+					transcript,
+					messageBudget,
+					"[...earlier messages omitted]\n\n",
+				);
 			}
-
-			if (transcript.length > MAX_TRANSCRIPT_CHARS) {
-				const marker = "[...earlier messages omitted]\n\n";
-				const tailLength = MAX_TRANSCRIPT_CHARS - marker.length;
-				transcript = marker + transcript.slice(transcript.length - tailLength);
+			if (voiceSection) {
+				transcript += `\n\n${voiceSection.text}`;
 			}
 
 			const citations = extractCitationsFromMessages(messages);

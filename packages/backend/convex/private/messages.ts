@@ -139,7 +139,7 @@ export const create = authedMutation({
 		});
 
 		if (escalatedNow) {
-			await ctx.runMutation(internal.system.handoffPackets.generate, {
+			await ctx.scheduler.runAfter(0, internal.system.handoffPackets.generate, {
 				threadId: conversation.threadId,
 			});
 		}

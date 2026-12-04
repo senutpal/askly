@@ -15,6 +15,7 @@ export const voiceTables = {
 		expiresAt: v.number(),
 	})
 		.index("by_ticket", ["ticket"])
+		.index("by_contact_session_id", ["contactSessionId"])
 		.index("by_expires_at", ["expiresAt"]),
 	voiceMerges: defineTable({
 		contactSessionId: v.id("contactSessions"),
@@ -65,6 +66,7 @@ export const voiceTables = {
 		createdAt: v.number(),
 	})
 		.index("by_conversation_id", ["conversationId"])
+		.index("by_contact_session_id", ["contactSessionId"])
 		.index("by_thread_id", ["threadId"])
 		.index("by_merge_id", ["mergeId"]),
 };

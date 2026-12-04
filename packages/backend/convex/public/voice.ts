@@ -83,11 +83,14 @@ export const getVoiceMergeRecovery = query({
 		if (callTicket.length === 0 || callTicket.length > MAX_CALL_TICKET_CHARS) {
 			return null;
 		}
-		return await ctx.runQuery(internal.system.voiceRecovery.inspectVoiceMerge, {
-			contactSessionId: args.contactSessionId,
-			callId,
-			callTicket,
-		});
+		return await ctx.runQuery(
+			internal.system.voiceRecoveryInspect.inspectVoiceMerge,
+			{
+				contactSessionId: args.contactSessionId,
+				callId,
+				callTicket,
+			},
+		);
 	},
 });
 

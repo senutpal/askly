@@ -227,6 +227,12 @@ export const runVoiceMerge = async (
 			claimToken,
 			MAX_CHUNKS_PER_RUN,
 		);
+		if (progress.status === "target_unavailable") {
+			return await releaseAndFail(
+				release,
+				"The conversation is no longer available for this call.",
+			);
+		}
 		if (!progress.done) {
 			await release();
 			return { status: "in_progress" as const };

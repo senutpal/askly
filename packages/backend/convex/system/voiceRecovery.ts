@@ -1,67 +1,15 @@
 import { type Infer, v } from "convex/values";
 import { internal } from "../_generated/api";
-import { internalAction, internalQuery } from "../_generated/server";
+import { internalAction } from "../_generated/server";
 import { mergeSnapshotChunks } from "../lib/voiceChunkRunner";
 import { materializeRemainingChunks } from "../lib/voiceMaterialize";
-import { findVoiceMerge, requireContactSession } from "../lib/voiceMergeStore";
+
 import { retryResultValidator } from "../lib/voiceRecoveryValidators";
 import {
 	MAX_CHUNKS_PER_RUN,
 	VOICE_LOCK_KEY,
 	voiceLockThreadId,
 } from "../lib/voiceTranscript";
-
-const recoveryValidator = v.object({
-	conversationId: v.id("conversations"),
-	threadId: v.string(),
-	status: v.union(
-		v.literal("merging"),
-		v.literal("merged"),
-		v.literal("target_unavailable"),
-	),
-	nextChunk: v.number(),
-	chunkCount: v.number(),
-	materializedChunks: v.number(),
-	mergedMessages: v.number(),
-	failureReason: v.optional(v.string()),
-	partialInConversation: v.boolean(),
-});
-
-export const inspectVoiceMerge = internalQuery({
-	args: {
-		contactSessionId: v.id("contactSessions"),
-		callId: v.string(),
-		callTicket: v.string(),
-	},
-	returns: v.union(recoveryValidator, v.null()),
-	handler: async (ctx, args) => {
-		const session = await requireContactSession(ctx, args.contactSessionId);
-		const merge = await findVoiceMerge(ctx, session._id, args.callId);
-		if (
-			!merge ||
-			merge.organizationId !== session.organizationId ||
-			merge.callTicket !== args.callTicket
-		) {
-			return null;
-		}
-		const materializedChunks = merge.materializedChunks?.length ?? 0;
-		const partialInConversation =
-			merge.status === "merged" ||
-			materializedChunks > 0 ||
-			merge.mergedMessages > 0;
-		return {
-			conversationId: merge.conversationId,
-			threadId: merge.threadId,
-			status: merge.status,
-			nextChunk: merge.nextChunk,
-			chunkCount: merge.chunkCount,
-			materializedChunks,
-			mergedMessages: merge.mergedMessages,
-			...(merge.failureReason ? { failureReason: merge.failureReason } : {}),
-			partialInConversation,
-		};
-	},
-});
 
 export const retryVoiceMergeFinish = internalAction({
 	args: {
@@ -91,7 +39,7 @@ export const retryVoiceMergeFinish = internalAction({
 		);
 		if (claim.status === "duplicate") {
 			const recovery = await ctx.runQuery(
-				internal.system.voiceRecovery.inspectVoiceMerge,
+				internal.system.voiceRecoveryInspect.inspectVoiceMerge,
 				{
 					contactSessionId: session._id,
 					callId: args.callId,
@@ -139,7 +87,7 @@ export const retryVoiceMergeFinish = internalAction({
 
 		try {
 			const recovery = await ctx.runQuery(
-				internal.system.voiceRecovery.inspectVoiceMerge,
+				internal.system.voiceRecoveryInspect.inspectVoiceMerge,
 				{
 					contactSessionId: session._id,
 					callId: args.callId,
@@ -205,7 +153,7 @@ export const retryVoiceMergeFinish = internalAction({
 			if (resumed) {
 				if (resumed.status === "in_progress") {
 					const latest = await ctx.runQuery(
-						internal.system.voiceRecovery.inspectVoiceMerge,
+						internal.system.voiceRecoveryInspect.inspectVoiceMerge,
 						{
 							contactSessionId: session._id,
 							callId: args.callId,
@@ -223,12 +171,16 @@ export const retryVoiceMergeFinish = internalAction({
 							latest?.partialInConversation ?? recovery.partialInConversation,
 					};
 				}
+				if (resumed.status === "failed") {
+					return {
+						status: "failed" as const,
+						retryable: resumed.retryable,
+						reason: resumed.reason,
+					};
+				}
 				return {
 					status: "target_unavailable" as const,
-					reason:
-						resumed.status === "failed"
-							? resumed.reason
-							: "merge_not_recoverable",
+					reason: "merge_not_recoverable",
 				};
 			}
 
@@ -243,6 +195,13 @@ export const retryVoiceMergeFinish = internalAction({
 				claimToken,
 				MAX_CHUNKS_PER_RUN,
 			);
+			if (progress.status === "target_unavailable") {
+				await release();
+				return {
+					status: "target_unavailable" as const,
+					reason: progress.failureReason ?? "target_unavailable",
+				};
+			}
 			if (!progress.done) {
 				await release();
 				return {
@@ -291,7 +250,11 @@ export const retryVoiceMergeFinish = internalAction({
 		} catch (error) {
 			console.error("Voice merge finish retry failed", error);
 			await release();
-			throw error;
+			return {
+				status: "failed" as const,
+				retryable: true,
+				reason: "voice_merge_retry_failed",
+			};
 		}
 	},
 });
