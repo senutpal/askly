@@ -162,6 +162,7 @@ widget. Optional `data-position` controls where the launcher appears.
 - [Evals](docs/evals.md) — golden sets, the offline scoring CLI, and the CI gate.
 - [Contributing](CONTRIBUTING.md) — setup, hard rules, commits, and branches.
 - [Security](SECURITY.md) — reporting vulnerabilities and rotating secrets.
+- [Voice continuity](docs/voice-continuity.md) — transcript merge, dictation, and known limits.
 - [DeepWiki](https://deepwiki.com/senutpal/askly) — browse an indexed map of the codebase.
 - [OSS strategy](docs/oss-strategy.md) — GPL-3.0 licensing, self-hosting versus hosted boundaries, and contributor terms.
 
