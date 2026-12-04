@@ -69,10 +69,9 @@ Release (`.github/workflows/release.yml`) re-runs `pnpm lint`, `pnpm typecheck`,
 
 ### Evals are not tests
 
-`pnpm check:evals` / `pnpm eval` run a deterministic, zero-dependency scoring
-CLI over committed golden sets in `evals/` (`docs/evals.md`). This is a static
-documentation/grounding regression gate, not a unit/integration test suite, and
-it does not authorize adding test files.
+`pnpm check:evals` validates the configuration and golden-set format in `evals/`;
+it does not score answers. `pnpm eval` runs the separate deterministic scoring
+CLI. See `docs/evals.md` for usage. Neither command authorizes adding test files.
 
 ## Pre-existing test files (not policy-compliant additions)
 
@@ -90,7 +89,7 @@ are exempt from the 300-line budget.) Their removal is outside the scope of this
 Since there is no test step, verify behavior manually:
 
 - `pnpm check` locally; CI green.
-- `pnpm demo` — zero-key seeded preview (`apps/web` + sample analytics), no
+- `pnpm demo` — static HTML preview with seeded sample data, no
   Clerk/Convex/AI keys; `--no-serve` writes `.demo/preview.html`.
 - `pnpm build`, then run the apps (`pnpm dev`; web `:3000`, widget `:3001`,
   embed `:3002`) against a real Clerk + Convex project with keys from
