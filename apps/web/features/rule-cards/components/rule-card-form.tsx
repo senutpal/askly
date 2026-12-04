@@ -11,7 +11,7 @@ import {
 	SelectValue,
 	Textarea,
 } from "@workspace/ui";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type RuleCardFormValues = {
 	cardKey: string;
@@ -70,9 +70,11 @@ export const RuleCardForm = ({
 	const [values, setValues] = useState<RuleCardFormValues>(initial);
 	const [dirty, setDirty] = useState(false);
 	const [conflict, setConflict] = useState(false);
+	const editRevision = useRef(0);
 	const [appliedInitial, setAppliedInitial] = useState(JSON.stringify(initial));
 	const initialSignature = JSON.stringify(initial);
 	const set = (key: keyof RuleCardFormValues, value: string) => {
+		editRevision.current += 1;
 		setValues((prev) => ({ ...prev, [key]: value }));
 		setDirty(true);
 	};
@@ -93,8 +95,9 @@ export const RuleCardForm = ({
 			className="space-y-4"
 			onSubmit={async (event) => {
 				event.preventDefault();
+				const submittedRevision = editRevision.current;
 				const result = await onSubmit(values);
-				if (result !== false) {
+				if (result !== false && submittedRevision === editRevision.current) {
 					setDirty(false);
 					setConflict(false);
 					setAppliedInitial(initialSignature);
