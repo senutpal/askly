@@ -4,13 +4,13 @@ import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { internalMutation } from "../_generated/server";
 import { MAX_MERGE_CHUNKS } from "../lib/voiceTranscript";
-import { eraseConversationExtras } from "./eraseConversationExtras";
+import { scheduleConversationExtrasErase } from "./eraseConversationExtras";
 
 const CHUNK_SCAN_LIMIT = MAX_MERGE_CHUNKS + 1;
 const TRANSCRIPT_ERASE_BATCH = 8;
 const MERGE_ERASE_BATCH = 4;
 const TICKET_ERASE_BATCH = 16;
-const CONVERSATION_ERASE_BATCH = 8;
+const CONVERSATION_ERASE_BATCH = 4;
 
 export interface VoiceEraseProgress {
 	done: boolean;
@@ -27,16 +27,6 @@ const emptyProgress = (): VoiceEraseProgress => ({
 	chunks: 0,
 	tickets: 0,
 });
-
-const mergeProgress = (
-	target: VoiceEraseProgress,
-	addition: VoiceEraseProgress,
-) => {
-	target.transcripts += addition.transcripts;
-	target.merges += addition.merges;
-	target.chunks += addition.chunks;
-	target.tickets += addition.tickets;
-};
 
 const deleteMergeChunks = async (
 	ctx: MutationCtx,
@@ -189,25 +179,21 @@ export const eraseContactSessionBatch = async (
 		)
 		.take(CONVERSATION_ERASE_BATCH);
 	for (const conversation of conversations) {
-		const conversationProgress = await eraseVoiceConversationBatch(
-			ctx,
-			conversation._id,
+		await ctx.scheduler.runAfter(
+			0,
+			internal.system.voiceErasure.eraseVoiceConversation,
+			{ conversationId: conversation._id },
 		);
-		mergeProgress(progress, conversationProgress);
-		if (!conversationProgress.done) {
-			await ctx.scheduler.runAfter(
-				0,
-				internal.system.voiceErasure.eraseVoiceConversation,
-				{ conversationId: conversation._id },
-			);
-		}
-		await eraseConversationExtras(ctx, conversation);
+		await scheduleConversationExtrasErase(ctx, conversation);
 		await ctx.db.delete(conversation._id);
 		progress.conversations += 1;
 	}
 
-	const sessionProgress = await eraseVoiceSessionBatch(ctx, contactSessionId);
-	mergeProgress(progress, sessionProgress);
+	await ctx.scheduler.runAfter(
+		0,
+		internal.system.voiceErasure.eraseVoiceSession,
+		{ contactSessionId },
+	);
 
 	const remainingConversations = await ctx.db
 		.query("conversations")
@@ -215,16 +201,9 @@ export const eraseContactSessionBatch = async (
 			q.eq("contactSessionId", contactSessionId),
 		)
 		.take(1);
-	progress.done = remainingConversations.length === 0 && sessionProgress.done;
+	progress.done = remainingConversations.length === 0;
 	if (progress.done) {
 		await ctx.db.delete(session._id);
-	}
-	if (!sessionProgress.done) {
-		await ctx.scheduler.runAfter(
-			0,
-			internal.system.voiceErasure.eraseVoiceSession,
-			{ contactSessionId },
-		);
 	}
 	return progress;
 };
