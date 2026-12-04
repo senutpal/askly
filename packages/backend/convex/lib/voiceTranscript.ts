@@ -142,6 +142,8 @@ export const callMatchesTicket = (
 	return (
 		call.id === expected.callId &&
 		call.type === "webCall" &&
+		typeof call.assistantId === "string" &&
+		call.assistantId.length > 0 &&
 		call.assistantId === expected.assistantId &&
 		(transientAssistantId === undefined ||
 			transientAssistantId === expected.assistantId) &&

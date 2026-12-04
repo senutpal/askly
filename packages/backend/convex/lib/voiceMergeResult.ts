@@ -2,7 +2,6 @@ import { type Infer, v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { ActionCtx } from "../_generated/server";
-import { appError, ErrorCodes } from "./errors";
 import { type AnswerLanguage, detectLanguage } from "./languageDetection";
 import { RATE_LIMITS } from "./rateLimit";
 import { isVapiCredentials } from "./validators";
@@ -96,27 +95,47 @@ export const prepareVoiceMerge = async (
 		ticketExpiresAt: number;
 	},
 ): Promise<{ prepared: PreparedVoiceMerge } | { result: VoiceMergeResult }> => {
-	const secret = await ctx.runAction(
-		internal.system.secrets.getByOrganizationIdAndService,
-		{ organizationId: args.organizationId, service: "vapi" },
-	);
-	if (!isVapiCredentials(secret)) {
-		throw appError(
-			ErrorCodes.NOT_FOUND,
-			"Voice credentials are not configured",
+	let secret: unknown;
+	try {
+		secret = await ctx.runAction(
+			internal.system.secrets.getByOrganizationIdAndService,
+			{ organizationId: args.organizationId, service: "vapi" },
 		);
+	} catch {
+		return {
+			result: failedVoiceMerge("Voice provider is not configured.", false),
+		};
+	}
+	if (!isVapiCredentials(secret)) {
+		return {
+			result: failedVoiceMerge(
+				"Voice provider configuration is incomplete.",
+				false,
+			),
+		};
+	}
+	const assistantId = args.assistantId.trim();
+	if (assistantId.length === 0) {
+		return {
+			result: failedVoiceMerge("Voice assistant is not configured.", false),
+		};
 	}
 
-	const loaded = await loadVoiceCall({
-		token: secret.privateApiKey,
-		callId: args.callId,
-		expected: {
-			assistantId: args.assistantId,
-			ticket: args.ticket,
-			ticketCreatedAt: args.ticketCreatedAt,
-			ticketExpiresAt: args.ticketExpiresAt,
-		},
-	});
+	let loaded: Awaited<ReturnType<typeof loadVoiceCall>>;
+	try {
+		loaded = await loadVoiceCall({
+			token: secret.privateApiKey,
+			callId: args.callId,
+			expected: {
+				assistantId,
+				ticket: args.ticket,
+				ticketCreatedAt: args.ticketCreatedAt,
+				ticketExpiresAt: args.ticketExpiresAt,
+			},
+		});
+	} catch {
+		return { result: failedVoiceMerge("Voice provider error.", true) };
+	}
 
 	if (loaded.kind === "pending") {
 		return { result: { status: "pending" } };

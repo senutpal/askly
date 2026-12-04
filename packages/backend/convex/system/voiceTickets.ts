@@ -6,6 +6,7 @@ export const resolve = internalQuery({
 	args: {
 		ticket: v.string(),
 		contactSessionId: v.id("contactSessions"),
+		allowExpired: v.optional(v.boolean()),
 	},
 	returns: v.union(
 		v.object({
@@ -20,7 +21,9 @@ export const resolve = internalQuery({
 		v.null(),
 	),
 	handler: async (ctx, args) => {
-		const ticket = await resolveVoiceCallTicket(ctx, args);
+		const ticket = await resolveVoiceCallTicket(ctx, args, {
+			allowExpired: args.allowExpired ?? false,
+		});
 		if (!ticket) return null;
 		return {
 			ticket: ticket.ticket,

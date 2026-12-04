@@ -1,27 +1,22 @@
-import { saveMessage } from "@convex-dev/agent";
 import { v } from "convex/values";
-import { components, internal } from "../_generated/api";
-import { internalMutation } from "../_generated/server";
-import { recordAnalyticsTurn } from "../lib/analyticsStore";
+import { internal } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
+import { internalMutation, type MutationCtx } from "../_generated/server";
 import { answerLanguageValidator } from "../lib/languageDetection";
+import { materializeVoiceTranscript } from "../lib/voiceMaterialize";
 import { findVoiceMerge, requireContactSession } from "../lib/voiceMergeStore";
 import {
 	VOICE_LOCK_KEY,
 	voiceLockThreadId,
 	voiceTranscriptEntryValidator,
 } from "../lib/voiceTranscript";
-import { emitMessageCreated } from "../lib/webhookEvents";
 import {
 	requirePendingMessageRequest,
 	touchMessageRequest,
 } from "./messageRequests";
 
 const chunkResultValidator = v.union(
-	v.object({
-		status: v.literal("merged"),
-		nextChunk: v.number(),
-		mergedMessages: v.number(),
-	}),
+	v.object({ status: v.literal("merged"), nextChunk: v.number() }),
 	v.object({ status: v.literal("stale") }),
 	v.object({ status: v.literal("target_unavailable") }),
 	v.object({ status: v.literal("transcript_changed") }),
@@ -75,7 +70,7 @@ export const mergeChunk = internalMutation({
 		if (merge.claimToken !== args.claimToken) {
 			return { status: "stale" as const };
 		}
-		if (merge.status === "merged" || merge.nextChunk !== args.chunkIndex) {
+		if (merge.status !== "merging" || merge.nextChunk !== args.chunkIndex) {
 			return { status: "stale" as const };
 		}
 		if (merge.chunkHashes[args.chunkIndex] !== args.chunkHash) {
@@ -86,92 +81,39 @@ export const mergeChunk = internalMutation({
 		if (
 			!conversation ||
 			conversation.contactSessionId !== session._id ||
-			conversation.organizationId !== session.organizationId
+			conversation.organizationId !== session.organizationId ||
+			conversation.status === "resolved"
 		) {
 			return { status: "target_unavailable" as const };
-		}
-		if (conversation.status === "resolved") {
-			return { status: "target_unavailable" as const };
-		}
-
-		let lastSaved: {
-			text: string;
-			role: "user";
-			at: number;
-		} | null = null;
-		let saved = 0;
-
-		for (const item of args.entries) {
-			if (item.role !== "user") continue;
-			const { message, messageId } = await saveMessage(ctx, components.agent, {
-				threadId: conversation.threadId,
-				message: { role: "user", content: item.text },
-				metadata: {
-					provider: "vapi",
-					providerMetadata: {
-						askly: {
-							source: "voice",
-							verified: false,
-							callId: args.callId,
-							chunkIndex: args.chunkIndex,
-							language: args.language,
-						},
-					},
-				},
-			});
-			saved += 1;
-			lastSaved = {
-				text: item.text,
-				role: "user",
-				at: message._creationTime,
-			};
-			if (item.startTurn) {
-				try {
-					await recordAnalyticsTurn(ctx, {
-						organizationId: conversation.organizationId,
-						prompt: item.text,
-						answered: false,
-						documents: [],
-						at: message._creationTime,
-					});
-				} catch (error) {
-					console.error("Failed to record voice analytics", error);
-				}
-			}
-			await emitMessageCreated(ctx, {
-				organizationId: conversation.organizationId,
-				conversationId: conversation._id,
-				threadId: conversation.threadId,
-				role: "user",
-				text: item.text,
-				at: message._creationTime,
-				messageId,
-			});
 		}
 
 		const now = Date.now();
 		await ctx.db.patch(merge._id, {
 			nextChunk: args.chunkIndex + 1,
-			mergedMessages: merge.mergedMessages + saved,
 			heartbeatAt: now,
 			updatedAt: now,
 		});
 		await touchMessageRequest(ctx, lock._id, now);
 
-		if (lastSaved) {
-			await ctx.runMutation(internal.system.conversations.updateLastMessage, {
-				conversationId: conversation._id,
-				...lastSaved,
-			});
-		}
-
-		return {
-			status: "merged" as const,
-			nextChunk: args.chunkIndex + 1,
-			mergedMessages: merge.mergedMessages + saved,
-		};
+		return { status: "merged" as const, nextChunk: args.chunkIndex + 1 };
 	},
 });
+
+const markTargetUnavailable = async (
+	ctx: MutationCtx,
+	mergeId: Id<"voiceMerges">,
+	reason: string,
+) => {
+	try {
+		await ctx.db.patch(mergeId, {
+			status: "target_unavailable",
+			failureReason: reason,
+			updatedAt: Date.now(),
+		});
+	} catch (error) {
+		console.error("Failed to mark voice merge target unavailable", error);
+	}
+};
 
 export const finishMerge = internalMutation({
 	args: {
@@ -203,6 +145,20 @@ export const finishMerge = internalMutation({
 		if (merge.claimToken !== args.claimToken) {
 			return { status: "stale" as const };
 		}
+
+		const conversation = await ctx.db.get(merge.conversationId);
+		if (
+			!conversation ||
+			conversation.contactSessionId !== session._id ||
+			conversation.organizationId !== session.organizationId ||
+			conversation.status === "resolved"
+		) {
+			if (merge.status !== "merged") {
+				await markTargetUnavailable(ctx, merge._id, "target_unavailable");
+			}
+			return { status: "target_unavailable" as const };
+		}
+
 		if (merge.status === "merged") {
 			await ctx.db.delete(lock._id);
 			return {
@@ -212,23 +168,23 @@ export const finishMerge = internalMutation({
 				mergedMessages: merge.mergedMessages,
 			};
 		}
+
 		if (merge.nextChunk < merge.chunkCount) {
 			return { status: "incomplete" as const };
 		}
 
-		const conversation = await ctx.db.get(merge.conversationId);
-		if (
-			!conversation ||
-			conversation.contactSessionId !== session._id ||
-			conversation.organizationId !== session.organizationId ||
-			conversation.status === "resolved"
-		) {
-			return { status: "target_unavailable" as const };
-		}
+		const mergedMessages = await materializeVoiceTranscript(ctx, {
+			conversation,
+			mergeId: merge._id,
+			callId: merge.callId,
+			language: merge.language,
+			transcriptHash: merge.transcriptHash,
+		});
 
 		const now = Date.now();
 		await ctx.db.patch(merge._id, {
 			status: "merged",
+			mergedMessages,
 			heartbeatAt: now,
 			updatedAt: now,
 		});
@@ -244,7 +200,7 @@ export const finishMerge = internalMutation({
 			status: "merged" as const,
 			conversationId: merge.conversationId,
 			threadId: merge.threadId,
-			mergedMessages: merge.mergedMessages,
+			mergedMessages,
 		};
 	},
 });

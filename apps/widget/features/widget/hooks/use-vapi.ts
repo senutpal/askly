@@ -100,7 +100,7 @@ export const useVapi = ({ onCallEnded, onCallStarted }: Options = {}) => {
 	);
 
 	useEffect(() => {
-		if (!vapiSecrets) {
+		if (!vapiSecrets?.publicApiKey?.trim()) {
 			return;
 		}
 		const vapiInstance = new Vapi(vapiSecrets.publicApiKey);
@@ -219,14 +219,17 @@ export const useVapi = ({ onCallEnded, onCallStarted }: Options = {}) => {
 	}, [isWidgetOpen, vapi, flushCall]);
 
 	const startCall = () => {
-		const assistantId = widgetSettings?.vapiSettings.assistantId;
+		const assistantId = widgetSettings?.vapiSettings.assistantId?.trim();
+		const publicApiKey = vapiSecrets?.publicApiKey?.trim();
 		if (
-			!vapiSecrets ||
+			!publicApiKey ||
 			!assistantId ||
 			!vapi ||
 			!contactSessionId ||
 			!organizationId
 		) {
+			setError(new Error("Voice is not configured."));
+			setIsConnecting(false);
 			return;
 		}
 		flushCall();
