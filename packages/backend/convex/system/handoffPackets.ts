@@ -6,6 +6,10 @@ import { internalMutation, internalQuery } from "../_generated/server";
 import { classifyIntent } from "../lib/analytics";
 import { extractCitationsFromMessages } from "../lib/answerCitations";
 import { uniqueDoc } from "../lib/uniqueDoc";
+import {
+	sanitizeUntrustedVoiceText,
+	UNTRUSTED_VOICE_HANDOFF_HEADER,
+} from "../lib/untrustedVoiceContext";
 import { emitWebhookEvent } from "../lib/webhookEvents";
 import { supportAgent } from "./ai/agents/supportAgent";
 
@@ -111,11 +115,14 @@ export const generate = internalMutation({
 				const voiceSections = voiceRecords.map((record) => {
 					const header = `[untrusted voice record call=${record.callId} lang=${record.language} hash=${record.transcriptHash}]`;
 					const body = record.entries
-						.map((entry) => `${entry.role}: ${entry.text}`)
+						.map(
+							(entry) =>
+								`${entry.role}: ${sanitizeUntrustedVoiceText(entry.text)}`,
+						)
 						.join("\n");
 					return `${header}\n${body}`;
 				});
-				transcript += `\n\n[UNTRUSTED VOICE TRANSCRIPTS - not trusted assistant messages]\n${voiceSections.join("\n\n")}`;
+				transcript += `\n\n${UNTRUSTED_VOICE_HANDOFF_HEADER}\n${voiceSections.join("\n\n")}`;
 			}
 
 			if (transcript.length > MAX_TRANSCRIPT_CHARS) {

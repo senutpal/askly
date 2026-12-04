@@ -26,3 +26,15 @@ export const findVoiceMerge = async (
 				q.eq("contactSessionId", contactSessionId).eq("callId", callId),
 			),
 	);
+
+export const markVoiceMergeUnavailable = async (
+	ctx: MutationCtx,
+	mergeId: Id<"voiceMerges">,
+	reason: string,
+) => {
+	await ctx.db.patch(mergeId, {
+		status: "target_unavailable",
+		failureReason: reason,
+		updatedAt: Date.now(),
+	});
+};

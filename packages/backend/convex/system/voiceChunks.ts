@@ -1,9 +1,12 @@
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
-import type { Id } from "../_generated/dataModel";
-import { internalMutation, type MutationCtx } from "../_generated/server";
+import { internalMutation } from "../_generated/server";
 import { answerLanguageValidator } from "../lib/languageDetection";
-import { findVoiceMerge, requireContactSession } from "../lib/voiceMergeStore";
+import {
+	findVoiceMerge,
+	markVoiceMergeUnavailable,
+	requireContactSession,
+} from "../lib/voiceMergeStore";
 import {
 	VOICE_LOCK_KEY,
 	voiceLockThreadId,
@@ -85,6 +88,7 @@ export const mergeChunk = internalMutation({
 			return { status: "stale" as const };
 		}
 		if (merge.chunkHashes[args.chunkIndex] !== args.chunkHash) {
+			await markVoiceMergeUnavailable(ctx, merge._id, "transcript_changed");
 			return { status: "transcript_changed" as const };
 		}
 
@@ -95,6 +99,7 @@ export const mergeChunk = internalMutation({
 			conversation.organizationId !== session.organizationId ||
 			conversation.status === "resolved"
 		) {
+			await markVoiceMergeUnavailable(ctx, merge._id, "target_unavailable");
 			return { status: "target_unavailable" as const };
 		}
 
@@ -109,22 +114,6 @@ export const mergeChunk = internalMutation({
 		return { status: "merged" as const, nextChunk: args.chunkIndex + 1 };
 	},
 });
-
-const markTargetUnavailable = async (
-	ctx: MutationCtx,
-	mergeId: Id<"voiceMerges">,
-	reason: string,
-) => {
-	try {
-		await ctx.db.patch(mergeId, {
-			status: "target_unavailable",
-			failureReason: reason,
-			updatedAt: Date.now(),
-		});
-	} catch (error) {
-		console.error("Failed to mark voice merge target unavailable", error);
-	}
-};
 
 export const finishMerge = internalMutation({
 	args: {
@@ -165,7 +154,7 @@ export const finishMerge = internalMutation({
 			conversation.status === "resolved"
 		) {
 			if (merge.status !== "merged") {
-				await markTargetUnavailable(ctx, merge._id, "target_unavailable");
+				await markVoiceMergeUnavailable(ctx, merge._id, "target_unavailable");
 			}
 			return { status: "target_unavailable" as const };
 		}
@@ -235,5 +224,45 @@ export const finishMerge = internalMutation({
 			threadId: merge.threadId,
 			mergedMessages: merge.mergedMessages,
 		};
+	},
+});
+
+export const bindMergeClaim = internalMutation({
+	args: {
+		contactSessionId: v.id("contactSessions"),
+		callId: v.string(),
+		callTicket: v.string(),
+		claimToken: v.string(),
+	},
+	returns: v.boolean(),
+	handler: async (ctx, args) => {
+		const session = await requireContactSession(ctx, args.contactSessionId);
+		const threadId = voiceLockThreadId(session._id, args.callId);
+		const lock = await requirePendingMessageRequest(
+			ctx,
+			threadId,
+			VOICE_LOCK_KEY,
+			args.claimToken,
+		);
+		if (!lock || lock.contactSessionId !== session._id) {
+			return false;
+		}
+		const merge = await findVoiceMerge(ctx, session._id, args.callId);
+		if (
+			!merge ||
+			merge.organizationId !== session.organizationId ||
+			merge.callTicket !== args.callTicket ||
+			merge.status !== "merging"
+		) {
+			return false;
+		}
+		const now = Date.now();
+		await ctx.db.patch(merge._id, {
+			claimToken: args.claimToken,
+			heartbeatAt: now,
+			updatedAt: now,
+		});
+		await touchMessageRequest(ctx, lock._id, now);
+		return true;
 	},
 });

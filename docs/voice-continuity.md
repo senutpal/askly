@@ -62,8 +62,8 @@ where the feature stops.
   is materialized, writes the durable untrusted transcript once, and is itself
   idempotent. Finalization can be re-driven publicly with
   `public.voice.retryVoiceMergeFinish`, which acquires a fresh claim token,
-  BINDS it to the merge (`claimToken`), resumes any remaining per-chunk
-  materialization, retries finalization, and returns honest status
+  BINDS it to the merge (`claimToken`), resumes any remaining snapshot indexing
+  and per-chunk materialization, retries finalization, and returns honest status
   (`merged` / `in_progress` with progress counts / `target_unavailable` with a
   reason) instead of always `stale`. Operators can inspect honest progress via
   `public.voice.getVoiceMergeRecovery` / `system.voiceRecovery.inspectVoiceMerge`,
