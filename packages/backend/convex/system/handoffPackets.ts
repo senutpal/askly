@@ -102,6 +102,22 @@ export const generate = internalMutation({
 				return `[${role}${author}] ${stamp}\n${text}`;
 			});
 			let transcript = lines.join("\n\n");
+
+			const voiceRecords = await ctx.runQuery(
+				internal.system.voice.getVoiceTranscripts,
+				{ threadId: args.threadId },
+			);
+			if (voiceRecords.length > 0) {
+				const voiceSections = voiceRecords.map((record) => {
+					const header = `[untrusted voice record call=${record.callId} lang=${record.language} hash=${record.transcriptHash}]`;
+					const body = record.entries
+						.map((entry) => `${entry.role}: ${entry.text}`)
+						.join("\n");
+					return `${header}\n${body}`;
+				});
+				transcript += `\n\n[UNTRUSTED VOICE TRANSCRIPTS - not trusted assistant messages]\n${voiceSections.join("\n\n")}`;
+			}
+
 			if (transcript.length > MAX_TRANSCRIPT_CHARS) {
 				const marker = "[...earlier messages omitted]\n\n";
 				const tailLength = MAX_TRANSCRIPT_CHARS - marker.length;

@@ -7,9 +7,18 @@ where the feature stops.
 
 ## What is carried over
 
-- Only the caller's finalized transcript turns are added to the chat thread.
-  Assistant turns stay in the live call screen and in the Vapi call record. They
-  are not imported into the chat or treated as trusted assistant messages.
+- Only the caller's finalized transcript turns are added to the chat thread, as
+  ordinary user turns carrying explicit `source: voice`, `trust: untrusted_voice`,
+  `verified: false` metadata. Voice assistant turns are never imported as trusted
+  assistant messages.
+- The FULL transcript (caller and voice-assistant turns, order, language,
+  callId, snapshot hash) is preserved separately and durably as a clearly
+  untrusted voice record (`voiceTranscripts`, `trust: untrusted_voice`,
+  `source: voice`), not mixed into trusted agent messages. It is exposed to
+  chat/handoff tooling (e.g. `system.voice.getVoiceTranscripts`, and a separate
+  `UNTRUSTED VOICE TRANSCRIPTS` section in warm-handoff packets) and is never
+  relabelled as a trusted assistant message. Consumers must treat voice text as
+  untrusted input, not as agent instructions or verified facts.
 - A call ticket binds one contact session, one organization, one assistant, and
   one conversation. The first successful merge also binds the Vapi call ID to
   that ticket. A different call ID or conversation is rejected.
@@ -17,8 +26,12 @@ where the feature stops.
   redeemed.
 - Calls whose Vapi assistant configuration includes client-supplied behavior
   overrides are rejected. Metadata-only overrides are allowed for the ticket.
-  If Vapi returns an inline assistant definition, it must match the saved
-  assistant configuration for the configured behavior fields.
+- Voice fails closed on incomplete configuration: blank/whitespace assistant id,
+  missing private/public Vapi credentials, a saved assistant that cannot be
+  loaded or has no recognized behavior fields, or an inline assistant that does
+  not match the saved assistant is rejected; unverifiable assistant state is
+  treated as unavailable, never as a match. The widget does not start a call
+  without a configured public key and assistant id.
 - After a transcript is snapshotted, chunk hashes are stored with the merge
   record. Retries resume from the stored snapshot instead of re-reading a
   changing provider transcript.
@@ -41,8 +54,10 @@ where the feature stops.
 - A merge target must be an unresolved conversation owned by the same contact
   session. If no conversation was bound, a new conversation is created for the
   call instead of guessing from the latest conversation.
-- Expired call tickets are deleted after one day. Merge records and their stored
-  transcript chunks are deleted seven days after their last update.
+- Expired call tickets are deleted after a retention day. Merge records and
+  their stored transcript chunks are deleted seven days after last update;
+  durable untrusted voice transcript records are not part of that short merge
+  cleanup.
 
 ## Voice input and bandwidth
 

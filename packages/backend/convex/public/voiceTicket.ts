@@ -17,6 +17,18 @@ export const create = mutation({
 	}),
 	handler: async (ctx, args) => {
 		const session = await requireContactSession(ctx, args.contactSessionId);
+
+		await consumeRateLimits(ctx, [
+			{
+				key: `voice:ticket:session:${session._id}`,
+				rule: RATE_LIMITS.voiceTicketPerSession,
+			},
+			{
+				key: `voice:ticket:org:${session.organizationId}`,
+				rule: RATE_LIMITS.voiceTicketPerOrganization,
+			},
+		]);
+
 		const widgetSettings = await uniqueDoc(
 			ctx.db
 				.query("widgetSettings")
@@ -24,7 +36,7 @@ export const create = mutation({
 					q.eq("organizationId", session.organizationId),
 				),
 		);
-		const assistantId = widgetSettings?.vapiSettings.assistantId;
+		const assistantId = widgetSettings?.vapiSettings.assistantId?.trim();
 		if (!assistantId) {
 			throw appError(ErrorCodes.BAD_REQUEST, "Voice is not configured");
 		}
@@ -45,17 +57,6 @@ export const create = mutation({
 				throw appError(ErrorCodes.BAD_REQUEST, "Conversation resolved");
 			}
 		}
-
-		await consumeRateLimits(ctx, [
-			{
-				key: `voice:ticket:session:${session._id}`,
-				rule: RATE_LIMITS.voiceTicketPerSession,
-			},
-			{
-				key: `voice:ticket:org:${session.organizationId}`,
-				rule: RATE_LIMITS.voiceTicketPerOrganization,
-			},
-		]);
 
 		const now = Date.now();
 		const ticket = crypto.randomUUID();

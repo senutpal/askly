@@ -1,7 +1,6 @@
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { ActionCtx } from "../_generated/server";
-import { RATE_LIMITS } from "./rateLimit";
 import { mergeSnapshotChunks } from "./voiceChunkRunner";
 import {
 	failedVoiceMerge,
@@ -33,28 +32,16 @@ export const runVoiceMerge = async (
 	ctx: ActionCtx,
 	args: VoiceMergeArgs,
 ): Promise<VoiceMergeResult> => {
-	const ticket = await ctx.runQuery(internal.system.voiceTickets.resolve, {
-		ticket: args.callTicket,
+	const session = await ctx.runQuery(internal.system.contactSessions.getOne, {
 		contactSessionId: args.contactSessionId,
 	});
-	if (!ticket) {
+
+	if (!session || session.expiresAt < Date.now()) {
 		const allowed = await recordInvalidVoiceAttempt(ctx, args.contactSessionId);
 		return failedVoiceMerge(
 			allowed
 				? "Voice call could not be verified."
 				: "Too many invalid voice call attempts. Please try again later.",
-		);
-	}
-	if (ticket.callId !== undefined && ticket.callId !== args.callId) {
-		return failedVoiceMerge("Voice call could not be verified.");
-	}
-	if (
-		args.conversationId &&
-		ticket.conversationId &&
-		args.conversationId !== ticket.conversationId
-	) {
-		return failedVoiceMerge(
-			"This call is already bound to another conversation.",
 		);
 	}
 
@@ -82,36 +69,50 @@ export const runVoiceMerge = async (
 		}
 	}
 
-	try {
-		await ctx.runMutation(internal.system.rateLimit.consumeMany, {
-			buckets: [
-				{
-					key: `voice:session:${args.contactSessionId}`,
-					...RATE_LIMITS.voiceMergePerSession,
-				},
-				{
-					key: `voice:org:${ticket.organizationId}`,
-					...RATE_LIMITS.voiceMergePerOrganization,
-				},
-			],
-		});
-	} catch {
-		return failedVoiceMerge(
-			"Too many voice merge attempts. Please try again later.",
-		);
-	}
-
 	let prepared: PreparedVoiceMerge | undefined;
 	if (!existing) {
-		const outcome = await prepareVoiceMerge(ctx, {
+		const ticket = await ctx.runQuery(internal.system.voiceTickets.resolve, {
+			ticket: args.callTicket,
 			contactSessionId: args.contactSessionId,
-			callId: args.callId,
-			assistantId: ticket.assistantId,
-			organizationId: ticket.organizationId,
-			ticket: ticket.ticket,
-			ticketCreatedAt: ticket.createdAt,
-			ticketExpiresAt: ticket.expiresAt,
+			allowExpired: true,
 		});
+		if (!ticket) {
+			const allowed = await recordInvalidVoiceAttempt(
+				ctx,
+				args.contactSessionId,
+			);
+			return failedVoiceMerge(
+				allowed
+					? "Voice call could not be verified."
+					: "Too many invalid voice call attempts. Please try again later.",
+			);
+		}
+		if (ticket.callId !== undefined && ticket.callId !== args.callId) {
+			return failedVoiceMerge("Voice call could not be verified.");
+		}
+		if (
+			args.conversationId &&
+			ticket.conversationId &&
+			args.conversationId !== ticket.conversationId
+		) {
+			return failedVoiceMerge(
+				"This call is already bound to another conversation.",
+			);
+		}
+		let outcome: Awaited<ReturnType<typeof prepareVoiceMerge>>;
+		try {
+			outcome = await prepareVoiceMerge(ctx, {
+				contactSessionId: args.contactSessionId,
+				callId: args.callId,
+				assistantId: ticket.assistantId,
+				organizationId: ticket.organizationId,
+				ticket: ticket.ticket,
+				ticketCreatedAt: ticket.createdAt,
+				ticketExpiresAt: ticket.expiresAt,
+			});
+		} catch {
+			return failedVoiceMerge("Voice provider error.", true);
+		}
 		if ("result" in outcome) return outcome.result;
 		prepared = outcome.prepared;
 	}
@@ -234,7 +235,11 @@ export const runVoiceMerge = async (
 			mergedMessages: finished.mergedMessages,
 		};
 	} catch (error) {
+		console.error("Voice merge failed", error);
 		await release();
-		throw error;
+		return failedVoiceMerge(
+			"Voice transcript merge failed. Please try again.",
+			true,
+		);
 	}
 };

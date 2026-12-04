@@ -19,9 +19,6 @@ const assistantMatchesSaved = async (
 	call: VoiceProviderCall,
 	assistantId: string,
 ): Promise<"match" | "invalid" | "unavailable"> => {
-	if (!isRecord(call.assistant) || !hasAssistantBehavior(call.assistant)) {
-		return "match";
-	}
 	let saved: unknown;
 	try {
 		saved = await client.assistants.get(assistantId);
@@ -31,7 +28,14 @@ const assistantMatchesSaved = async (
 		}
 		return "unavailable";
 	}
-	if (!isRecord(saved)) return "invalid";
+	if (!isRecord(saved) || Object.keys(saved).length === 0) return "invalid";
+	if (!hasAssistantBehavior(saved)) return "invalid";
+	if (call.assistant === undefined || call.assistant === null) {
+		return "match";
+	}
+	if (!isRecord(call.assistant)) {
+		return "invalid";
+	}
 	return callAssistantMatchesSaved(call.assistant, saved) ? "match" : "invalid";
 };
 
