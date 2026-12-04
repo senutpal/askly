@@ -1,10 +1,7 @@
 import { type Infer, v } from "convex/values";
 import { internal } from "../_generated/api";
-import {
-	internalAction,
-	internalMutation,
-	internalQuery,
-} from "../_generated/server";
+import { internalAction, internalQuery } from "../_generated/server";
+import { mergeSnapshotChunks } from "../lib/voiceChunkRunner";
 import { materializeRemainingChunks } from "../lib/voiceMaterialize";
 import { findVoiceMerge, requireContactSession } from "../lib/voiceMergeStore";
 import { retryResultValidator } from "../lib/voiceRecoveryValidators";
@@ -66,51 +63,6 @@ export const inspectVoiceMerge = internalQuery({
 	},
 });
 
-export const bindMergeClaim = internalMutation({
-	args: {
-		contactSessionId: v.id("contactSessions"),
-		callId: v.string(),
-		callTicket: v.string(),
-		claimToken: v.string(),
-	},
-	returns: v.boolean(),
-	handler: async (ctx, args) => {
-		const session = await requireContactSession(ctx, args.contactSessionId);
-		const threadId = voiceLockThreadId(session._id, args.callId);
-		const lock = await ctx.db
-			.query("messageRequests")
-			.withIndex("by_thread_and_key", (q) =>
-				q.eq("threadId", threadId).eq("key", VOICE_LOCK_KEY),
-			)
-			.unique();
-		if (
-			!lock ||
-			lock.status !== "pending" ||
-			lock.claimToken !== args.claimToken ||
-			lock.contactSessionId !== session._id
-		) {
-			return false;
-		}
-		const merge = await findVoiceMerge(ctx, session._id, args.callId);
-		if (
-			!merge ||
-			merge.organizationId !== session.organizationId ||
-			merge.callTicket !== args.callTicket ||
-			merge.status !== "merging"
-		) {
-			return false;
-		}
-		const now = Date.now();
-		await ctx.db.patch(merge._id, {
-			claimToken: args.claimToken,
-			heartbeatAt: now,
-			updatedAt: now,
-		});
-		await ctx.db.patch(lock._id, { claimedAt: now });
-		return true;
-	},
-});
-
 export const retryVoiceMergeFinish = internalAction({
 	args: {
 		contactSessionId: v.id("contactSessions"),
@@ -152,6 +104,12 @@ export const retryVoiceMergeFinish = internalAction({
 					conversationId: recovery.conversationId,
 					threadId: recovery.threadId,
 					mergedMessages: recovery.mergedMessages,
+				};
+			}
+			if (recovery?.status === "target_unavailable") {
+				return {
+					status: "target_unavailable" as const,
+					reason: recovery.failureReason ?? "target_unavailable",
 				};
 			}
 			return {
@@ -204,9 +162,16 @@ export const retryVoiceMergeFinish = internalAction({
 					mergedMessages: recovery.mergedMessages,
 				};
 			}
+			if (recovery.status === "target_unavailable") {
+				await release();
+				return {
+					status: "target_unavailable" as const,
+					reason: recovery.failureReason ?? "target_unavailable",
+				};
+			}
 
 			const bound = await ctx.runMutation(
-				internal.system.voiceRecovery.bindMergeClaim,
+				internal.system.voiceChunks.bindMergeClaim,
 				{
 					contactSessionId: session._id,
 					callId: args.callId,
@@ -219,6 +184,51 @@ export const retryVoiceMergeFinish = internalAction({
 				return {
 					status: "target_unavailable" as const,
 					reason: "merge_not_recoverable",
+				};
+			}
+
+			const resumed = await mergeSnapshotChunks(
+				ctx,
+				{
+					contactSessionId: session._id,
+					callId: args.callId,
+					callTicket: args.callTicket,
+				},
+				{
+					conversationId: recovery.conversationId,
+					nextChunk: recovery.nextChunk,
+					chunkCount: recovery.chunkCount,
+				},
+				claimToken,
+				release,
+			);
+			if (resumed) {
+				if (resumed.status === "in_progress") {
+					const latest = await ctx.runQuery(
+						internal.system.voiceRecovery.inspectVoiceMerge,
+						{
+							contactSessionId: session._id,
+							callId: args.callId,
+							callTicket: args.callTicket,
+						},
+					);
+					return {
+						status: "in_progress" as const,
+						nextChunk: latest?.nextChunk ?? recovery.nextChunk,
+						chunkCount: latest?.chunkCount ?? recovery.chunkCount,
+						materializedChunks:
+							latest?.materializedChunks ?? recovery.materializedChunks,
+						mergedMessages: latest?.mergedMessages ?? recovery.mergedMessages,
+						partialInConversation:
+							latest?.partialInConversation ?? recovery.partialInConversation,
+					};
+				}
+				return {
+					status: "target_unavailable" as const,
+					reason:
+						resumed.status === "failed"
+							? resumed.reason
+							: "merge_not_recoverable",
 				};
 			}
 

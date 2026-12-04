@@ -126,6 +126,9 @@ export const beginMerge = internalMutation({
 					mergedMessages: existing.mergedMessages,
 				};
 			}
+			if (existing.status === "target_unavailable") {
+				return { status: "target_unavailable" as const };
+			}
 			const conversation = await ctx.db.get(existing.conversationId);
 			if (!conversation || conversation.status === "resolved") {
 				return { status: "target_unavailable" as const };
