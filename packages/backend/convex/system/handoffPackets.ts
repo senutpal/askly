@@ -16,6 +16,7 @@ import { emitWebhookEvent } from "../lib/webhookEvents";
 import { supportAgent } from "./ai/agents/supportAgent";
 
 const PAGE_SIZE = 100;
+const MAX_HISTORY_PAGES = 8;
 const MAX_TRANSCRIPT_BYTES = 700_000;
 
 export const listThreadMessages = internalQuery({
@@ -25,12 +26,14 @@ export const listThreadMessages = internalQuery({
 		const messages: MessageDoc[] = [];
 		let cursor: string | null = null;
 		let accumulated = 0;
+		let pages = 0;
 		const budget = args.maxBytes ?? MAX_TRANSCRIPT_BYTES;
-		while (accumulated < budget) {
+		while (accumulated < budget && pages < MAX_HISTORY_PAGES) {
 			const result = await supportAgent.listMessages(ctx, {
 				threadId: args.threadId,
 				paginationOpts: { numItems: PAGE_SIZE, cursor },
 			});
+			pages += 1;
 			messages.push(...result.page);
 			for (const message of result.page) {
 				accumulated += utf8Size(
