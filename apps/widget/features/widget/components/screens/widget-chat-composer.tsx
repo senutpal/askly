@@ -11,9 +11,19 @@ import {
 	Form,
 	FormField,
 } from "@workspace/ui";
+import { useAtom } from "jotai";
 import { RotateCcw } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { type UseFormReturn, useWatch } from "react-hook-form";
 import { z } from "zod";
+import { speechLanguageAtom } from "../../atoms/widget-atoms";
+import { useSpeechToText } from "../../hooks/use-speech-to-text";
+import {
+	type SpeechAnswerLanguage,
+	speechAnswerLanguage,
+	speechLocale,
+} from "../../lib/speech";
+import { WidgetSpeechInput } from "./widget-speech-input";
 
 const MAX_MESSAGE_LENGTH = 4000;
 
@@ -29,11 +39,15 @@ export type ChatFormValues = z.infer<typeof chatFormSchema>;
 export interface FailedSend {
 	text: string;
 	idempotencyKey: string;
+	language?: SpeechAnswerLanguage;
 }
 
 interface Props {
 	form: UseFormReturn<ChatFormValues>;
-	onSubmit: (values: ChatFormValues) => Promise<void>;
+	onSubmit: (
+		values: ChatFormValues,
+		language?: SpeechAnswerLanguage,
+	) => Promise<void>;
 	onRetry: () => void;
 	sendError: string | null;
 	failedSend: FailedSend | null;
@@ -54,6 +68,69 @@ export const WidgetChatComposer = ({
 }: Props) => {
 	const message = useWatch({ control: form.control, name: "message" });
 	const length = message?.length ?? 0;
+	const [speechLanguage, setSpeechLanguage] = useAtom(speechLanguageAtom);
+	const dictationLanguageRef = useRef<SpeechAnswerLanguage | undefined>(
+		undefined,
+	);
+	const speechLanguageRef = useRef(speechLanguage);
+	speechLanguageRef.current = speechLanguage;
+	const suppressTranscriptRef = useRef(false);
+	const browserLanguage =
+		typeof navigator === "undefined" ? "en-IN" : navigator.language;
+	const {
+		isSupported,
+		isListening,
+		interimTranscript,
+		error: speechError,
+		stop,
+		commitInterim,
+		toggle,
+	} = useSpeechToText({
+		language: speechLocale(speechLanguage, browserLanguage),
+		onTranscript: (text) => {
+			if (suppressTranscriptRef.current) {
+				return;
+			}
+			const current = form.getValues("message").trim();
+			const next = current ? `${current} ${text}` : text;
+			form.setValue("message", next.slice(0, MAX_MESSAGE_LENGTH), {
+				shouldDirty: true,
+				shouldValidate: true,
+			});
+			dictationLanguageRef.current = speechAnswerLanguage(
+				speechLanguageRef.current,
+			);
+		},
+	});
+
+	const handleToggleSpeech = () => {
+		if (!isListening) {
+			suppressTranscriptRef.current = false;
+		}
+		toggle();
+	};
+
+	useEffect(() => {
+		if (!isSending) {
+			return;
+		}
+		commitInterim();
+		suppressTranscriptRef.current = true;
+		stop();
+	}, [commitInterim, isSending, stop]);
+
+	const submitValues = async (values: ChatFormValues) => {
+		suppressTranscriptRef.current = true;
+		stop();
+		const language = dictationLanguageRef.current;
+		dictationLanguageRef.current = undefined;
+		await onSubmit(values, language);
+	};
+
+	const submitWithInterim = () => {
+		commitInterim();
+		void form.handleSubmit(submitValues)();
+	};
 
 	return (
 		<div className="p-4 bg-white/80 backdrop-blur-md border-t border-gray-100">
@@ -83,7 +160,10 @@ export const WidgetChatComposer = ({
 			<Form {...form}>
 				<AIInput
 					className="rounded-2xl border border-gray-200 bg-white shadow-lg shadow-black/5 focus-within:border-black/10 focus-within:ring-4 focus-within:ring-black/[0.03] transition-all overflow-hidden"
-					onSubmit={form.handleSubmit(onSubmit)}
+					onSubmit={(event) => {
+						event.preventDefault();
+						submitWithInterim();
+					}}
 				>
 					<FormField
 						control={form.control}
@@ -95,11 +175,14 @@ export const WidgetChatComposer = ({
 								id="widget-message"
 								disabled={isResolved}
 								maxLength={MAX_MESSAGE_LENGTH}
-								onChange={field.onChange}
+								onChange={(event) => {
+									dictationLanguageRef.current = undefined;
+									field.onChange(event);
+								}}
 								onKeyDown={(event) => {
 									if (event.key === "Enter" && !event.shiftKey) {
 										event.preventDefault();
-										void form.handleSubmit(onSubmit)();
+										submitWithInterim();
 									}
 								}}
 								placeholder={
@@ -117,11 +200,27 @@ export const WidgetChatComposer = ({
 					<AIInputToolbar className="pr-2 pb-2">
 						<AIInputTools
 							role="group"
-							aria-label="Message attachments"
+							aria-label="Message tools"
 							className="text-gray-400 hover:text-gray-600"
-						/>
+						>
+							<WidgetSpeechInput
+								disabled={isResolved || isSending}
+								error={speechError}
+								interimTranscript={interimTranscript}
+								isListening={isListening}
+								isSupported={isSupported}
+								language={speechLanguage}
+								onLanguageChange={setSpeechLanguage}
+								onToggle={handleToggleSpeech}
+							/>
+						</AIInputTools>
 						<AIInputSubmit
-							disabled={isResolved || isSending || !form.formState.isValid}
+							disabled={
+								isResolved ||
+								isSending ||
+								(!form.formState.isValid &&
+									interimTranscript.trim().length === 0)
+							}
 							status={isSending ? "submitted" : "ready"}
 							type="submit"
 							aria-label="Send message"

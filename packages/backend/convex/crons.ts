@@ -34,6 +34,20 @@ crons.interval(
 );
 
 crons.interval(
+	"cleanup expired voice call tickets",
+	{ hours: 6 },
+	internal.system.voiceCleanup.cleanupVoiceCallTickets,
+	{},
+);
+
+crons.daily(
+	"cleanup old voice merges",
+	{ hourUTC: 4, minuteUTC: 30 },
+	internal.system.voiceCleanup.cleanupVoiceMerges,
+	{},
+);
+
+crons.interval(
 	"reconcile conversation stats",
 	{ hours: 1 },
 	internal.system.maintenance.reconcileConversationStats,

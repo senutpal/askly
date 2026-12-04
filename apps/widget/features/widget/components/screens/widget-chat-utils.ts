@@ -11,6 +11,7 @@ export const humanAgentName = (message: {
 	}
 	const name = (message.agentName ?? "").trim();
 	if (!name) return "Support team";
+	if (name === "Voice assistant") return name;
 	return `${name} · Support team`;
 };
 

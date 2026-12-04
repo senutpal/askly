@@ -5,6 +5,7 @@ import { csatKindValidator, csatValueValidator } from "./lib/csatValidators";
 import { documentRevisionSourceTypeValidator } from "./lib/documentRevisionValidators";
 import { faqGapDigestItemValidator } from "./lib/faqGapValidators";
 import { handoffCitationValidator } from "./lib/handoffPacketValidators";
+import { messageRequestsTable } from "./lib/messageRequestsTable";
 import { operatorPresenceFields } from "./lib/operatorPresenceValidators";
 import { proactiveTriggersValidator } from "./lib/proactiveTriggerValidators";
 import { membershipFields } from "./lib/rbac";
@@ -18,9 +19,9 @@ import {
 	embeddingConfigValidator,
 	lastMessageValidator,
 	pluginServiceValidator,
-	providerFailureValidator,
 	vapiSettingsValidator,
 } from "./lib/validators";
+import { voiceTables } from "./lib/voiceTables";
 import { webhookEventValidator } from "./lib/webhookEvents";
 import { widgetThemingValidator } from "./lib/widgetThemingValidators";
 export default defineSchema({
@@ -229,19 +230,8 @@ export default defineSchema({
 		.index("by_key", ["key"])
 		.index("by_window_start", ["windowStart"]),
 
-	messageRequests: defineTable({
-		threadId: v.string(),
-		key: v.string(),
-		contactSessionId: v.id("contactSessions"),
-		status: v.union(
-			v.literal("pending"),
-			v.literal("completed"),
-			v.literal("failed"),
-		),
-		claimedAt: v.number(),
-		promptOrder: v.optional(v.number()),
-		failure: v.optional(providerFailureValidator),
-	}).index("by_thread_and_key", ["threadId", "key"]),
+	...messageRequestsTable,
+	...voiceTables,
 	widgetChallenges: defineTable({
 		organizationId: v.string(),
 		token: v.string(),

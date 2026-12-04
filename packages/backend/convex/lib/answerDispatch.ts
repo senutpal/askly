@@ -9,7 +9,7 @@ import {
 	extractCitationsFromMessages,
 	finalizeGroundedAnswer,
 } from "./answerCitations";
-import { detectLanguage } from "./languageDetection";
+import { type AnswerLanguage, detectLanguage } from "./languageDetection";
 import type { PedagogyMode } from "./pedagogy";
 import {
 	type RuleCardAnswerConversation,
@@ -30,6 +30,7 @@ export async function dispatchAnswer(
 		conversation: RuleCardAnswerConversation;
 		prompt: string;
 		promptMessageId: string;
+		language?: AnswerLanguage;
 		pedagogy?: PedagogyMode | null;
 	},
 ): Promise<DispatchedAnswer> {
@@ -54,7 +55,7 @@ export async function dispatchAnswer(
 			(await createSupportAgent(
 				ctx,
 				conversation.organizationId,
-				detectLanguage(prompt).language,
+				params.language ?? detectLanguage(prompt).language,
 				params.pedagogy ?? null,
 			));
 		const result = await agent.generateText(
