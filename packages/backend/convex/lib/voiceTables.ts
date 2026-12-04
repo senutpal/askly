@@ -29,6 +29,7 @@ export const voiceTables = {
 		chunkCount: v.number(),
 		nextChunk: v.number(),
 		mergedMessages: v.number(),
+		materializedChunks: v.optional(v.array(v.number())),
 		status: v.union(
 			v.literal("merging"),
 			v.literal("merged"),

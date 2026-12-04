@@ -15,6 +15,7 @@ import {
 	type RuleCardAnswerConversation,
 	tryRuleCardAnswer,
 } from "./ruleCardAnswer";
+import { untrustedVoiceContextMessage } from "./untrustedVoiceContext";
 
 type SupportAgent = Awaited<ReturnType<typeof createSupportAgent>>;
 
@@ -67,6 +68,17 @@ export async function dispatchAnswer(
 					escalateConversationTool: escalateConversation,
 					resolveConversationTool: resolveConversation,
 					searchTool: search,
+				},
+			},
+			{
+				contextHandler: async (actionCtx, contextArgs) => {
+					const untrustedVoice = await untrustedVoiceContextMessage(
+						actionCtx,
+						conversation.threadId,
+					);
+					return untrustedVoice
+						? [untrustedVoice, ...contextArgs.allMessages]
+						: contextArgs.allMessages;
 				},
 			},
 		);
