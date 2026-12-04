@@ -56,7 +56,7 @@ export const escalate = internalMutation({
 			data: conversationEventData(conversation, "escalated"),
 		});
 
-		await ctx.runMutation(internal.system.handoffPackets.generate, {
+		await ctx.scheduler.runAfter(0, internal.system.handoffPackets.generate, {
 			threadId: args.threadId,
 		});
 

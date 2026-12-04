@@ -1,5 +1,7 @@
+import { paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
 import { internalQuery } from "../_generated/server";
+import { paginationResultValidator } from "../lib/validatorsPagination";
 import { findVoiceMerge, requireContactSession } from "../lib/voiceMergeStore";
 
 export const getMergeStatus = internalQuery({
@@ -44,38 +46,46 @@ export const getMergeStatus = internalQuery({
 	},
 });
 
-export const getVoiceTranscripts = internalQuery({
-	args: { threadId: v.string() },
-	returns: v.array(
+const voiceTranscriptRecordValidator = v.object({
+	callId: v.string(),
+	language: v.string(),
+	transcriptHash: v.string(),
+	trust: v.literal("untrusted_voice"),
+	source: v.literal("voice"),
+	createdAt: v.number(),
+	entries: v.array(
 		v.object({
-			callId: v.string(),
-			language: v.string(),
-			transcriptHash: v.string(),
-			trust: v.literal("untrusted_voice"),
-			source: v.literal("voice"),
-			createdAt: v.number(),
-			entries: v.array(
-				v.object({
-					role: v.union(v.literal("user"), v.literal("assistant")),
-					text: v.string(),
-					startTurn: v.boolean(),
-				}),
-			),
+			role: v.union(v.literal("user"), v.literal("assistant")),
+			text: v.string(),
+			startTurn: v.boolean(),
 		}),
 	),
+});
+
+export const getVoiceTranscripts = internalQuery({
+	args: {
+		threadId: v.string(),
+		paginationOpts: paginationOptsValidator,
+	},
+	returns: paginationResultValidator(voiceTranscriptRecordValidator),
 	handler: async (ctx, args) => {
-		const rows = await ctx.db
+		const result = await ctx.db
 			.query("voiceTranscripts")
 			.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId))
-			.collect();
-		return rows.map((row) => ({
-			callId: row.callId,
-			language: row.language,
-			transcriptHash: row.transcriptHash,
-			trust: row.trust,
-			source: row.source,
-			createdAt: row.createdAt,
-			entries: row.entries,
-		}));
+			.order("desc")
+			.paginate(args.paginationOpts);
+		return {
+			page: result.page.map((row) => ({
+				callId: row.callId,
+				language: row.language,
+				transcriptHash: row.transcriptHash,
+				trust: row.trust,
+				source: row.source,
+				createdAt: row.createdAt,
+				entries: row.entries,
+			})),
+			isDone: result.isDone,
+			continueCursor: result.continueCursor,
+		};
 	},
 });
