@@ -253,6 +253,7 @@ export const restore = authedMutation({
 		if (!source) throw appError(ErrorCodes.NOT_FOUND, "version not found");
 		const latest = versions.at(-1);
 		const restoredContent = versionContent(source);
+		if (restoredContent.department !== card.department) requireAdmin(ctx);
 		if (
 			latest &&
 			latest.status !== "archived" &&

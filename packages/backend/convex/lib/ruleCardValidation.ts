@@ -121,12 +121,11 @@ export function assertValidMatching(
 			badRequest("matching.keywordsAll entries require at least one token");
 		}
 	}
-	const inclusions = new Set(
-		[...phrases, ...keywordsAll].flatMap((value) => tokenize(value)),
-	);
+	const inclusions = new Set(keywordsAll.flatMap((value) => tokenize(value)));
 	for (const keyword of keywordsNone) {
 		const keywordTokens = tokenize(keyword);
 		if (
+			phrases.length === 0 &&
 			keywordTokens.length > 0 &&
 			keywordTokens.every((token) => inclusions.has(token))
 		) {
