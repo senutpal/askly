@@ -46,11 +46,14 @@ export const mergeSnapshotChunks = async (
 ): Promise<VoiceMergeResult | null> => {
 	let snapshot: VoiceSnapshot | null;
 	try {
-		snapshot = await ctx.runQuery(internal.system.voiceMerge.getMergeChunks, {
-			contactSessionId: args.contactSessionId,
-			callId: args.callId,
-			callTicket: args.callTicket,
-		});
+		snapshot = await ctx.runQuery(
+			internal.system.voiceMergeSnapshot.getMergeChunks,
+			{
+				contactSessionId: args.contactSessionId,
+				callId: args.callId,
+				callTicket: args.callTicket,
+			},
+		);
 	} catch {
 		return await releaseAndFail(
 			release,

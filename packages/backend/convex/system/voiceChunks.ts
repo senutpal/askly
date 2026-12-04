@@ -146,19 +146,6 @@ export const finishMerge = internalMutation({
 			return { status: "stale" as const };
 		}
 
-		const conversation = await ctx.db.get(merge.conversationId);
-		if (
-			!conversation ||
-			conversation.contactSessionId !== session._id ||
-			conversation.organizationId !== session.organizationId ||
-			conversation.status === "resolved"
-		) {
-			if (merge.status !== "merged") {
-				await markVoiceMergeUnavailable(ctx, merge._id, "target_unavailable");
-			}
-			return { status: "target_unavailable" as const };
-		}
-
 		if (merge.status === "merged") {
 			await ctx.db.delete(lock._id);
 			return {
@@ -167,6 +154,21 @@ export const finishMerge = internalMutation({
 				threadId: merge.threadId,
 				mergedMessages: merge.mergedMessages,
 			};
+		}
+
+		if (merge.status === "target_unavailable") {
+			return { status: "target_unavailable" as const };
+		}
+
+		const conversation = await ctx.db.get(merge.conversationId);
+		if (
+			!conversation ||
+			conversation.contactSessionId !== session._id ||
+			conversation.organizationId !== session.organizationId ||
+			conversation.status === "resolved"
+		) {
+			await markVoiceMergeUnavailable(ctx, merge._id, "target_unavailable");
+			return { status: "target_unavailable" as const };
 		}
 
 		if (merge.nextChunk < merge.chunkCount || !allMaterialized(merge)) {
@@ -213,7 +215,7 @@ export const finishMerge = internalMutation({
 		await ctx.db.delete(lock._id);
 
 		if (conversation.status === "escalated") {
-			await ctx.runMutation(internal.system.handoffPackets.generate, {
+			await ctx.scheduler.runAfter(0, internal.system.handoffPackets.generate, {
 				threadId: conversation.threadId,
 			});
 		}

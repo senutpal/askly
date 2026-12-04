@@ -148,6 +148,12 @@ export const materializeVoiceChunk = internalMutation({
 });
 
 const progressValidator = v.object({
+	status: v.union(
+		v.literal("merging"),
+		v.literal("merged"),
+		v.literal("target_unavailable"),
+	),
+	failureReason: v.optional(v.string()),
 	nextChunk: v.number(),
 	chunkCount: v.number(),
 	materializedChunks: v.number(),
@@ -172,6 +178,8 @@ export const getMaterializationProgress = internalQuery({
 			return null;
 		}
 		return {
+			status: merge.status,
+			...(merge.failureReason ? { failureReason: merge.failureReason } : {}),
 			nextChunk: merge.nextChunk,
 			chunkCount: merge.chunkCount,
 			materializedChunks: materializedCount(merge),

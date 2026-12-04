@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { internalMutation } from "../_generated/server";
 import { supportAgent } from "./ai/agents/supportAgent";
+import { eraseVoiceConversationBatch } from "./voiceErasure";
 
 const DEFAULT_BATCH = 100;
 
@@ -49,6 +50,15 @@ export const cleanupRetention = internalMutation({
 			for (const conversation of conversations) {
 				if (conversation._creationTime >= cutoff) continue;
 
+				const voice = await eraseVoiceConversationBatch(ctx, conversation._id);
+				if (!voice.done) {
+					await ctx.scheduler.runAfter(
+						0,
+						internal.system.voiceErasure.eraseVoiceConversation,
+						{ conversationId: conversation._id },
+					);
+				}
+
 				const handoffs = await ctx.db
 					.query("handoffPackets")
 					.withIndex("by_conversation_id", (q) =>
@@ -89,6 +99,11 @@ export const cleanupRetention = internalMutation({
 						)
 						.first();
 					if (!remaining) {
+						await ctx.scheduler.runAfter(
+							0,
+							internal.system.voiceErasure.eraseVoiceSession,
+							{ contactSessionId: session._id },
+						);
 						await ctx.db.delete(session._id);
 					}
 				}

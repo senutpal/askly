@@ -1,9 +1,13 @@
 import { type Infer, v } from "convex/values";
 import { internal } from "../_generated/api";
-import { internalMutation, internalQuery } from "../_generated/server";
+import { internalMutation } from "../_generated/server";
 import { answerLanguageValidator } from "../lib/languageDetection";
 import { resolveVoiceCallTicket } from "../lib/voiceCallTicket";
-import { findVoiceMerge, requireContactSession } from "../lib/voiceMergeStore";
+import {
+	findVoiceMerge,
+	markVoiceMergeUnavailable,
+	requireContactSession,
+} from "../lib/voiceMergeStore";
 import {
 	MAX_MERGE_CHUNKS,
 	VOICE_LOCK_KEY,
@@ -38,12 +42,6 @@ const beginResultValidator = v.union(
 	v.object({ status: v.literal("ticket_invalid") }),
 	v.object({ status: v.literal("snapshot_required") }),
 );
-
-const mergeChunkValidator = v.object({
-	chunkIndex: v.number(),
-	chunkHash: v.string(),
-	entries: v.array(voiceTranscriptEntryValidator),
-});
 
 type BeginResult = Infer<typeof beginResultValidator>;
 
@@ -131,12 +129,18 @@ export const beginMerge = internalMutation({
 			}
 			const conversation = await ctx.db.get(existing.conversationId);
 			if (!conversation || conversation.status === "resolved") {
+				await markVoiceMergeUnavailable(
+					ctx,
+					existing._id,
+					"target_unavailable",
+				);
 				return { status: "target_unavailable" as const };
 			}
 			if (
 				existing.chunkCount !== existing.chunkHashes.length ||
 				existing.chunkCount > MAX_MERGE_CHUNKS
 			) {
+				await markVoiceMergeUnavailable(ctx, existing._id, "snapshot_invalid");
 				return { status: "target_unavailable" as const };
 			}
 			await ctx.db.patch(existing._id, {
@@ -244,51 +248,6 @@ export const beginMerge = internalMutation({
 			nextChunk: 0,
 			mergedMessages: 0,
 			chunkCount: chunks.length,
-		};
-	},
-});
-
-export const getMergeChunks = internalQuery({
-	args: {
-		contactSessionId: v.id("contactSessions"),
-		callId: v.string(),
-		callTicket: v.string(),
-	},
-	returns: v.union(
-		v.object({
-			chunkCount: v.number(),
-			language: answerLanguageValidator,
-			chunks: v.array(mergeChunkValidator),
-		}),
-		v.null(),
-	),
-	handler: async (ctx, args) => {
-		const session = await requireContactSession(ctx, args.contactSessionId);
-		const merge = await findVoiceMerge(ctx, args.contactSessionId, args.callId);
-		if (
-			!merge ||
-			merge.organizationId !== session.organizationId ||
-			merge.callTicket !== args.callTicket
-		) {
-			return null;
-		}
-		if (merge.chunkCount > MAX_MERGE_CHUNKS) return null;
-		const rows = await ctx.db
-			.query("voiceMergeChunks")
-			.withIndex("by_merge_id_and_chunk_index", (q) =>
-				q.eq("mergeId", merge._id),
-			)
-			.order("asc")
-			.take(MAX_MERGE_CHUNKS + 1);
-		if (rows.length !== merge.chunkCount) return null;
-		return {
-			chunkCount: merge.chunkCount,
-			language: merge.language,
-			chunks: rows.map((row) => ({
-				chunkIndex: row.chunkIndex,
-				chunkHash: row.chunkHash,
-				entries: row.entries,
-			})),
 		};
 	},
 });
