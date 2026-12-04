@@ -29,7 +29,12 @@ export const voiceTables = {
 		chunkCount: v.number(),
 		nextChunk: v.number(),
 		mergedMessages: v.number(),
-		status: v.union(v.literal("merging"), v.literal("merged")),
+		status: v.union(
+			v.literal("merging"),
+			v.literal("merged"),
+			v.literal("target_unavailable"),
+		),
+		failureReason: v.optional(v.string()),
 		claimToken: v.string(),
 		heartbeatAt: v.number(),
 		createdAt: v.number(),
@@ -44,4 +49,21 @@ export const voiceTables = {
 		chunkHash: v.string(),
 		entries: v.array(voiceTranscriptEntryValidator),
 	}).index("by_merge_id_and_chunk_index", ["mergeId", "chunkIndex"]),
+	voiceTranscripts: defineTable({
+		conversationId: v.id("conversations"),
+		threadId: v.string(),
+		organizationId: v.string(),
+		contactSessionId: v.id("contactSessions"),
+		callId: v.string(),
+		mergeId: v.id("voiceMerges"),
+		language: answerLanguageValidator,
+		transcriptHash: v.string(),
+		entries: v.array(voiceTranscriptEntryValidator),
+		trust: v.literal("untrusted_voice"),
+		source: v.literal("voice"),
+		createdAt: v.number(),
+	})
+		.index("by_conversation_id", ["conversationId"])
+		.index("by_thread_id", ["threadId"])
+		.index("by_merge_id", ["mergeId"]),
 };

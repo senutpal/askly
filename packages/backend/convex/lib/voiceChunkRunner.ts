@@ -1,8 +1,22 @@
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { ActionCtx } from "../_generated/server";
+import type { AnswerLanguage } from "./languageDetection";
 import { failedVoiceMerge, type VoiceMergeResult } from "./voiceMergeResult";
-import { MAX_CHUNKS_PER_RUN } from "./voiceTranscript";
+import {
+	MAX_CHUNKS_PER_RUN,
+	type VoiceTranscriptEntry,
+} from "./voiceTranscript";
+
+type VoiceSnapshot = {
+	chunkCount: number;
+	language: AnswerLanguage;
+	chunks: {
+		chunkIndex: number;
+		chunkHash: string;
+		entries: VoiceTranscriptEntry[];
+	}[];
+};
 
 type SnapshotArgs = {
 	contactSessionId: Id<"contactSessions">;
@@ -30,14 +44,20 @@ export const mergeSnapshotChunks = async (
 	claimToken: string,
 	release: () => Promise<void>,
 ): Promise<VoiceMergeResult | null> => {
-	const snapshot = await ctx.runQuery(
-		internal.system.voiceMerge.getMergeChunks,
-		{
+	let snapshot: VoiceSnapshot | null;
+	try {
+		snapshot = await ctx.runQuery(internal.system.voiceMerge.getMergeChunks, {
 			contactSessionId: args.contactSessionId,
 			callId: args.callId,
 			callTicket: args.callTicket,
-		},
-	);
+		});
+	} catch {
+		return await releaseAndFail(
+			release,
+			"Voice transcript snapshot is temporarily unavailable.",
+			true,
+		);
+	}
 	if (
 		!snapshot ||
 		snapshot.chunkCount !== begin.chunkCount ||
@@ -45,8 +65,8 @@ export const mergeSnapshotChunks = async (
 	) {
 		return await releaseAndFail(
 			release,
-			"Voice transcript snapshot is temporarily unavailable.",
-			true,
+			"Voice transcript snapshot is inconsistent.",
+			false,
 		);
 	}
 
@@ -58,6 +78,7 @@ export const mergeSnapshotChunks = async (
 			return await releaseAndFail(
 				release,
 				"Voice transcript snapshot is inconsistent.",
+				false,
 			);
 		}
 		const merged = await ctx.runMutation(
@@ -81,12 +102,14 @@ export const mergeSnapshotChunks = async (
 			return await releaseAndFail(
 				release,
 				"Voice transcript snapshot is inconsistent.",
+				false,
 			);
 		}
 		if (merged.status === "target_unavailable") {
 			return await releaseAndFail(
 				release,
 				"The conversation is no longer available for this call.",
+				false,
 			);
 		}
 		nextChunk = merged.nextChunk;

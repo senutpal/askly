@@ -62,26 +62,6 @@ export const beginMerge = internalMutation({
 	returns: beginResultValidator,
 	handler: async (ctx, args): Promise<BeginResult> => {
 		const session = await requireContactSession(ctx, args.contactSessionId);
-		const ticket = await resolveVoiceCallTicket(ctx, {
-			ticket: args.callTicket,
-			contactSessionId: session._id,
-		});
-		if (!ticket) {
-			return { status: "ticket_invalid" as const };
-		}
-		if (ticket.callId !== undefined && ticket.callId !== args.callId) {
-			return { status: "ticket_invalid" as const };
-		}
-		if (
-			ticket.conversationId &&
-			args.conversationId &&
-			ticket.conversationId !== args.conversationId
-		) {
-			return { status: "conversation_mismatch" as const };
-		}
-		if (ticket.callId === undefined) {
-			await ctx.db.patch(ticket._id, { callId: args.callId });
-		}
 
 		const threadId = voiceLockThreadId(args.contactSessionId, args.callId);
 		const lock = await requirePendingMessageRequest(
@@ -98,6 +78,27 @@ export const beginMerge = internalMutation({
 			args.contactSessionId,
 			args.callId,
 		);
+
+		const ticket = await resolveVoiceCallTicket(
+			ctx,
+			{ ticket: args.callTicket, contactSessionId: session._id },
+			{ allowExpired: existing !== null },
+		);
+		if (
+			ticket &&
+			ticket.callId !== undefined &&
+			ticket.callId !== args.callId
+		) {
+			return { status: "ticket_invalid" as const };
+		}
+		if (
+			ticket?.conversationId &&
+			args.conversationId &&
+			ticket.conversationId !== args.conversationId
+		) {
+			return { status: "conversation_mismatch" as const };
+		}
+
 		if (existing) {
 			if (
 				existing.organizationId !== session.organizationId ||
@@ -106,7 +107,7 @@ export const beginMerge = internalMutation({
 				return { status: "ticket_invalid" as const };
 			}
 			if (
-				ticket.conversationId &&
+				ticket?.conversationId &&
 				ticket.conversationId !== existing.conversationId
 			) {
 				return { status: "conversation_mismatch" as const };
@@ -149,6 +150,13 @@ export const beginMerge = internalMutation({
 				mergedMessages: existing.mergedMessages,
 				chunkCount: existing.chunkCount,
 			};
+		}
+
+		if (!ticket) {
+			return { status: "ticket_invalid" as const };
+		}
+		if (ticket.callId === undefined) {
+			await ctx.db.patch(ticket._id, { callId: args.callId });
 		}
 
 		const chunks = args.chunks;

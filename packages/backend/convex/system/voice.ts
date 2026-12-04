@@ -12,7 +12,11 @@ export const getMergeStatus = internalQuery({
 		v.object({
 			conversationId: v.id("conversations"),
 			threadId: v.string(),
-			status: v.union(v.literal("merging"), v.literal("merged")),
+			status: v.union(
+				v.literal("merging"),
+				v.literal("merged"),
+				v.literal("target_unavailable"),
+			),
 			nextChunk: v.number(),
 			chunkCount: v.number(),
 			mergedMessages: v.number(),
@@ -37,5 +41,41 @@ export const getMergeStatus = internalQuery({
 			chunkCount: merge.chunkCount,
 			mergedMessages: merge.mergedMessages,
 		};
+	},
+});
+
+export const getVoiceTranscripts = internalQuery({
+	args: { threadId: v.string() },
+	returns: v.array(
+		v.object({
+			callId: v.string(),
+			language: v.string(),
+			transcriptHash: v.string(),
+			trust: v.literal("untrusted_voice"),
+			source: v.literal("voice"),
+			createdAt: v.number(),
+			entries: v.array(
+				v.object({
+					role: v.union(v.literal("user"), v.literal("assistant")),
+					text: v.string(),
+					startTurn: v.boolean(),
+				}),
+			),
+		}),
+	),
+	handler: async (ctx, args) => {
+		const rows = await ctx.db
+			.query("voiceTranscripts")
+			.withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId))
+			.collect();
+		return rows.map((row) => ({
+			callId: row.callId,
+			language: row.language,
+			transcriptHash: row.transcriptHash,
+			trust: row.trust,
+			source: row.source,
+			createdAt: row.createdAt,
+			entries: row.entries,
+		}));
 	},
 });
