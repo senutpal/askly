@@ -11,6 +11,11 @@ export type RateLimitRule = {
 export const RATE_LIMITS = {
 	messagePerSession: { limit: 20, windowMs: 60_000 },
 	messagePerOrganization: { limit: 600, windowMs: 60_000 },
+	voiceMergePerSession: { limit: 60, windowMs: 60_000 },
+	voiceMergePerOrganization: { limit: 600, windowMs: 60_000 },
+	voiceTicketPerSession: { limit: 10, windowMs: 60_000 },
+	voiceTicketPerOrganization: { limit: 180, windowMs: 60_000 },
+	voiceInvalidPerSession: { limit: 10, windowMs: 60_000 },
 	contactSessionPerOrganization: { limit: 300, windowMs: 60_000 },
 	orgValidation: { limit: 20, windowMs: 60_000 },
 	conversationPerSession: { limit: 10, windowMs: 60_000 },

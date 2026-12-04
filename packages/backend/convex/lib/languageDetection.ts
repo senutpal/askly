@@ -1,3 +1,5 @@
+import { v } from "convex/values";
+
 export const SUPPORTED_LANGUAGE_CODES = [
 	"en",
 	"hi",
@@ -15,6 +17,21 @@ export const SUPPORTED_LANGUAGE_CODES = [
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGE_CODES)[number];
 
 export type AnswerLanguage = SupportedLanguage | "hinglish";
+
+export const answerLanguageValidator = v.union(
+	v.literal("en"),
+	v.literal("hi"),
+	v.literal("ta"),
+	v.literal("te"),
+	v.literal("mr"),
+	v.literal("bn"),
+	v.literal("gu"),
+	v.literal("kn"),
+	v.literal("ml"),
+	v.literal("pa"),
+	v.literal("or"),
+	v.literal("hinglish"),
+);
 
 export interface LanguageDetection {
 	language: AnswerLanguage;

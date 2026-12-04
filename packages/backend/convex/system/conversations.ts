@@ -1,10 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { internal } from "../_generated/api";
-import {
-	internalMutation,
-	internalQuery,
-	type MutationCtx,
-} from "../_generated/server";
+import type { Doc } from "../_generated/dataModel";
+import { internalMutation, internalQuery } from "../_generated/server";
 import { adjustConversationStats } from "../lib/conversationStats";
 import { ErrorCodes } from "../lib/errors";
 import { uniqueDoc } from "../lib/uniqueDoc";
@@ -12,7 +9,6 @@ import {
 	conversationDocValidator,
 	lastMessageRoleValidator,
 	lastMessageValidator,
-	providerFailureValidator,
 } from "../lib/validators";
 import { emitWebhookEvent } from "../lib/webhookEvents";
 export const escalate = internalMutation({
@@ -149,16 +145,8 @@ export const getByThreadId = internalQuery({
 	},
 });
 
-const MESSAGE_REQUEST_STALE_MS = 60_000;
-
 const conversationEventData = (
-	conversation: {
-		_id: string;
-		threadId: string;
-		organizationId: string;
-		contactSessionId: string;
-		status: string;
-	},
+	conversation: Doc<"conversations">,
 	status: string,
 ) => ({
 	conversationId: conversation._id,
@@ -166,120 +154,6 @@ const conversationEventData = (
 	organizationId: conversation.organizationId,
 	contactSessionId: conversation.contactSessionId,
 	status,
-});
-
-const findMessageRequest = async (
-	ctx: MutationCtx,
-	threadId: string,
-	key: string,
-) =>
-	await uniqueDoc(
-		ctx.db
-			.query("messageRequests")
-			.withIndex("by_thread_and_key", (q) =>
-				q.eq("threadId", threadId).eq("key", key),
-			),
-	);
-
-export const claimMessageRequest = internalMutation({
-	args: {
-		threadId: v.string(),
-		key: v.string(),
-		contactSessionId: v.id("contactSessions"),
-	},
-	returns: v.union(
-		v.object({ status: v.literal("duplicate") }),
-		v.object({
-			status: v.literal("claimed"),
-			staleOrder: v.optional(v.number()),
-		}),
-	),
-	handler: async (ctx, args) => {
-		const existing = await findMessageRequest(ctx, args.threadId, args.key);
-
-		if (existing) {
-			if (existing.contactSessionId !== args.contactSessionId) {
-				throw new ConvexError({
-					code: ErrorCodes.FORBIDDEN,
-					message: "Idempotency key belongs to another session",
-				});
-			}
-			const stale = Date.now() - existing.claimedAt >= MESSAGE_REQUEST_STALE_MS;
-			if (
-				existing.status === "completed" ||
-				(existing.status === "pending" && !stale)
-			) {
-				return { status: "duplicate" as const };
-			}
-			const staleOrder = stale ? existing.promptOrder : undefined;
-			await ctx.db.patch(existing._id, {
-				status: "pending",
-				claimedAt: Date.now(),
-				promptOrder: undefined,
-				failure: undefined,
-			});
-			return {
-				status: "claimed" as const,
-				...(staleOrder === undefined ? {} : { staleOrder }),
-			};
-		}
-
-		await ctx.db.insert("messageRequests", {
-			threadId: args.threadId,
-			key: args.key,
-			contactSessionId: args.contactSessionId,
-			status: "pending",
-			claimedAt: Date.now(),
-		});
-		return { status: "claimed" as const };
-	},
-});
-
-export const attachMessageRequestOrder = internalMutation({
-	args: { threadId: v.string(), key: v.string(), order: v.number() },
-	returns: v.null(),
-	handler: async (ctx, args) => {
-		const request = await findMessageRequest(ctx, args.threadId, args.key);
-		if (request?.status === "pending") {
-			await ctx.db.patch(request._id, { promptOrder: args.order });
-		}
-		return null;
-	},
-});
-
-export const completeMessageRequest = internalMutation({
-	args: { threadId: v.string(), key: v.string() },
-	returns: v.null(),
-	handler: async (ctx, args) => {
-		const request = await findMessageRequest(ctx, args.threadId, args.key);
-		if (request?.status === "pending") {
-			await ctx.db.patch(request._id, {
-				status: "completed",
-				failure: undefined,
-			});
-		}
-		return null;
-	},
-});
-
-export const failMessageRequest = internalMutation({
-	args: {
-		threadId: v.string(),
-		key: v.string(),
-		failure: providerFailureValidator,
-	},
-	returns: v.null(),
-	handler: async (ctx, args) => {
-		const request = await findMessageRequest(ctx, args.threadId, args.key);
-		if (request?.status === "pending") {
-			await ctx.db.patch(request._id, {
-				status: "failed",
-				promptOrder: undefined,
-				failure: args.failure,
-			});
-		}
-		return null;
-	},
 });
 
 export const restoreLastMessage = internalMutation({

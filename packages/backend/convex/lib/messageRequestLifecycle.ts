@@ -6,13 +6,15 @@ export const recordFailure = async (
 	ctx: ActionCtx,
 	threadId: string,
 	idempotencyKey: string | undefined,
+	claimToken: string | undefined,
 	error: unknown,
 ) => {
-	if (!idempotencyKey) return;
+	if (!idempotencyKey || !claimToken) return;
 	try {
-		await ctx.runMutation(internal.system.conversations.failMessageRequest, {
+		await ctx.runMutation(internal.system.messageRequests.failMessageRequest, {
 			threadId,
 			key: idempotencyKey,
+			claimToken,
 			failure: providerFailure(error),
 		});
 	} catch (cleanupError) {
@@ -24,12 +26,13 @@ export const markComplete = async (
 	ctx: ActionCtx,
 	threadId: string,
 	idempotencyKey: string | undefined,
+	claimToken: string | undefined,
 ) => {
-	if (!idempotencyKey) return;
+	if (!idempotencyKey || !claimToken) return;
 	try {
 		await ctx.runMutation(
-			internal.system.conversations.completeMessageRequest,
-			{ threadId, key: idempotencyKey },
+			internal.system.messageRequests.completeMessageRequest,
+			{ threadId, key: idempotencyKey, claimToken },
 		);
 	} catch (error) {
 		console.error("Failed to complete chat request", error);
