@@ -1,0 +1,322 @@
+[
+	{
+		"args": [
+			{
+				"name": "organizationId",
+				"optional": false,
+				"type": "string"
+			}
+		],
+		"kind": "mutation",
+		"path": "challenges.issue"
+	},
+	{
+		"args": [
+			{
+				"name": "name",
+				"optional": false,
+				"type": "string"
+			},
+			{
+				"name": "email",
+				"optional": false,
+				"type": "string"
+			},
+			{
+				"name": "organizationId",
+				"optional": false,
+				"type": "string"
+			},
+			{
+				"name": "challengeToken",
+				"optional": false,
+				"type": "string"
+			},
+			{
+				"name": "metadata",
+				"optional": true,
+				"type": "ContactSessionMetadata"
+			}
+		],
+		"kind": "mutation",
+		"path": "contactSessions.create"
+	},
+	{
+		"args": [
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			}
+		],
+		"kind": "query",
+		"path": "contactSessions.exportData"
+	},
+	{
+		"args": [
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			}
+		],
+		"kind": "mutation",
+		"path": "contactSessions.requestErasure"
+	},
+	{
+		"args": [
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			}
+		],
+		"kind": "mutation",
+		"path": "contactSessions.validate"
+	},
+	{
+		"args": [
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			}
+		],
+		"kind": "mutation",
+		"path": "conversations.create"
+	},
+	{
+		"args": [
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			},
+			{
+				"name": "paginationOpts",
+				"optional": false,
+				"type": "PaginationOptions"
+			}
+		],
+		"kind": "query",
+		"path": "conversations.getMany"
+	},
+	{
+		"args": [
+			{
+				"name": "conversationId",
+				"optional": false,
+				"type": "Id<\"conversations\">"
+			},
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			}
+		],
+		"kind": "query",
+		"path": "conversations.getOne"
+	},
+	{
+		"args": [
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			},
+			{
+				"name": "conversationId",
+				"optional": false,
+				"type": "Id<\"conversations\">"
+			}
+		],
+		"kind": "query",
+		"path": "csat.getForConversation"
+	},
+	{
+		"args": [
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			},
+			{
+				"name": "conversationId",
+				"optional": false,
+				"type": "Id<\"conversations\">"
+			},
+			{
+				"name": "answerId",
+				"optional": false,
+				"type": "string"
+			},
+			{
+				"name": "value",
+				"optional": false,
+				"type": "\"up\" | \"down\""
+			}
+		],
+		"kind": "mutation",
+		"path": "csat.rateAnswer"
+	},
+	{
+		"args": [
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			},
+			{
+				"name": "conversationId",
+				"optional": false,
+				"type": "Id<\"conversations\">"
+			},
+			{
+				"name": "value",
+				"optional": false,
+				"type": "1 | 2 | 3 | 4 | 5"
+			}
+		],
+		"kind": "mutation",
+		"path": "csat.rateHandoff"
+	},
+	{
+		"args": [
+			{
+				"name": "organizationId",
+				"optional": false,
+				"type": "string"
+			},
+			{
+				"name": "entryId",
+				"optional": false,
+				"type": "string"
+			}
+		],
+		"kind": "query",
+		"path": "helpCenter.getDocument"
+	},
+	{
+		"args": [
+			{
+				"name": "organizationId",
+				"optional": false,
+				"type": "string"
+			},
+			{
+				"name": "limit",
+				"optional": true,
+				"type": "number"
+			}
+		],
+		"kind": "query",
+		"path": "helpCenter.listDocuments"
+	},
+	{
+		"args": [
+			{
+				"name": "organizationId",
+				"optional": false,
+				"type": "string"
+			}
+		],
+		"kind": "query",
+		"path": "helpCenter.organizationStatus"
+	},
+	{
+		"args": [
+			{
+				"name": "prompt",
+				"optional": false,
+				"type": "string"
+			},
+			{
+				"name": "threadId",
+				"optional": false,
+				"type": "string"
+			},
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			},
+			{
+				"name": "idempotencyKey",
+				"optional": true,
+				"type": "string"
+			},
+			{
+				"name": "pedagogy",
+				"optional": true,
+				"type": "\"simpler\" | \"steps\" | \"define\""
+			}
+		],
+		"kind": "action",
+		"path": "messages.create"
+	},
+	{
+		"args": [
+			{
+				"name": "threadId",
+				"optional": false,
+				"type": "string"
+			},
+			{
+				"name": "paginationOpts",
+				"optional": false,
+				"type": "PaginationOptions"
+			},
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			}
+		],
+		"kind": "query",
+		"path": "messages.getMany"
+	},
+	{
+		"args": [
+			{
+				"name": "organizationId",
+				"optional": false,
+				"type": "string"
+			}
+		],
+		"kind": "query",
+		"path": "operatorAvailability.get"
+	},
+	{
+		"args": [
+			{
+				"name": "organizationId",
+				"optional": false,
+				"type": "string"
+			}
+		],
+		"kind": "action",
+		"path": "organizations.validate"
+	},
+	{
+		"args": [
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			}
+		],
+		"kind": "action",
+		"path": "secrets.getVapiSecrets"
+	},
+	{
+		"args": [
+			{
+				"name": "organizationId",
+				"optional": false,
+				"type": "string"
+			}
+		],
+		"kind": "query",
+		"path": "widgetSettings.getByOrganizationId"
+	}
+]

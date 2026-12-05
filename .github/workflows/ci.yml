@@ -50,6 +50,9 @@ jobs:
       - name: Comments
         run: pnpm check:comments
 
+      - name: API reference
+        run: pnpm check:api-reference
+
       - name: Eval gate
         run: pnpm check:evals
 
