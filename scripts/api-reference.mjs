@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
 
@@ -152,6 +152,7 @@ const checkReferences = (endpoints) => {
 	const pattern = /\bapi\.public\.([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)/g;
 	const failures = [];
 	for (const file of documentedFiles()) {
+		if (!existsSync(join(root, file))) continue;
 		const contents = readFileSync(join(root, file), "utf8");
 		for (const match of contents.matchAll(pattern)) {
 			const path = `${match[1]}.${match[2]}`;
