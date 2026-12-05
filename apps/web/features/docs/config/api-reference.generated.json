@@ -249,6 +249,11 @@
 				"name": "pedagogy",
 				"optional": true,
 				"type": "\"simpler\" | \"steps\" | \"define\""
+			},
+			{
+				"name": "language",
+				"optional": true,
+				"type": "answerLanguage"
 			}
 		],
 		"kind": "action",
@@ -307,6 +312,90 @@
 		],
 		"kind": "action",
 		"path": "secrets.getVapiSecrets"
+	},
+	{
+		"args": [
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			},
+			{
+				"name": "callId",
+				"optional": false,
+				"type": "string"
+			},
+			{
+				"name": "callTicket",
+				"optional": false,
+				"type": "string"
+			}
+		],
+		"kind": "query",
+		"path": "voice.getVoiceMergeRecovery"
+	},
+	{
+		"args": [
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			},
+			{
+				"name": "conversationId",
+				"optional": true,
+				"type": "Id<\"conversations\">"
+			},
+			{
+				"name": "callId",
+				"optional": false,
+				"type": "string"
+			},
+			{
+				"name": "callTicket",
+				"optional": false,
+				"type": "string"
+			}
+		],
+		"kind": "action",
+		"path": "voice.mergeTranscript"
+	},
+	{
+		"args": [
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			},
+			{
+				"name": "callId",
+				"optional": false,
+				"type": "string"
+			},
+			{
+				"name": "callTicket",
+				"optional": false,
+				"type": "string"
+			}
+		],
+		"kind": "action",
+		"path": "voice.retryVoiceMergeFinish"
+	},
+	{
+		"args": [
+			{
+				"name": "contactSessionId",
+				"optional": false,
+				"type": "Id<\"contactSessions\">"
+			},
+			{
+				"name": "conversationId",
+				"optional": true,
+				"type": "Id<\"conversations\">"
+			}
+		],
+		"kind": "mutation",
+		"path": "voiceTicket.create"
 	},
 	{
 		"args": [

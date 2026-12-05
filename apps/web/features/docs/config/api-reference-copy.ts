@@ -8,6 +8,8 @@ export type ApiModule =
 	| "operatorAvailability"
 	| "organizations"
 	| "secrets"
+	| "voice"
+	| "voiceTicket"
 	| "widgetSettings";
 
 export const apiModuleOrder: ApiModule[] = [
@@ -21,6 +23,8 @@ export const apiModuleOrder: ApiModule[] = [
 	"widgetSettings",
 	"organizations",
 	"secrets",
+	"voice",
+	"voiceTicket",
 ];
 
 export const apiModuleCopy: Record<
@@ -72,6 +76,14 @@ export const apiModuleCopy: Record<
 		description:
 			"Public credentials required by the widget to start a Vapi voice session.",
 	},
+	voice: {
+		title: "Voice transcripts",
+		description: "Merge and recover voice transcripts for a contact session.",
+	},
+	voiceTicket: {
+		title: "Voice call tickets",
+		description: "Create a ticket for a voice call.",
+	},
 	widgetSettings: {
 		title: "Widget settings",
 		description:
@@ -120,4 +132,9 @@ export const apiEndpointCopy: Record<string, string> = {
 		"Validates an organization through the Clerk backend API. Returns a valid flag without exposing secrets.",
 	"secrets.getVapiSecrets":
 		"Returns the organization's public Vapi API key for an active contact session.",
+	"voice.getVoiceMergeRecovery":
+		"Returns the status of a voice transcript merge.",
+	"voice.mergeTranscript": "Starts or resumes a voice transcript merge.",
+	"voice.retryVoiceMergeFinish": "Retries a voice transcript merge.",
+	"voiceTicket.create": "Creates a ticket bound to a voice call session.",
 };

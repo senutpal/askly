@@ -28,6 +28,15 @@ const nextConfig = {
 		"@workspace/backend",
 	],
 
+	experimental: {
+		optimizePackageImports: [
+			"@workspace/ui",
+			"motion",
+			"lucide-react",
+			"date-fns",
+		],
+	},
+
 	headers() {
 		return Promise.resolve([
 			{

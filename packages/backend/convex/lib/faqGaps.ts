@@ -1,6 +1,9 @@
 export const FAQ_GAP_QUESTION_MAX_LENGTH = 500;
 export const FAQ_GAP_SCAN_LIMIT = 200;
 export const FAQ_GAP_TOP_ITEMS = 10;
+export const FAQ_DIGEST_SCRUB_BATCH = 25;
+export const UNANSWERED_CONTRIBUTOR_LIMIT = 50;
+export const UNANSWERED_ERASE_BATCH = 100;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;

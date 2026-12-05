@@ -39,6 +39,16 @@ npx convex run system/migrations:dedupeConversationStats '{}'
 npx convex run system/migrations:dedupeRateLimits '{}'
 ```
 
+## Contributor backfill for `unansweredQuestions`
+
+`system/migrations.ts` also ships the bounded `unansweredQuestions` backfill;
+run it in a loop until `done` is true:
+
+```sh
+npx convex run system/migrations:backfillUnansweredContributors '{}'
+npx convex run system/migrations:backfillUnansweredContributors '{"cursor":"<continueCursor>"}'
+```
+
 For `conversations`, `messageRequests`, and `widgetChallenges`, inspect the
 duplicates in the dashboard and resolve them manually. Those tables hold user
 data, so the dedupe mutations do not delete them automatically.
