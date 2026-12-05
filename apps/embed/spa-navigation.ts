@@ -10,6 +10,7 @@ export const createSpaNavigationHook = (
 	const ownReplaceState = Boolean(
 		Object.getOwnPropertyDescriptor(historyRef, "replaceState"),
 	);
+	let active = true;
 	let title = document.title;
 	const observer = new MutationObserver(() => {
 		if (document.title !== title) {
@@ -30,7 +31,7 @@ export const createSpaNavigationHook = (
 		...args: Parameters<History["pushState"]>
 	) {
 		const result = savedPushState.apply(this, args);
-		onNavigate();
+		if (active) onNavigate();
 		return result;
 	};
 
@@ -39,7 +40,7 @@ export const createSpaNavigationHook = (
 		...args: Parameters<History["replaceState"]>
 	) {
 		const result = savedReplaceState.apply(this, args);
-		onNavigate();
+		if (active) onNavigate();
 		return result;
 	};
 
@@ -47,6 +48,7 @@ export const createSpaNavigationHook = (
 	historyRef.replaceState = patchedReplaceState;
 
 	return () => {
+		active = false;
 		observer.disconnect();
 		if (historyRef.pushState === patchedPushState) {
 			if (ownPushState) historyRef.pushState = savedPushState;
