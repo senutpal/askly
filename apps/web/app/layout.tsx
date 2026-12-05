@@ -1,7 +1,6 @@
 import localFont from "next/font/local";
 import "@workspace/ui/styles/globals.css";
 import "../styles/mobile-optimizations.css";
-import { getLanguageDirection } from "@workspace/shared/config/languages";
 import {
 	POSITIONING_KEYWORDS,
 	POSITIONING_STATEMENT,
@@ -10,7 +9,6 @@ import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
 import { DocumentLocale } from "@/features/i18n/document-locale";
-import { getDocumentLocale } from "@/features/i18n/server";
 
 export const metadata: Metadata = {
 	metadataBase: new URL(PUBLIC_APP_ORIGIN),
@@ -36,18 +34,15 @@ const jetbrainsMono = localFont({
 	display: "swap",
 });
 
-export default async function RootLayout({
+export default function RootLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
-	const locale = await getDocumentLocale();
-	const direction = getLanguageDirection(locale);
-
 	return (
 		<html
-			lang={locale}
-			dir={direction}
+			lang="en"
+			dir="ltr"
 			suppressHydrationWarning
 			className="scroll-smooth"
 		>

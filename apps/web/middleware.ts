@@ -5,13 +5,12 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
 	DEFAULT_LOCALE,
-	DOCUMENT_LOCALE_HEADER,
 	LOCALE_COOKIE,
 	LOCALE_COOKIE_MAX_AGE,
 	LOCALE_HEADER,
 	LOCALE_QUERY_PARAMS,
 } from "@/features/i18n/config";
-import { documentLocale, pathLocale } from "@/features/i18n/document";
+import { pathLocale } from "@/features/i18n/document";
 
 const isPublicRoute = createRouteMatcher([
 	"/",
@@ -84,10 +83,6 @@ const localeNextResponse = (
 ) => {
 	const requestHeaders = new Headers(req.headers);
 	requestHeaders.set(LOCALE_HEADER, locale);
-	requestHeaders.set(
-		DOCUMENT_LOCALE_HEADER,
-		documentLocale(req.nextUrl.pathname),
-	);
 
 	return persistQueryLocale(
 		NextResponse.next({ request: { headers: requestHeaders } }),
