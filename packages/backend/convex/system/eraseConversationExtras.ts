@@ -3,12 +3,20 @@ import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { internalMutation } from "../_generated/server";
+import { UNANSWERED_ERASE_BATCH } from "../lib/faqGaps";
+import {
+	deleteQuestionContributors,
+	matchesContributorTarget,
+	matchesLegacyTarget,
+	recomputeUnansweredAggregate,
+	type UnansweredContributor,
+	writeErasedContributorTombstone,
+} from "../lib/unansweredContributors";
 import { supportAgent } from "./ai/agents/supportAgent";
 import { completeErasureStage, touchErasureJob } from "./erasureJobs";
 
 const HANDOFF_ERASE_BATCH = 16;
 const CSAT_ERASE_BATCH = 16;
-const UNANSWERED_ERASE_BATCH = 100;
 
 interface ExtrasTarget {
 	conversationId: Id<"conversations">;
@@ -70,54 +78,95 @@ const eraseCsatPage = async (ctx: MutationCtx, target: ExtrasTarget) => {
 	return remaining.length === 0;
 };
 
-export const eraseUnansweredRow = async (
-	ctx: MutationCtx,
-	row: Doc<"unansweredQuestions">,
-	target: ExtrasTarget,
-) => {
-	const matchesConversation = row.conversationId === target.conversationId;
-	const matchesThread = row.threadId === target.threadId;
-	if (!matchesConversation && !matchesThread) return;
-
-	await ctx.db.delete(row._id);
-};
-
 export const eraseUnansweredPage = async (
 	ctx: MutationCtx,
 	target: ExtrasTarget,
-): Promise<{ done: boolean; deleted: number }> => {
-	const byConversation = await ctx.db
+): Promise<{ done: boolean; deleted: number; changed: number }> => {
+	await writeErasedContributorTombstone(ctx, target);
+	let deleted = 0;
+	let changed = 0;
+	const affected = new Set<Id<"unansweredQuestions">>();
+
+	const legacyByConversation = await ctx.db
 		.query("unansweredQuestions")
 		.withIndex("by_conversation_id", (q) =>
 			q.eq("conversationId", target.conversationId),
 		)
 		.take(UNANSWERED_ERASE_BATCH);
-	for (const row of byConversation) {
-		await eraseUnansweredRow(ctx, row, target);
-	}
-
-	const byThread = await ctx.db
+	const legacyByThread = await ctx.db
 		.query("unansweredQuestions")
 		.withIndex("by_thread_id", (q) => q.eq("threadId", target.threadId))
 		.take(UNANSWERED_ERASE_BATCH);
-	for (const row of byThread) {
-		await eraseUnansweredRow(ctx, row, target);
+	const legacyRows = new Map<
+		Id<"unansweredQuestions">,
+		Doc<"unansweredQuestions">
+	>();
+	for (const row of [...legacyByConversation, ...legacyByThread]) {
+		if (!matchesLegacyTarget(row, target)) continue;
+		legacyRows.set(row._id, row);
+	}
+	for (const row of legacyRows.values()) {
+		changed += await deleteQuestionContributors(ctx, row._id);
+		await ctx.db.delete(row._id);
+		deleted += 1;
+		affected.delete(row._id);
 	}
 
-	const remainingConversation = await ctx.db
+	const contributorsByConversation = await ctx.db
+		.query("unansweredQuestionContributors")
+		.withIndex("by_conversation_id", (q) =>
+			q.eq("conversationId", target.conversationId),
+		)
+		.take(UNANSWERED_ERASE_BATCH);
+	const contributorsByThread = await ctx.db
+		.query("unansweredQuestionContributors")
+		.withIndex("by_thread_id", (q) => q.eq("threadId", target.threadId))
+		.take(UNANSWERED_ERASE_BATCH);
+	const contributorRows = new Map<string, UnansweredContributor>();
+	for (const row of [...contributorsByConversation, ...contributorsByThread]) {
+		if (!matchesContributorTarget(row, target)) continue;
+		contributorRows.set(row._id, row);
+	}
+	for (const contributor of contributorRows.values()) {
+		const parent = await ctx.db.get(contributor.unansweredQuestionId);
+		await ctx.db.delete(contributor._id);
+		changed += 1;
+		if (!parent) continue;
+		if (legacyRows.has(parent._id)) continue;
+		affected.add(parent._id);
+	}
+
+	for (const questionId of affected) {
+		await recomputeUnansweredAggregate(ctx, questionId);
+	}
+
+	const remainingLegacyConversation = await ctx.db
 		.query("unansweredQuestions")
 		.withIndex("by_conversation_id", (q) =>
 			q.eq("conversationId", target.conversationId),
 		)
 		.take(1);
-	const remainingThread = await ctx.db
+	const remainingLegacyThread = await ctx.db
 		.query("unansweredQuestions")
 		.withIndex("by_thread_id", (q) => q.eq("threadId", target.threadId))
 		.take(1);
-	return {
-		done: remainingConversation.length === 0 && remainingThread.length === 0,
-		deleted: byConversation.length + byThread.length,
-	};
+	const remainingContributorConversation = await ctx.db
+		.query("unansweredQuestionContributors")
+		.withIndex("by_conversation_id", (q) =>
+			q.eq("conversationId", target.conversationId),
+		)
+		.take(1);
+	const remainingContributorThread = await ctx.db
+		.query("unansweredQuestionContributors")
+		.withIndex("by_thread_id", (q) => q.eq("threadId", target.threadId))
+		.take(1);
+
+	const done =
+		remainingLegacyConversation.length === 0 &&
+		remainingLegacyThread.length === 0 &&
+		remainingContributorConversation.length === 0 &&
+		remainingContributorThread.length === 0;
+	return { done, deleted, changed };
 };
 
 export const eraseConversationExtras = internalMutation({
@@ -139,7 +188,10 @@ export const eraseConversationExtras = internalMutation({
 		const handoffDone = await eraseHandoffPage(ctx, target);
 		const csatDone = await eraseCsatPage(ctx, target);
 		const unanswered = await eraseUnansweredPage(ctx, target);
-		const scrubNeeded = args.scrubDigests === true || unanswered.deleted > 0;
+		const scrubNeeded =
+			args.scrubDigests === true ||
+			unanswered.deleted > 0 ||
+			unanswered.changed > 0;
 		const continuation = {
 			conversationId: args.conversationId,
 			threadId: args.threadId,

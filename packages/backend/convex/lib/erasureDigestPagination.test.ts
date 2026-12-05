@@ -152,7 +152,7 @@ it("scrubs an older contributor's digest on an older page past the first batch",
 	expect(olderDigest).toBeNull();
 });
 
-it("documents shared-aggregate older-contributor erasure gap", async () => {
+it("removes an earlier contributor from a shared aggregate and rebuilds digest counts", async () => {
 	const t = convexTest(schema, modules);
 	const Q = "How do I reset my password?";
 	const week = startOfWeek(Date.now());
@@ -219,7 +219,75 @@ it("documents shared-aggregate older-contributor erasure gap", async () => {
 		digests: await ctx.db.query("faqGapDigests").collect(),
 	}));
 	expect(after.rows).toHaveLength(1);
-	expect(after.rows[0].count).toBe(2);
-	expect(after.rows[0].conversationId).toBe(ids.newConv);
-	expect(after.digests[0]?.items[0]?.count).toBe(2);
+	expect(after.rows[0].count).toBe(1);
+	expect(after.digests[0]?.items[0]?.count).toBe(1);
+});
+
+it("keeps per-contributor identity when one visitor contributes twice", async () => {
+	const t = convexTest(schema, modules);
+	const Q = "How do I reset my password?";
+	const week = startOfWeek(Date.now());
+	const ids = await t.run(async (ctx) => {
+		const mkConv = async (threadId: string) => {
+			const contactSessionId = await ctx.db.insert("contactSessions", {
+				name: threadId,
+				email: `${threadId}@example.com`,
+				organizationId: "org_a",
+				expiresAt: Date.now() + 60_000,
+			});
+			return ctx.db.insert("conversations", {
+				threadId,
+				organizationId: "org_a",
+				contactSessionId,
+				status: "unresolved",
+			});
+		};
+		const oldConv = await mkConv("thread_old");
+		const newConv = await mkConv("thread_new");
+		return { oldConv, newConv };
+	});
+
+	for (let i = 0; i < 2; i += 1) {
+		await t.mutation(internal.system.faqGaps.recordUnansweredQuestion, {
+			organizationId: "org_a",
+			question: Q,
+			threadId: "thread_old",
+			conversationId: ids.oldConv,
+		});
+	}
+	await t.mutation(internal.system.faqGaps.recordUnansweredQuestion, {
+		organizationId: "org_a",
+		question: Q,
+		threadId: "thread_new",
+		conversationId: ids.newConv,
+	});
+
+	const contributorsBefore = await t.run((ctx) =>
+		ctx.db.query("unansweredQuestionContributors").collect(),
+	);
+	expect(contributorsBefore).toHaveLength(2);
+	expect(
+		contributorsBefore.find((c) => c.threadId === "thread_old")?.count,
+	).toBe(2);
+
+	await t.run((ctx) =>
+		eraseUnansweredPage(ctx, {
+			conversationId: ids.oldConv,
+			threadId: "thread_old",
+			organizationId: "org_a",
+		}),
+	);
+
+	const after = await t.run(async (ctx) => ({
+		rows: await ctx.db.query("unansweredQuestions").collect(),
+		contributors: await ctx.db
+			.query("unansweredQuestionContributors")
+			.collect(),
+	}));
+	expect(after.rows).toHaveLength(1);
+	expect(after.rows[0].count).toBe(1);
+	expect(after.contributors).toHaveLength(1);
+	expect(after.contributors[0].threadId).toBe("thread_new");
+	expect(after.contributors[0].conversationId).toBe(ids.newConv);
+	expect(week).toBe(after.rows[0].weekStart);
 });
