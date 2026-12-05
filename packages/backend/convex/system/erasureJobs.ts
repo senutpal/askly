@@ -136,6 +136,7 @@ export const retryStaleErasureJobs = internalMutation({
 							threadId: job.threadId,
 							organizationId: job.organizationId,
 							jobId: job._id,
+							scrubDigests: true,
 						},
 					);
 					retried += 1;

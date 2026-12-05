@@ -103,15 +103,18 @@ where the feature stops.
   cap or the byte budget drops older messages, the transcript starts with
   `[...earlier messages omitted]`.
 - `unansweredQuestions` rows are organization-level weekly aggregates keyed by
-  normalized question. Erasure deletes a matching row only when its count is
-  one; otherwise it clears the matching conversation and thread references and
-  keeps the shared count. It cannot subtract one visitor's contribution from an
-  aggregate, so a shared count can still include an erased visitor.
+  normalized question. Erasure deletes a matching row outright, including rows
+  with a shared count, so the erased visitor's question text is removed from
+  the aggregate. This over-deletes the aggregate for other visitors who asked
+  the same question that week; Askly does not keep per-contribution counts that
+  could subtract only one visitor.
 - `faqGapDigests` snapshots question text for the weekly dashboard and has no
-  per-visitor linkage. Erasure does not remove digest items; they are deleted
-  only by analytics retention (`ASKLY_RETENTION_ANALYTICS_DAYS`, disabled by
-  default). Until that retention is configured, digest question text is a
-  residual personal-data copy.
+  per-visitor linkage. Erasure scrubs digest items whose source aggregate no
+  longer exists, in bounded pages. Weekly generation only reads live source
+  rows, so a late generation cannot restore a scrubbed item, and regeneration
+  with no live rows deletes the digest. Analytics retention
+  (`ASKLY_RETENTION_ANALYTICS_DAYS`) still bounds digests whose sources aged out
+  without an erasure.
 
 ## Voice input and bandwidth
 
