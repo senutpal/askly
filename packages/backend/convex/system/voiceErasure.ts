@@ -4,13 +4,12 @@ import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { internalMutation } from "../_generated/server";
 import { MAX_MERGE_CHUNKS } from "../lib/voiceTranscript";
-import { scheduleConversationExtrasErase } from "./eraseConversationExtras";
+import { completeErasureStage, touchErasureJob } from "./erasureJobs";
 
 const CHUNK_SCAN_LIMIT = MAX_MERGE_CHUNKS + 1;
 const TRANSCRIPT_ERASE_BATCH = 8;
 const MERGE_ERASE_BATCH = 4;
 const TICKET_ERASE_BATCH = 16;
-const CONVERSATION_ERASE_BATCH = 4;
 
 export interface VoiceEraseProgress {
 	done: boolean;
@@ -161,55 +160,12 @@ export const eraseVoiceSessionBatch = async (
 		remainingTranscripts.length === 0;
 	return progress;
 };
-export const eraseContactSessionBatch = async (
-	ctx: MutationCtx,
-	contactSessionId: Id<"contactSessions">,
-): Promise<VoiceEraseProgress & { conversations: number }> => {
-	const progress = {
-		...emptyProgress(),
-		conversations: 0,
-	};
-	const session = await ctx.db.get(contactSessionId);
-	if (!session) return progress;
-
-	const conversations = await ctx.db
-		.query("conversations")
-		.withIndex("by_contact_session_id", (q) =>
-			q.eq("contactSessionId", contactSessionId),
-		)
-		.take(CONVERSATION_ERASE_BATCH);
-	for (const conversation of conversations) {
-		await ctx.scheduler.runAfter(
-			0,
-			internal.system.voiceErasure.eraseVoiceConversation,
-			{ conversationId: conversation._id },
-		);
-		await scheduleConversationExtrasErase(ctx, conversation);
-		await ctx.db.delete(conversation._id);
-		progress.conversations += 1;
-	}
-
-	await ctx.scheduler.runAfter(
-		0,
-		internal.system.voiceErasure.eraseVoiceSession,
-		{ contactSessionId },
-	);
-
-	const remainingConversations = await ctx.db
-		.query("conversations")
-		.withIndex("by_contact_session_id", (q) =>
-			q.eq("contactSessionId", contactSessionId),
-		)
-		.take(1);
-	progress.done = remainingConversations.length === 0;
-	if (progress.done) {
-		await ctx.db.delete(session._id);
-	}
-	return progress;
-};
 
 export const eraseVoiceConversation = internalMutation({
-	args: { conversationId: v.id("conversations") },
+	args: {
+		conversationId: v.id("conversations"),
+		jobId: v.optional(v.id("erasureJobs")),
+	},
 	returns: v.object({
 		done: v.boolean(),
 		transcripts: v.number(),
@@ -223,18 +179,24 @@ export const eraseVoiceConversation = internalMutation({
 			args.conversationId,
 		);
 		if (!progress.done) {
+			await touchErasureJob(ctx, args.jobId);
 			await ctx.scheduler.runAfter(
 				0,
 				internal.system.voiceErasure.eraseVoiceConversation,
-				{ conversationId: args.conversationId },
+				{ conversationId: args.conversationId, jobId: args.jobId },
 			);
+		} else if (args.jobId) {
+			await completeErasureStage(ctx, args.jobId, "voiceConversation");
 		}
 		return progress;
 	},
 });
 
 export const eraseVoiceSession = internalMutation({
-	args: { contactSessionId: v.id("contactSessions") },
+	args: {
+		contactSessionId: v.id("contactSessions"),
+		jobId: v.optional(v.id("erasureJobs")),
+	},
 	returns: v.object({
 		done: v.boolean(),
 		transcripts: v.number(),
@@ -245,34 +207,14 @@ export const eraseVoiceSession = internalMutation({
 	handler: async (ctx, args) => {
 		const progress = await eraseVoiceSessionBatch(ctx, args.contactSessionId);
 		if (!progress.done) {
+			await touchErasureJob(ctx, args.jobId);
 			await ctx.scheduler.runAfter(
 				0,
 				internal.system.voiceErasure.eraseVoiceSession,
-				{ contactSessionId: args.contactSessionId },
+				{ contactSessionId: args.contactSessionId, jobId: args.jobId },
 			);
-		}
-		return progress;
-	},
-});
-
-export const eraseContactSessionData = internalMutation({
-	args: { contactSessionId: v.id("contactSessions") },
-	returns: v.object({
-		done: v.boolean(),
-		transcripts: v.number(),
-		merges: v.number(),
-		chunks: v.number(),
-		tickets: v.number(),
-		conversations: v.number(),
-	}),
-	handler: async (ctx, args) => {
-		const progress = await eraseContactSessionBatch(ctx, args.contactSessionId);
-		if (!progress.done) {
-			await ctx.scheduler.runAfter(
-				0,
-				internal.system.voiceErasure.eraseContactSessionData,
-				{ contactSessionId: args.contactSessionId },
-			);
+		} else if (args.jobId) {
+			await completeErasureStage(ctx, args.jobId, "voiceSession");
 		}
 		return progress;
 	},

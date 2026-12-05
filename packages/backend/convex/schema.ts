@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { auditEventFields } from "./lib/audit";
 import { csatKindValidator, csatValueValidator } from "./lib/csatValidators";
 import { documentRevisionSourceTypeValidator } from "./lib/documentRevisionValidators";
+import { erasureJobTables } from "./lib/erasureJobTables";
 import { faqGapDigestItemValidator } from "./lib/faqGapValidators";
 import { handoffCitationValidator } from "./lib/handoffPacketValidators";
 import { messageRequestsTable } from "./lib/messageRequestsTable";
@@ -115,7 +116,9 @@ export default defineSchema({
 			"organizationId",
 			"normalizedQuestion",
 			"weekStart",
-		]),
+		])
+		.index("by_conversation_id", ["conversationId"])
+		.index("by_thread_id", ["threadId"]),
 
 	faqGapDigests: defineTable({
 		organizationId: v.string(),
@@ -286,5 +289,6 @@ export default defineSchema({
 		.index("by_organization_id", ["organizationId"])
 		.index("by_organization_and_user", ["organizationId", "userId"]),
 
+	...erasureJobTables,
 	...ruleCardTables,
 });

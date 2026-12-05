@@ -5,6 +5,7 @@ import {
 	emptyConversationCounts,
 	upsertConversationStats,
 } from "../lib/conversationStats";
+import { eraseContactSessionBatch } from "./contactSessionErasure";
 
 const SESSION_SCAN_LIMIT = 50;
 const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -46,12 +47,7 @@ export const cleanupExpiredContactSessions = internalMutation({
 
 			if (conversation) continue;
 
-			await ctx.scheduler.runAfter(
-				0,
-				internal.system.voiceErasure.eraseVoiceSession,
-				{ contactSessionId: session._id },
-			);
-			await ctx.db.delete(session._id);
+			await eraseContactSessionBatch(ctx, session._id);
 			deleted += 1;
 		}
 

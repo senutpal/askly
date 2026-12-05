@@ -24,6 +24,30 @@ export const recordUnansweredQuestion = internalMutation({
 		const question = args.question.trim().slice(0, FAQ_GAP_QUESTION_MAX_LENGTH);
 		if (!isSupportQuestion(question)) return null;
 
+		const conversationId = args.conversationId;
+		if (conversationId) {
+			const conversation = await ctx.db.get(conversationId);
+			if (
+				!conversation ||
+				conversation.organizationId !== args.organizationId ||
+				(args.threadId !== undefined && conversation.threadId !== args.threadId)
+			) {
+				return null;
+			}
+		} else if (args.threadId) {
+			const threadId = args.threadId;
+			const conversation = await ctx.db
+				.query("conversations")
+				.withIndex("by_thread_id", (q) => q.eq("threadId", threadId))
+				.first();
+			if (
+				!conversation ||
+				conversation.organizationId !== args.organizationId
+			) {
+				return null;
+			}
+		}
+
 		const normalizedQuestion = normalizeQuestion(question);
 		const weekStart = startOfWeek(Date.now());
 		const seenAt = Date.now();
