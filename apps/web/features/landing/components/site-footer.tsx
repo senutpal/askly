@@ -1,3 +1,4 @@
+import { getLanguageDirection } from "@workspace/shared/config/languages";
 import type { SupportedLanguage } from "@workspace/shared/types";
 import Link from "next/link";
 import type { LandingFooterMessages } from "@/features/i18n/messages";
@@ -15,8 +16,10 @@ export const SiteFooter = ({
 	copy: LandingFooterMessages;
 	locale: SupportedLanguage;
 }) => {
+	const direction = getLanguageDirection(locale);
+
 	return (
-		<footer className={styles.siteFooter}>
+		<footer className={styles.siteFooter} lang={locale} dir={direction}>
 			<div className={`${styles.shell} ${styles.footerRow}`}>
 				<a
 					className={`${styles.brand} ${styles.footerBrand}`}
@@ -24,9 +27,9 @@ export const SiteFooter = ({
 					aria-label={brandHome}
 				>
 					<Logo size={16} />
-					<span>Askly</span>
+					<span lang="en">Askly</span>
 				</a>
-				<p>© 2026 Askly</p>
+				<p lang="en">© 2026 Askly</p>
 				<LocaleSwitcher
 					className={styles.footerLocale}
 					label={copy.language}
@@ -34,7 +37,9 @@ export const SiteFooter = ({
 				/>
 				<nav aria-label={copy.ariaLabel}>
 					<Link href={LANDING_LINKS.docs}>{copy.docs}</Link>
-					<a href={LANDING_LINKS.github}>GitHub</a>
+					<a href={LANDING_LINKS.github} lang="en">
+						GitHub
+					</a>
 				</nav>
 			</div>
 		</footer>

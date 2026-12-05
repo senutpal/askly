@@ -9,7 +9,8 @@ import {
 import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
-import { getRequestLocale } from "@/features/i18n/server";
+import { DocumentLocale } from "@/features/i18n/document-locale";
+import { getDocumentLocale } from "@/features/i18n/server";
 
 export const metadata: Metadata = {
 	metadataBase: new URL(PUBLIC_APP_ORIGIN),
@@ -40,7 +41,7 @@ export default async function RootLayout({
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
-	const locale = await getRequestLocale();
+	const locale = await getDocumentLocale();
 	const direction = getLanguageDirection(locale);
 
 	return (
@@ -53,6 +54,7 @@ export default async function RootLayout({
 			<body
 				className={`${dmSans.variable} ${jetbrainsMono.variable} font-sans antialiased`}
 			>
+				<DocumentLocale />
 				<Providers>{children}</Providers>
 			</body>
 		</html>

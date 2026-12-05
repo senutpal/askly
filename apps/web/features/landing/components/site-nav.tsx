@@ -2,6 +2,7 @@
 
 import { SignInButton } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
+import { getLanguageDirection } from "@workspace/shared/config/languages";
 import type { SupportedLanguage } from "@workspace/shared/types";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -99,6 +100,8 @@ export const SiteNav = ({
 		};
 	}, [open]);
 
+	const direction = getLanguageDirection(locale);
+
 	const closeMenu = () => setOpen(false);
 
 	const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
@@ -139,6 +142,8 @@ export const SiteNav = ({
 				ref={navRef}
 				className={styles.nav}
 				aria-label={copy.ariaLabel}
+				lang={locale}
+				dir={direction}
 				onKeyDown={handleKeyDown}
 			>
 				<a
@@ -149,11 +154,13 @@ export const SiteNav = ({
 					onClick={closeMenu}
 				>
 					<Logo size={20} />
-					<span>Askly</span>
+					<span lang="en">Askly</span>
 				</a>
 				<div className={styles.navLinks}>
 					<Link href={LANDING_LINKS.docs}>{copy.docs}</Link>
-					<a href={LANDING_LINKS.github}>GitHub</a>
+					<a href={LANDING_LINKS.github} lang="en">
+						GitHub
+					</a>
 				</div>
 				<div className={styles.navActions}>
 					<LocaleSwitcher label={copy.language} locale={locale} />
@@ -201,6 +208,7 @@ export const SiteNav = ({
 					</Link>
 					<a
 						href={LANDING_LINKS.github}
+						lang="en"
 						onClick={(event) => {
 							if (isCurrentTabClick(event)) closeMenu();
 						}}

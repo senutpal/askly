@@ -60,7 +60,11 @@ export const LanguageSwitcher = ({
 			</SelectTrigger>
 			<SelectContent align="end" className="rounded-xl">
 				{getAllLanguages().map((language) => (
-					<SelectItem key={language.code} value={language.code}>
+					<SelectItem
+						key={language.code}
+						value={language.code}
+						lang={language.code}
+					>
 						{language.nativeName}
 					</SelectItem>
 				))}
