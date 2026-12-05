@@ -21,12 +21,17 @@ const MAX_TRANSCRIPT_BYTES = 700_000;
 
 export const listThreadMessages = internalQuery({
 	args: { threadId: v.string(), maxBytes: v.optional(v.number()) },
-	returns: v.array(vMessageDoc),
+	returns: v.object({
+		messages: v.array(vMessageDoc),
+		truncated: v.boolean(),
+	}),
 	handler: async (ctx, args) => {
 		const messages: MessageDoc[] = [];
 		let cursor: string | null = null;
 		let accumulated = 0;
 		let pages = 0;
+		let pageCapped = false;
+		let done = false;
 		const budget = args.maxBytes ?? MAX_TRANSCRIPT_BYTES;
 		while (accumulated < budget && pages < MAX_HISTORY_PAGES) {
 			const result = await supportAgent.listMessages(ctx, {
@@ -40,10 +45,19 @@ export const listThreadMessages = internalQuery({
 					message.text ?? extractText(message.message?.content),
 				);
 			}
-			if (result.isDone) break;
+			if (result.isDone) {
+				done = true;
+				break;
+			}
 			cursor = result.continueCursor;
+			if (pages >= MAX_HISTORY_PAGES) {
+				pageCapped = true;
+			}
 		}
-		return messages.reverse();
+		return {
+			messages: messages.reverse(),
+			truncated: !done && (pageCapped || accumulated >= budget),
+		};
 	},
 });
 
@@ -103,7 +117,7 @@ export const generate = internalMutation({
 		);
 		if (!conversation) return null;
 
-		const messages = await ctx.runQuery(
+		const { messages, truncated } = await ctx.runQuery(
 			internal.system.handoffPackets.listThreadMessages,
 			{ threadId: args.threadId, maxBytes: MAX_TRANSCRIPT_BYTES },
 		);
@@ -130,6 +144,8 @@ export const generate = internalMutation({
 				messageBudget,
 				"[...earlier messages omitted]\n\n",
 			);
+		} else if (truncated) {
+			transcript = `[...earlier messages omitted]\n\n${transcript}`;
 		}
 		if (voiceSection) {
 			transcript += `\n\n${voiceSection.text}`;
