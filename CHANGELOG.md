@@ -16,9 +16,15 @@ under `[Unreleased]`. Entries are grouped by the phase that landed them.
   per-visitor erasure subtracts only the erased contributor, recomputes
   counts/phrasing, drops empty aggregates, scrubs rebuild digest items from
   live sources, rejects in-flight writes after erasure via a durable
-  `erasedContributors` tombstone, caps contributor tracking
-  (`UNANSWERED_CONTRIBUTOR_LIMIT`), handles unmatchable legacy rows
-  conservatively without claiming attribution, and ships a bounded
+  `erasedContributors` tombstone, tracks every distinct contributor without
+  silent data loss (no contributor cap; counts preserved and every contributor
+  remains erasable; bounded batched reads via `UNANSWERED_CONTRIBUTOR_LIMIT`),
+  retains other visitors when erasing identity on a legacy aggregate (scrubs
+  the erased identity instead of deleting the aggregate), conservatively drops
+  unattributable legacy `untrackedCount`/phrasing on erasure while retaining
+  independently attributable tracked contributions, rechecks the tombstone
+  inside the write transaction against late writes, handles unmatchable legacy
+  rows conservatively without claiming attribution, and ships a bounded
   `system.migrations.backfillUnansweredContributors` backfill.
 
 ### Added

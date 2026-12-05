@@ -1,7 +1,9 @@
 import { v } from "convex/values";
 import { internalMutation } from "../_generated/server";
-import { UNANSWERED_CONTRIBUTOR_LIMIT } from "../lib/faqGaps";
-import { recomputeUnansweredAggregate } from "../lib/unansweredContributors";
+import {
+	recomputeUnansweredAggregate,
+	sumTrackedContributors,
+} from "../lib/unansweredContributors";
 
 const BACKFILL_BATCH = 100;
 const DEDUPE_BATCH = 100;
@@ -225,13 +227,7 @@ export const backfillUnansweredContributors = internalMutation({
 		let patched = 0;
 		let skipped = 0;
 		for (const doc of page.page) {
-			const contributors = await ctx.db
-				.query("unansweredQuestionContributors")
-				.withIndex("by_question", (q) => q.eq("unansweredQuestionId", doc._id))
-				.take(UNANSWERED_CONTRIBUTOR_LIMIT + 1);
-
-			let trackedSum = 0;
-			for (const contributor of contributors) trackedSum += contributor.count;
+			const trackedSum = await sumTrackedContributors(ctx, doc._id);
 
 			if (
 				doc.untrackedCount !== undefined &&
