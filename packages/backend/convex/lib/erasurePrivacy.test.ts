@@ -7,6 +7,7 @@ import schema from "../schema";
 import { supportAgent } from "../system/ai/agents/supportAgent";
 import { eraseUnansweredPage } from "../system/eraseConversationExtras";
 import { UNANSWERED_CONTRIBUTOR_LIMIT } from "./faqGaps";
+import { applyContribution } from "./unansweredContributors";
 
 const modules = import.meta.glob(["../**/*.ts", "!../**/*.test.ts"]);
 const setup = () => convexTest(schema, modules);
@@ -70,7 +71,7 @@ describe("erasure privacy", () => {
 			});
 		});
 
-		expect(done).toEqual({ done: true, deleted: 1, changed: 0 });
+		expect(done).toMatchObject({ done: true, deleted: 1, changed: 0 });
 		const rows = await t.run((ctx) =>
 			ctx.db.query("unansweredQuestions").collect(),
 		);
@@ -484,18 +485,20 @@ describe("erasure privacy", () => {
 			deleteThread.mockRestore();
 		});
 
-		it("bounds per-question contributor tracking to the contributor limit", async () => {
+		it("tracks contributors beyond UNANSWERED_CONTRIBUTOR_LIMIT without silent loss", async () => {
 			const t = setup();
 			const Q = "How do I reset my password?";
 			const limit = UNANSWERED_CONTRIBUTOR_LIMIT;
+			const extra = 5;
+			const total = limit + extra;
 			const conversations = await t.run(async (ctx) => {
 				const ids = [];
-				for (let i = 0; i < limit + 5; i += 1) {
+				for (let i = 0; i < total; i += 1) {
 					ids.push(await mkConv(ctx, `thread_${i}`));
 				}
 				return ids;
 			});
-			for (let i = 0; i < limit + 5; i += 1) {
+			for (let i = 0; i < total; i += 1) {
 				await t.mutation(internal.system.faqGaps.recordUnansweredQuestion, {
 					organizationId: "org_a",
 					question: Q,
@@ -510,8 +513,111 @@ describe("erasure privacy", () => {
 					.query("unansweredQuestionContributors")
 					.collect(),
 			}));
-			expect(state.contributors).toHaveLength(limit);
-			expect(state.rows[0].count).toBe(limit);
+			expect(state.contributors).toHaveLength(total);
+			expect(state.rows[0].count).toBe(total);
+			expect(state.rows[0].untrackedCount).toBe(0);
+			expect(
+				state.contributors.find((c) => c.threadId === `thread_${total - 1}`),
+			).toBeDefined();
+		});
+
+		it("erases a contributor recorded beyond the contributor limit without losing counts", async () => {
+			const t = setup();
+			const Q = "How do I reset my password?";
+			const limit = UNANSWERED_CONTRIBUTOR_LIMIT;
+			const total = limit + 1;
+			const conversations = await t.run(async (ctx) => {
+				const ids = [];
+				for (let i = 0; i < total; i += 1) {
+					ids.push(await mkConv(ctx, `thread_${i}`));
+				}
+				return ids;
+			});
+			for (let i = 0; i < total; i += 1) {
+				await t.mutation(internal.system.faqGaps.recordUnansweredQuestion, {
+					organizationId: "org_a",
+					question: Q,
+					threadId: `thread_${i}`,
+					conversationId: conversations[i],
+				});
+			}
+
+			const erasedIndex = total - 1;
+			const done = await t.run((ctx) =>
+				eraseUnansweredPage(ctx, {
+					conversationId: conversations[erasedIndex],
+					threadId: `thread_${erasedIndex}`,
+					organizationId: "org_a",
+				}),
+			);
+			expect(done.done).toBe(true);
+
+			const after = await t.run(async (ctx) => ({
+				rows: await ctx.db.query("unansweredQuestions").collect(),
+				contributors: await ctx.db
+					.query("unansweredQuestionContributors")
+					.collect(),
+			}));
+			expect(after.rows).toHaveLength(1);
+			expect(after.rows[0].count).toBe(limit);
+			expect(after.contributors).toHaveLength(limit);
+			expect(
+				after.contributors.some((c) => c.threadId === `thread_${erasedIndex}`),
+			).toBe(false);
+
+			await t.mutation(internal.system.faqGaps.recordUnansweredQuestion, {
+				organizationId: "org_a",
+				question: Q,
+				threadId: `thread_${erasedIndex}`,
+				conversationId: conversations[erasedIndex],
+			});
+			const late = await t.run(async (ctx) => ({
+				rows: await ctx.db.query("unansweredQuestions").collect(),
+				contributors: await ctx.db
+					.query("unansweredQuestionContributors")
+					.collect(),
+			}));
+			expect(late.rows[0].count).toBe(limit);
+			expect(late.contributors).toHaveLength(limit);
+		});
+
+		it("removes every contributor in bounded batches when clearing an aggregate", async () => {
+			const t = setup();
+			const Q = "How do I reset my password?";
+			const total = UNANSWERED_CONTRIBUTOR_LIMIT + 10;
+			const conversations = await t.run(async (ctx) => {
+				const ids = [];
+				for (let i = 0; i < total; i += 1) {
+					ids.push(await mkConv(ctx, `thread_${i}`));
+				}
+				return ids;
+			});
+			for (let i = 0; i < total; i += 1) {
+				await t.mutation(internal.system.faqGaps.recordUnansweredQuestion, {
+					organizationId: "org_a",
+					question: Q,
+					threadId: `thread_${i}`,
+					conversationId: conversations[i],
+				});
+			}
+
+			for (let i = 0; i < total; i += 1) {
+				await t.run((ctx) =>
+					eraseUnansweredPage(ctx, {
+						conversationId: conversations[i],
+						threadId: `thread_${i}`,
+						organizationId: "org_a",
+					}),
+				);
+			}
+			const state = await t.run(async (ctx) => ({
+				rows: await ctx.db.query("unansweredQuestions").collect(),
+				contributors: await ctx.db
+					.query("unansweredQuestionContributors")
+					.collect(),
+			}));
+			expect(state.rows).toHaveLength(0);
+			expect(state.contributors).toHaveLength(0);
 		});
 
 		it("rejects contributions without contributor identity", async () => {
@@ -652,14 +758,236 @@ describe("erasure privacy", () => {
 			expect(rows).toHaveLength(0);
 		});
 
-		it("preserves legacy untracked count when a tracked contributor is added and later erased", async () => {
+		it("erasing identity on a legacy aggregate retains other visitors", async () => {
 			const t = setup();
-			const Q = "Legacy question?";
+			const Q = "How do I reset my password?";
+			const NORMALIZED = "how do i reset my password";
 			const ids = await t.run(async (ctx) => {
+				const conversationX = await mkConv(ctx, "thread_x");
+				const conversationY = await mkConv(ctx, "thread_y");
 				await ctx.db.insert("unansweredQuestions", {
 					organizationId: "org_a",
 					question: Q,
-					normalizedQuestion: "legacy question",
+					normalizedQuestion: NORMALIZED,
+					weekStart: startOfWeekForTest(Date.now()),
+					count: 1,
+					firstSeenAt: 1_000,
+					lastSeenAt: 2_000,
+					threadId: "thread_x",
+					conversationId: conversationX,
+				});
+				return { conversationX, conversationY };
+			});
+
+			const record = (
+				threadId: string,
+				conversationId: Id<"conversations">,
+				question = Q,
+			) =>
+				t.mutation(internal.system.faqGaps.recordUnansweredQuestion, {
+					organizationId: "org_a",
+					question,
+					threadId,
+					conversationId,
+				});
+			await record(
+				"thread_x",
+				ids.conversationX,
+				"How do I reset my password?!",
+			);
+			await record("thread_y", ids.conversationY, "how do i reset my password");
+
+			const before = await t.run(async (ctx) => ({
+				rows: await ctx.db.query("unansweredQuestions").collect(),
+				contributors: await ctx.db
+					.query("unansweredQuestionContributors")
+					.collect(),
+			}));
+			expect(before.rows).toHaveLength(1);
+			expect(before.rows[0].count).toBe(3);
+			expect(before.contributors).toHaveLength(2);
+
+			const done = await t.run((ctx) =>
+				eraseUnansweredPage(ctx, {
+					conversationId: ids.conversationX,
+					threadId: "thread_x",
+					organizationId: "org_a",
+				}),
+			);
+			expect(done.done).toBe(true);
+
+			const after = await t.run(async (ctx) => ({
+				rows: await ctx.db.query("unansweredQuestions").collect(),
+				contributors: await ctx.db
+					.query("unansweredQuestionContributors")
+					.collect(),
+			}));
+			expect(after.rows).toHaveLength(1);
+			expect(after.rows[0].count).toBe(1);
+			expect(after.contributors).toHaveLength(1);
+			expect(after.contributors[0].threadId).toBe("thread_y");
+			expect(after.rows[0].conversationId).not.toBe(ids.conversationX);
+			expect(after.rows[0].threadId).not.toBe("thread_x");
+			expect(after.rows[0].question).toBe("how do i reset my password");
+		});
+
+		it("reports scrubbed legacy data even when the aggregate is retained", async () => {
+			const t = setup();
+			const Q = "How do I reset my password?";
+			const NORMALIZED = "how do i reset my password";
+			const ids = await t.run(async (ctx) => {
+				const conversationX = await mkConv(ctx, "thread_x");
+				const conversationY = await mkConv(ctx, "thread_y");
+				await ctx.db.insert("unansweredQuestions", {
+					organizationId: "org_a",
+					question: Q,
+					normalizedQuestion: NORMALIZED,
+					weekStart: startOfWeekForTest(Date.now()),
+					count: 1,
+					firstSeenAt: 1_000,
+					lastSeenAt: 2_000,
+					threadId: "thread_x",
+					conversationId: conversationX,
+				});
+				return { conversationX, conversationY };
+			});
+
+			await t.mutation(internal.system.faqGaps.recordUnansweredQuestion, {
+				organizationId: "org_a",
+				question: Q,
+				threadId: "thread_y",
+				conversationId: ids.conversationY,
+			});
+
+			const result = await t.run((ctx) =>
+				eraseUnansweredPage(ctx, {
+					conversationId: ids.conversationX,
+					threadId: "thread_x",
+					organizationId: "org_a",
+				}),
+			);
+			expect(result.deleted).toBe(0);
+			expect(result.changed).toBe(0);
+			expect(result.scrubbed).toBeGreaterThan(0);
+
+			const rows = await t.run((ctx) =>
+				ctx.db.query("unansweredQuestions").collect(),
+			);
+			expect(rows).toHaveLength(1);
+			expect(rows[0].count).toBe(1);
+		});
+
+		it("scrubs digests when a retained legacy aggregate loses unattributable data", async () => {
+			const t = setup();
+			const deleteThread = vi
+				.spyOn(supportAgent, "deleteThreadAsync")
+				.mockResolvedValue(undefined);
+			const Q = "How do I reset my password?";
+			const NORMALIZED = "how do i reset my password";
+			const weekStart = startOfWeekForTest(Date.now());
+			const ids = await t.run(async (ctx) => {
+				const conversationX = await mkConv(ctx, "thread_x");
+				const conversationY = await mkConv(ctx, "thread_y");
+				await ctx.db.insert("unansweredQuestions", {
+					organizationId: "org_a",
+					question: Q,
+					normalizedQuestion: NORMALIZED,
+					weekStart,
+					count: 1,
+					firstSeenAt: 1_000,
+					lastSeenAt: 2_000,
+					threadId: "thread_x",
+					conversationId: conversationX,
+				});
+				return { conversationX, conversationY };
+			});
+			await t.mutation(internal.system.faqGaps.recordUnansweredQuestion, {
+				organizationId: "org_a",
+				question: Q,
+				threadId: "thread_y",
+				conversationId: ids.conversationY,
+			});
+			await t.run(async (ctx) => {
+				await ctx.db.insert("faqGapDigests", {
+					organizationId: "org_a",
+					periodStart: weekStart,
+					periodEnd: weekStart + 7 * 86_400_000,
+					generatedAt: 3_000,
+					items: [{ question: Q, count: 2, lastSeenAt: 2_000 }],
+				});
+			});
+
+			await t.mutation(
+				internal.system.eraseConversationExtras.eraseConversationExtras,
+				{
+					conversationId: ids.conversationX,
+					threadId: "thread_x",
+					organizationId: "org_a",
+				},
+			);
+			await t.finishAllScheduledFunctions(() => undefined);
+
+			const after = await t.run(async (ctx) => ({
+				rows: await ctx.db.query("unansweredQuestions").collect(),
+				digests: await ctx.db.query("faqGapDigests").collect(),
+			}));
+			expect(after.rows).toHaveLength(1);
+			expect(after.rows[0].count).toBe(1);
+			expect(after.digests.flatMap((d) => d.items)).toEqual([
+				{ question: Q, count: 1, lastSeenAt: after.rows[0].lastSeenAt },
+			]);
+			deleteThread.mockRestore();
+		});
+
+		it("rechecks the erasure tombstone inside the write transaction for late writes", async () => {
+			const t = setup();
+			const Q = "How do I reset my password?";
+			const NORMALIZED = "how do i reset my password";
+			const ids = await t.run(async (ctx) =>
+				mkConv(ctx, "thread_a").then((conversationId) => ({
+					conversationId,
+				})),
+			);
+
+			await t.run((ctx) =>
+				eraseUnansweredPage(ctx, {
+					conversationId: ids.conversationId,
+					threadId: "thread_a",
+					organizationId: "org_a",
+				}),
+			);
+
+			const late = await t.run(async (ctx) => {
+				await applyContribution(ctx, {
+					organizationId: "org_a",
+					question: Q,
+					normalizedQuestion: NORMALIZED,
+					weekStart: startOfWeekForTest(Date.now()),
+					seenAt: Date.now(),
+					conversationId: ids.conversationId,
+					threadId: "thread_a",
+					contributorKey: "thread:thread_a",
+				});
+				return {
+					rows: await ctx.db.query("unansweredQuestions").collect(),
+					contributors: await ctx.db
+						.query("unansweredQuestionContributors")
+						.collect(),
+				};
+			});
+			expect(late.rows).toHaveLength(0);
+			expect(late.contributors).toHaveLength(0);
+		});
+
+		it("conservatively drops legacy untracked data and scrubs phrasing when the last tracked contributor is erased", async () => {
+			const t = setup();
+			const legacyPhrase = "Legacy QUESTION, exactly phrased?";
+			const trackedPhrase = "LEGACY question exactly phrased!!!";
+			const ids = await t.run(async (ctx) => {
+				await ctx.db.insert("unansweredQuestions", {
+					organizationId: "org_a",
+					question: legacyPhrase,
+					normalizedQuestion: "legacy question exactly phrased",
 					weekStart: startOfWeekForTest(Date.now()),
 					count: 3,
 					firstSeenAt: 1_000,
@@ -670,7 +998,7 @@ describe("erasure privacy", () => {
 
 			await t.mutation(internal.system.faqGaps.recordUnansweredQuestion, {
 				organizationId: "org_a",
-				question: Q,
+				question: trackedPhrase,
 				threadId: "thread_new",
 				conversationId: ids.conversationId,
 			});
@@ -690,11 +1018,17 @@ describe("erasure privacy", () => {
 				}),
 			);
 
-			const after = await t.run((ctx) =>
-				ctx.db.query("unansweredQuestions").first(),
+			const rows = await t.run((ctx) =>
+				ctx.db.query("unansweredQuestions").collect(),
 			);
-			expect(after?.count).toBe(3);
-			expect(after?.untrackedCount).toBe(3);
+			const contributors = await t.run((ctx) =>
+				ctx.db.query("unansweredQuestionContributors").collect(),
+			);
+			expect(rows).toHaveLength(0);
+			expect(contributors).toHaveLength(0);
+			for (const row of rows) {
+				expect(row.question).not.toBe(trackedPhrase);
+			}
 		});
 	});
 
@@ -750,6 +1084,55 @@ describe("erasure privacy", () => {
 			);
 			expect(second.patched).toBe(0);
 			expect(second.skipped).toBe(2);
+		});
+
+		it("reconstructs untrackedCount without truncating contributors beyond the contributor limit", async () => {
+			const t = setup();
+			const limit = UNANSWERED_CONTRIBUTOR_LIMIT;
+			const tracked = limit + 7;
+			const legacyExtra = 4;
+			await t.run(async (ctx) => {
+				const conversationId = await mkConv(ctx, "thread_a");
+				const questionId = await ctx.db.insert("unansweredQuestions", {
+					organizationId: "org_a",
+					question: "Legacy one?",
+					normalizedQuestion: "legacy one",
+					weekStart: 1_000,
+					count: tracked + legacyExtra,
+					firstSeenAt: 1_000,
+					lastSeenAt: 2_000,
+					threadId: "thread_a",
+					conversationId,
+				});
+				for (let i = 0; i < tracked; i += 1) {
+					await ctx.db.insert("unansweredQuestionContributors", {
+						organizationId: "org_a",
+						unansweredQuestionId: questionId,
+						contributorKey: `thread:thread_${i}`,
+						question: "Legacy one?",
+						count: 1,
+						firstSeenAt: 1_000,
+						lastSeenAt: 2_000,
+					});
+				}
+			});
+
+			const result = await t.mutation(
+				internal.system.migrations.backfillUnansweredContributors,
+				{},
+			);
+			expect(result.patched).toBe(1);
+
+			const state = await t.run(async (ctx) => ({
+				row: await ctx.db.query("unansweredQuestions").first(),
+				contributors: await ctx.db
+					.query("unansweredQuestionContributors")
+					.collect(),
+			}));
+			expect(state.contributors).toHaveLength(tracked);
+			expect(state.row?.count).toBe(tracked + legacyExtra);
+			expect(state.row?.untrackedCount).toBe(legacyExtra);
+			expect(state.row?.legacyAttribution).toBe(true);
 		});
 	});
 });

@@ -112,14 +112,17 @@ where the feature stops.
   contributors; it is exactly what erasure matches on, and erasure removes a
   contributor's rows. Aggregate `count` is recomputed as the sum of tracked
   contributor counts plus `untrackedCount`. Per-question contributor tracking
-  is bounded (`UNANSWERED_CONTRIBUTOR_LIMIT`); contributions from additional
-  contributors beyond the cap are not recorded or counted, so nothing is left
-  to erase and no unbounded per-visitor list grows. Erasure removes only the
-  erased contributor's rows, recomputes counts, re-derives question phrasing
-  from remaining contributors, drops the aggregate when no tracked or
-  untracked contributions remain, and then scrubs digests. Erasure work is
-  bounded in batches with durable continuation, and it cannot be outrun by
-  in-flight writes (see tombstone note below).
+  is not capped; every distinct contributor is tracked so no contribution is
+  silently lost (the (n + 1)th contributor's count is preserved and it stays
+  erasable). Processing stays bounded: per-query reads page in
+  `UNANSWERED_CONTRIBUTOR_LIMIT` batches, contributor reads/counts are summed
+  without truncation, and contributor cleanup is batched
+  (`UNANSWERED_ERASE_BATCH`). Erasure removes only the erased contributor's
+  rows, recomputes counts, re-derives question phrasing from remaining
+  contributors, drops the aggregate when no tracked or untracked contributions
+  remain, and then scrubs digests. Erasure work is bounded in batches with
+  durable continuation, and it cannot be outrun by in-flight writes (see
+  tombstone note below).
 - Preventing in-flight writes after erasure: conversation/visitor erasure
   writes a durable `erasedContributors` tombstone (organization ID, opaque
   conversation ID, thread ID, timestamp; no visitor content) in the same
@@ -133,20 +136,26 @@ where the feature stops.
   conversation once existed.
 - Legacy `unansweredQuestions` rows written before per-contributor tracking
   cannot be re-attributed. They are handled conservatively, never as proof of
-  per-visitor attribution: a legacy row is removed if its recorded
-  conversation/thread matches the erased contributor, otherwise it is left
-  intact, and a legacy matching row is removed outright rather than
-  subtracting an exactly known per-contributor amount. Contributions recorded
-  before tracking cannot be reconstructed; the `system.migrations`
-  `backfillUnansweredContributors` batch backfill marks such rows
-  `legacyAttribution`, moves counts not provable as tracked contributions into
-  `untrackedCount`, preserves totals, and fabricates no contributor rows.
-  Residual gap: for unmatchable legacy rows, Askly cannot prove an erased
-  visitor did not contribute, cannot subtract an exact per-contributor amount,
-  and keeps the retained count; privacy is conservative in matching but exact
-  attribution for legacy data is not achievable. The same applies to
-  `untrackedCount` contributions on partly tracked rows. Legacy residuals are
-  aged out by analytics retention.
+  per-visitor attribution. On erasure, a legacy aggregate whose recorded
+  conversation/thread matches the erased contributor has that identity scrubbed
+  (and any erased-contributor phrasing re-derived from retained contributors);
+  it is NOT deleted wholesale, so other visitors' tracked contributions are
+  retained. Contributions recorded before tracking cannot be reconstructed;
+  the `system.migrations` `backfillUnansweredContributors` batch backfill
+  marks such rows `legacyAttribution`, moves counts not provable as tracked
+  contributions into `untrackedCount` (reading every contributor in bounded
+  pages so `trackedSum` is never truncated), preserves totals, and fabricates
+  no contributor rows. `untrackedCount` cannot be attributed to any visitor
+  and cannot prove an erased visitor's share is absent (it is derived as
+  `count - trackedSum`); on erasure the unattributed legacy remainder is
+  conservatively dropped rather than retained, and if nothing independently
+  attributable remains the aggregate is removed. Independently attributable
+  tracked contributions from other visitors are never touched. Unmatchable
+  legacy rows are left intact. Residual gap: for unmatchable legacy rows with
+  no matching identity, Askly cannot prove an erased visitor did not
+  contribute; privacy is conservative in matching but exact attribution for
+  unknowable legacy data is not achievable. Aged-out analytics retention
+  still bounds residuals.
 - `faqGapDigests` snapshots question text for the weekly dashboard. Erasure
   scrubs digest items, in bounded pages: items whose source aggregate no
   longer exists are dropped, and surviving items are rebuilt from live source

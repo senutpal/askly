@@ -5,7 +5,6 @@ import type { MutationCtx } from "../_generated/server";
 import { internalMutation } from "../_generated/server";
 import { UNANSWERED_ERASE_BATCH } from "../lib/faqGaps";
 import {
-	deleteQuestionContributors,
 	matchesContributorTarget,
 	matchesLegacyTarget,
 	recomputeUnansweredAggregate,
@@ -81,10 +80,16 @@ const eraseCsatPage = async (ctx: MutationCtx, target: ExtrasTarget) => {
 export const eraseUnansweredPage = async (
 	ctx: MutationCtx,
 	target: ExtrasTarget,
-): Promise<{ done: boolean; deleted: number; changed: number }> => {
+): Promise<{
+	done: boolean;
+	deleted: number;
+	changed: number;
+	scrubbed: number;
+}> => {
 	await writeErasedContributorTombstone(ctx, target);
 	let deleted = 0;
 	let changed = 0;
+	let scrubbed = 0;
 	const affected = new Set<Id<"unansweredQuestions">>();
 
 	const legacyByConversation = await ctx.db
@@ -106,10 +111,18 @@ export const eraseUnansweredPage = async (
 		legacyRows.set(row._id, row);
 	}
 	for (const row of legacyRows.values()) {
-		changed += await deleteQuestionContributors(ctx, row._id);
-		await ctx.db.delete(row._id);
-		deleted += 1;
-		affected.delete(row._id);
+		const patch: { conversationId?: undefined; threadId?: undefined } = {};
+		if (row.conversationId === target.conversationId) {
+			patch.conversationId = undefined;
+		}
+		if (row.threadId === target.threadId) {
+			patch.threadId = undefined;
+		}
+		if (Object.keys(patch).length > 0) {
+			await ctx.db.patch(row._id, patch);
+			scrubbed += 1;
+		}
+		affected.add(row._id);
 	}
 
 	const contributorsByConversation = await ctx.db
@@ -132,12 +145,18 @@ export const eraseUnansweredPage = async (
 		await ctx.db.delete(contributor._id);
 		changed += 1;
 		if (!parent) continue;
-		if (legacyRows.has(parent._id)) continue;
 		affected.add(parent._id);
 	}
 
 	for (const questionId of affected) {
-		await recomputeUnansweredAggregate(ctx, questionId);
+		const result = await recomputeUnansweredAggregate(ctx, questionId, {
+			afterErasure: true,
+		});
+		if (result.deleted) {
+			deleted += 1;
+		} else if (legacyRows.has(questionId)) {
+			scrubbed += 1;
+		}
 	}
 
 	const remainingLegacyConversation = await ctx.db
@@ -166,7 +185,7 @@ export const eraseUnansweredPage = async (
 		remainingLegacyThread.length === 0 &&
 		remainingContributorConversation.length === 0 &&
 		remainingContributorThread.length === 0;
-	return { done, deleted, changed };
+	return { done, deleted, changed, scrubbed };
 };
 
 export const eraseConversationExtras = internalMutation({
@@ -191,7 +210,8 @@ export const eraseConversationExtras = internalMutation({
 		const scrubNeeded =
 			args.scrubDigests === true ||
 			unanswered.deleted > 0 ||
-			unanswered.changed > 0;
+			unanswered.changed > 0 ||
+			unanswered.scrubbed > 0;
 		const continuation = {
 			conversationId: args.conversationId,
 			threadId: args.threadId,
