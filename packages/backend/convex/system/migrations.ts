@@ -1,5 +1,7 @@
 import { v } from "convex/values";
 import { internalMutation } from "../_generated/server";
+import { UNANSWERED_CONTRIBUTOR_LIMIT } from "../lib/faqGaps";
+import { recomputeUnansweredAggregate } from "../lib/unansweredContributors";
 
 const BACKFILL_BATCH = 100;
 const DEDUPE_BATCH = 100;
@@ -200,6 +202,58 @@ export const dedupeRateLimits = internalMutation({
 
 		return {
 			deleted,
+			done: page.isDone,
+			continueCursor: page.continueCursor,
+		};
+	},
+});
+
+export const backfillUnansweredContributors = internalMutation({
+	args: { cursor: cursorArg },
+	returns: v.object({
+		patched: v.number(),
+		skipped: v.number(),
+		done: v.boolean(),
+		continueCursor: v.string(),
+	}),
+	handler: async (ctx, args) => {
+		const page = await ctx.db.query("unansweredQuestions").paginate({
+			cursor: nonEmptyCursor(args.cursor),
+			numItems: BACKFILL_BATCH,
+		});
+
+		let patched = 0;
+		let skipped = 0;
+		for (const doc of page.page) {
+			const contributors = await ctx.db
+				.query("unansweredQuestionContributors")
+				.withIndex("by_question", (q) => q.eq("unansweredQuestionId", doc._id))
+				.take(UNANSWERED_CONTRIBUTOR_LIMIT + 1);
+
+			let trackedSum = 0;
+			for (const contributor of contributors) trackedSum += contributor.count;
+
+			if (
+				doc.untrackedCount !== undefined &&
+				doc.count === trackedSum + doc.untrackedCount
+			) {
+				skipped += 1;
+				continue;
+			}
+
+			const untracked = Math.max(doc.count - trackedSum, 0);
+			await ctx.db.patch(doc._id, {
+				untrackedCount: untracked,
+				count: trackedSum + untracked,
+				...(untracked > 0 ? { legacyAttribution: true } : {}),
+			});
+			await recomputeUnansweredAggregate(ctx, doc._id);
+			patched += 1;
+		}
+
+		return {
+			patched,
+			skipped,
 			done: page.isDone,
 			continueCursor: page.continueCursor,
 		};

@@ -12,6 +12,7 @@ import { proactiveTriggersValidator } from "./lib/proactiveTriggerValidators";
 import { membershipFields } from "./lib/rbac";
 import { ruleCardTables } from "./lib/ruleCardTables";
 import { sourceLinkHealthFields } from "./lib/sourceLinkHealth";
+import { unansweredQuestionTables } from "./lib/unansweredQuestionTables";
 import {
 	aiSettingsFields,
 	contactSessionFields,
@@ -100,25 +101,7 @@ export default defineSchema({
 		"key",
 	]),
 
-	unansweredQuestions: defineTable({
-		organizationId: v.string(),
-		question: v.string(),
-		normalizedQuestion: v.string(),
-		weekStart: v.number(),
-		count: v.number(),
-		firstSeenAt: v.number(),
-		lastSeenAt: v.number(),
-		threadId: v.optional(v.string()),
-		conversationId: v.optional(v.id("conversations")),
-	})
-		.index("by_organization_id_and_week_start", ["organizationId", "weekStart"])
-		.index("by_organization_id_and_normalized_question_and_week_start", [
-			"organizationId",
-			"normalizedQuestion",
-			"weekStart",
-		])
-		.index("by_conversation_id", ["conversationId"])
-		.index("by_thread_id", ["threadId"]),
+	...unansweredQuestionTables,
 
 	faqGapDigests: defineTable({
 		organizationId: v.string(),
