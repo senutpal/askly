@@ -205,18 +205,24 @@ export const generateOrganizationDigest = internalMutation({
 export const scrubOrganizationDigests = internalMutation({
 	args: {
 		organizationId: v.string(),
+		cursor: v.optional(v.number()),
 	},
 	returns: v.object({
 		scanned: v.number(),
 		removed: v.number(),
+		nextCursor: v.union(v.number(), v.null()),
 		more: v.boolean(),
 	}),
 	handler: async (ctx, args) => {
+		const beforePeriodStart = args.cursor;
 		const digests = await ctx.db
 			.query("faqGapDigests")
-			.withIndex("by_organization_id_and_period_start", (q) =>
-				q.eq("organizationId", args.organizationId),
-			)
+			.withIndex("by_organization_id_and_period_start", (q) => {
+				const scoped = q.eq("organizationId", args.organizationId);
+				return beforePeriodStart === undefined
+					? scoped
+					: scoped.lt("periodStart", beforePeriodStart);
+			})
 			.order("desc")
 			.take(FAQ_DIGEST_SCRUB_BATCH + 1);
 		const page = digests.slice(0, FAQ_DIGEST_SCRUB_BATCH);
@@ -247,10 +253,13 @@ export const scrubOrganizationDigests = internalMutation({
 			}
 		}
 
+		const more = digests.length > FAQ_DIGEST_SCRUB_BATCH;
+		const last = page[page.length - 1];
 		return {
 			scanned: page.length,
 			removed,
-			more: digests.length > FAQ_DIGEST_SCRUB_BATCH,
+			nextCursor: more && last ? last.periodStart : null,
+			more,
 		};
 	},
 });
