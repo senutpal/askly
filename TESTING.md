@@ -34,6 +34,9 @@ which runs, in order:
 3. `pnpm check:comments` — `scripts/check-comments.mjs`; no hand-written
    comments in `*.ts/tsx/js/mjs/css` (functional directives and generated
    files exempt).
+4. `pnpm check:api-reference` — `scripts/api-reference.mjs`; regenerates the
+   public Convex endpoint manifest from source and rejects stale API names in
+   docs and code.
 
 CI (`.github/workflows/ci.yml`) runs the same static checks plus:
 
@@ -45,6 +48,7 @@ pnpm build
 pnpm check:audit
 pnpm check:agent-files
 pnpm check:comments
+pnpm check:api-reference
 pnpm check:evals
 pnpm check:file-size --ref origin/main
 ```

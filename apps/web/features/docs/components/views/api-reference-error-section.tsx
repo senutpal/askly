@@ -3,6 +3,31 @@
 import { AlertCircle } from "lucide-react";
 import { InfoCard } from "../cards";
 
+const errorCodes = [
+	{
+		code: "UNAUTHORIZED",
+		label: "Invalid or expired contact session or challenge token.",
+	},
+	{
+		code: "FORBIDDEN",
+		label: "The contact session does not own the conversation or organization.",
+	},
+	{
+		code: "NOT_FOUND",
+		label:
+			"The conversation, document, organization, or settings were not found.",
+	},
+	{
+		code: "BAD_REQUEST",
+		label: "Invalid input, a resolved conversation, or an oversized message.",
+	},
+	{
+		code: "RATE_LIMITED",
+		label:
+			"A session or organization limit was reached. Includes retryAfterMs.",
+	},
+];
+
 export const ApiReferenceErrorSection = () => (
 	<section>
 		<InfoCard variant="heading" icon={AlertCircle}>
@@ -11,23 +36,10 @@ export const ApiReferenceErrorSection = () => (
 		<div className="grid md:grid-cols-2 gap-6">
 			<div className="p-6 rounded-2xl border border-zinc-200 bg-zinc-50/50 dark:bg-zinc-900/20 dark:border-zinc-800 transition-all">
 				<h4 className="font-medium mb-4 text-zinc-900 dark:text-white">
-					Common Errors
+					Convex Error Codes
 				</h4>
 				<ul className="space-y-3">
-					{[
-						{
-							code: "401",
-							label: "Unauthorized - Check Organization ID",
-						},
-						{
-							code: "429",
-							label: "Too Many Requests - Rate limit exceeded",
-						},
-						{
-							code: "500",
-							label: "Internal Server Error - Retry operation",
-						},
-					].map((err) => (
+					{errorCodes.map((err) => (
 						<li key={err.code} className="flex items-start gap-3 text-sm">
 							<span className="font-mono font-bold text-red-500">
 								{err.code}
@@ -47,15 +59,21 @@ export const ApiReferenceErrorSection = () => (
 				<ul className="space-y-3 text-sm text-zinc-600 dark:text-zinc-400">
 					<li className="flex items-center gap-2">
 						<div className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
-						Standard API: Managed by Convex infrastructure
+						Messages are limited per contact session and per organization;
+						conversations, challenges, contact sessions, and organization
+						validation have their own limits.
 					</li>
 					<li className="flex items-center gap-2">
 						<div className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
-						File Storage: Max 10MB per upload
+						Rate-limited calls return the RATE_LIMITED code with retryAfterMs.
 					</li>
 					<li className="flex items-center gap-2">
 						<div className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
-						AI Inference: Subject to LLM provider limits
+						File Storage: Max 10MB per upload and 500 files per organization
+					</li>
+					<li className="flex items-center gap-2">
+						<div className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
+						AI Inference: Subject to the configured LLM provider limits
 					</li>
 				</ul>
 			</div>

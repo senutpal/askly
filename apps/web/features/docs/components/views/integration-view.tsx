@@ -55,7 +55,7 @@ export const IntegrationView = () => {
 							<FeatureCard
 								variant="config-row"
 								label="data-organization-id"
-								desc="Your unique Clerk organization ID. Required for authentication."
+								desc="Your unique Clerk organization ID. Required to connect the widget to your organization."
 							/>
 							<FeatureCard
 								variant="config-row"

@@ -129,7 +129,11 @@ pnpm check
 
 `pnpm check` = `pnpm lint` (`biome ci --error-on-warnings .`) +
 `pnpm typecheck` (`turbo typecheck`, `tsc --noEmit` per workspace) +
-`pnpm check:comments`.
+`pnpm check:comments` + `pnpm check:api-reference`.
+
+`pnpm generate:api-reference` refreshes the generated public-endpoint manifest
+used by the API reference page; run it after adding or removing a public
+Convex function.
 
 CI (`.github/workflows/ci.yml`) additionally runs, in order:
 
@@ -140,6 +144,7 @@ pnpm build
 pnpm check:audit
 pnpm check:agent-files
 pnpm check:comments
+pnpm check:api-reference
 pnpm check:evals
 pnpm check:file-size --ref origin/main
 ```
