@@ -89,6 +89,29 @@ where the feature stops.
   records are deleted seven days after last update. Voice retention, visitor
   erasure, and conversation/session retention remove all voice transcripts,
   snapshots, and tickets in bounded batches.
+- Conversation and visitor erasure writes an `erasureJobs` row before deleting
+  the conversation or contact session. The job keeps the conversation ID,
+  thread ID, and contact session ID needed to resume incomplete voice, handoff,
+  CSAT, and unanswered-question cleanup; a reconciliation cron retries jobs that
+  stay incomplete for 30 minutes. The conversation and session rows are still
+  removed immediately, so the job row is the recovery anchor for scheduled work,
+  not a copy of the visitor's content.
+- Agent thread deletion is delegated to the agent component's asynchronous page
+  deletion. The erasure job retries a failed enqueue, but completion of the
+  component's own delete chain is outside this repository's transaction.
+- Warm-handoff transcripts keep the newest 800 messages or 700 KB. When the page
+  cap or the byte budget drops older messages, the transcript starts with
+  `[...earlier messages omitted]`.
+- `unansweredQuestions` rows are organization-level weekly aggregates keyed by
+  normalized question. Erasure deletes a matching row only when its count is
+  one; otherwise it clears the matching conversation and thread references and
+  keeps the shared count. It cannot subtract one visitor's contribution from an
+  aggregate, so a shared count can still include an erased visitor.
+- `faqGapDigests` snapshots question text for the weekly dashboard and has no
+  per-visitor linkage. Erasure does not remove digest items; they are deleted
+  only by analytics retention (`ASKLY_RETENTION_ANALYTICS_DAYS`, disabled by
+  default). Until that retention is configured, digest question text is a
+  residual personal-data copy.
 
 ## Voice input and bandwidth
 

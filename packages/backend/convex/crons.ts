@@ -16,6 +16,12 @@ crons.interval(
 );
 
 crons.interval(
+	"retry stale erasure jobs",
+	{ minutes: 30 },
+	internal.system.erasureJobs.retryStaleErasureJobs,
+);
+
+crons.interval(
 	"cleanup old crawl data",
 	{ hours: 1 },
 	internal.system.maintenance.cleanupOldCrawlData,

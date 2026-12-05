@@ -1,5 +1,4 @@
 import { v } from "convex/values";
-import { internal } from "../_generated/api";
 import { mutation, query } from "../_generated/server";
 import { appError, ErrorCodes } from "../lib/errors";
 import { limitContactSessionMetadata } from "../lib/piiLimits";
@@ -9,7 +8,7 @@ import {
 	contactSessionMetadataValidator,
 	contactSessionValidationValidator,
 } from "../lib/validators";
-import { eraseContactSessionBatch } from "../system/voiceErasure";
+import { eraseContactSessionBatch } from "../system/contactSessionErasure";
 
 const SESSION_DURATION = 24 * 60 * 60 * 1000;
 const MAX_NAME_LENGTH = 120;
@@ -171,14 +170,7 @@ export const requestErasure = mutation({
 	handler: async (ctx, args) => {
 		const session = await ctx.db.get(args.contactSessionId);
 		if (session) {
-			const progress = await eraseContactSessionBatch(ctx, session._id);
-			if (!progress.done) {
-				await ctx.scheduler.runAfter(
-					0,
-					internal.system.voiceErasure.eraseContactSessionData,
-					{ contactSessionId: session._id },
-				);
-			}
+			await eraseContactSessionBatch(ctx, session._id);
 		}
 
 		return { ok: true };
