@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { internalMutation } from "../_generated/server";
+import { deleteQuestionContributors } from "../lib/unansweredContributors";
 import { eraseContactSessionBatch } from "./contactSessionErasure";
 import { beginConversationErasure } from "./erasureJobs";
 
@@ -91,6 +92,7 @@ export const cleanupRetention = internalMutation({
 			scannedAnalytics += unanswered.length;
 			for (const row of unanswered) {
 				if (row.lastSeenAt >= cutoff) continue;
+				await deleteQuestionContributors(ctx, row._id);
 				await ctx.db.delete(row._id);
 				deletedAnalytics += 1;
 			}

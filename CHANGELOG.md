@@ -10,6 +10,19 @@ under `[Unreleased]`. Entries are grouped by the phase that landed them.
 
 ### Added
 
+- **Privacy** — Bounded, durable per-contributor tracking for
+  `unansweredQuestions`: a `unansweredQuestionContributors` table keeps each
+  visitor contribution separately instead of overwriting contributor identity;
+  per-visitor erasure subtracts only the erased contributor, recomputes
+  counts/phrasing, drops empty aggregates, scrubs rebuild digest items from
+  live sources, rejects in-flight writes after erasure via a durable
+  `erasedContributors` tombstone, caps contributor tracking
+  (`UNANSWERED_CONTRIBUTOR_LIMIT`), handles unmatchable legacy rows
+  conservatively without claiming attribution, and ships a bounded
+  `system.migrations.backfillUnansweredContributors` backfill.
+
+### Added
+
 - **Phase 6** — Root contributor docs: `CONTRIBUTING.md`, `ARCHITECTURE.md`,
   `TESTING.md` (states no tests by policy), `CODE_OF_CONDUCT.md`, alongside
   existing `SECURITY.md` and this changelog (P6-01).

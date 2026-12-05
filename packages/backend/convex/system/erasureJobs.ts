@@ -4,6 +4,7 @@ import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { internalMutation } from "../_generated/server";
 import type { ErasureStage } from "../lib/erasureJobTables";
+import { writeErasedContributorTombstone } from "../lib/unansweredContributors";
 
 const JOB_BATCH = 50;
 const STALE_MS = 30 * 60 * 1000;
@@ -24,6 +25,11 @@ export const beginConversationErasure = async (
 		.first();
 	if (existing) return existing._id;
 
+	await writeErasedContributorTombstone(ctx, {
+		organizationId: conversation.organizationId,
+		conversationId: conversation._id,
+		threadId: conversation.threadId,
+	});
 	const now = Date.now();
 	const jobId = await ctx.db.insert("erasureJobs", {
 		scope: "conversation",

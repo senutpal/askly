@@ -103,18 +103,60 @@ where the feature stops.
   cap or the byte budget drops older messages, the transcript starts with
   `[...earlier messages omitted]`.
 - `unansweredQuestions` rows are organization-level weekly aggregates keyed by
-  normalized question. Erasure deletes a matching row outright, including rows
-  with a shared count, so the erased visitor's question text is removed from
-  the aggregate. This over-deletes the aggregate for other visitors who asked
-  the same question that week; Askly does not keep per-contribution counts that
-  could subtract only one visitor.
-- `faqGapDigests` snapshots question text for the weekly dashboard and has no
-  per-visitor linkage. Erasure scrubs digest items whose source aggregate no
-  longer exists, in bounded pages. Weekly generation only reads live source
-  rows, so a late generation cannot restore a scrubbed item, and regeneration
-  with no live rows deletes the digest. Analytics retention
-  (`ASKLY_RETENTION_ANALYTICS_DAYS`) still bounds digests whose sources aged out
-  without an erasure.
+  normalized question. Contributor identity is not overwritten: each
+  contribution is tracked durably per contributor (one conversation; thread
+  identity when no conversation is bound) in `unansweredQuestionContributors`,
+  with a per-contributor count, per-contributor question phrasing, and
+  first/last-seen timestamps. Contributions without contributor identity are
+  not retained. Per-visitor linkage is never overwritten by other
+  contributors; it is exactly what erasure matches on, and erasure removes a
+  contributor's rows. Aggregate `count` is recomputed as the sum of tracked
+  contributor counts plus `untrackedCount`. Per-question contributor tracking
+  is bounded (`UNANSWERED_CONTRIBUTOR_LIMIT`); contributions from additional
+  contributors beyond the cap are not recorded or counted, so nothing is left
+  to erase and no unbounded per-visitor list grows. Erasure removes only the
+  erased contributor's rows, recomputes counts, re-derives question phrasing
+  from remaining contributors, drops the aggregate when no tracked or
+  untracked contributions remain, and then scrubs digests. Erasure work is
+  bounded in batches with durable continuation, and it cannot be outrun by
+  in-flight writes (see tombstone note below).
+- Preventing in-flight writes after erasure: conversation/visitor erasure
+  writes a durable `erasedContributors` tombstone (organization ID, opaque
+  conversation ID, thread ID, timestamp; no visitor content) in the same
+  transaction that begins erasure, before any cleanup. `recordUnansweredQuestion`
+  checks, inside its own transaction, that the conversation still exists, is
+  not being erased, belongs to the organization, matches the thread, and has
+  no tombstone, so a contribution ordered after erasure commits is rejected;
+  a contribution ordered before it is applied and then removed by erasure
+  (Convex serializable ordering). The tombstone retains only opaque IDs and is
+  kept durably; it is not visitor content, but it is a residual record that a
+  conversation once existed.
+- Legacy `unansweredQuestions` rows written before per-contributor tracking
+  cannot be re-attributed. They are handled conservatively, never as proof of
+  per-visitor attribution: a legacy row is removed if its recorded
+  conversation/thread matches the erased contributor, otherwise it is left
+  intact, and a legacy matching row is removed outright rather than
+  subtracting an exactly known per-contributor amount. Contributions recorded
+  before tracking cannot be reconstructed; the `system.migrations`
+  `backfillUnansweredContributors` batch backfill marks such rows
+  `legacyAttribution`, moves counts not provable as tracked contributions into
+  `untrackedCount`, preserves totals, and fabricates no contributor rows.
+  Residual gap: for unmatchable legacy rows, Askly cannot prove an erased
+  visitor did not contribute, cannot subtract an exact per-contributor amount,
+  and keeps the retained count; privacy is conservative in matching but exact
+  attribution for legacy data is not achievable. The same applies to
+  `untrackedCount` contributions on partly tracked rows. Legacy residuals are
+  aged out by analytics retention.
+- `faqGapDigests` snapshots question text for the weekly dashboard. Erasure
+  scrubs digest items, in bounded pages: items whose source aggregate no
+  longer exists are dropped, and surviving items are rebuilt from live source
+  rows (question, count, lastSeenAt) so counts cannot stay stale after a
+  contributor is erased. Weekly generation only reads live source rows, so a
+  late generation cannot restore a scrubbed item, and regeneration with no
+  live rows deletes the digest. Analytics retention
+  (`ASKLY_RETENTION_ANALYTICS_DAYS`) still bounds digests whose sources aged
+  out without an erasure, and removes orphaned contributor rows with their
+  aggregate.
 
 ## Voice input and bandwidth
 

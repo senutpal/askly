@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
+import type { Doc } from "../_generated/dataModel";
 import { internalMutation } from "../_generated/server";
 import {
 	FAQ_DIGEST_SCRUB_BATCH,
@@ -11,7 +12,32 @@ import {
 	previousWeekRange,
 	startOfWeek,
 } from "../lib/faqGaps";
+import {
+	applyContribution,
+	contributorKeyOf,
+	isErasedContributor,
+} from "../lib/unansweredContributors";
 import { uniqueDoc } from "../lib/uniqueDoc";
+
+const unchangedItems = (
+	before: readonly {
+		question: string;
+		count: number;
+		lastSeenAt: number;
+	}[],
+	after: readonly {
+		question: string;
+		count: number;
+		lastSeenAt: number;
+	}[],
+) =>
+	before.length === after.length &&
+	before.every(
+		(item, index) =>
+			item.question === after[index]?.question &&
+			item.count === after[index]?.count &&
+			item.lastSeenAt === after[index]?.lastSeenAt,
+	);
 
 export const recordUnansweredQuestion = internalMutation({
 	args: {
@@ -26,8 +52,9 @@ export const recordUnansweredQuestion = internalMutation({
 		if (!isSupportQuestion(question)) return null;
 
 		const conversationId = args.conversationId;
+		let conversation: Doc<"conversations"> | null = null;
 		if (conversationId) {
-			const conversation = await ctx.db.get(conversationId);
+			conversation = await ctx.db.get(conversationId);
 			if (
 				!conversation ||
 				conversation.organizationId !== args.organizationId ||
@@ -37,7 +64,7 @@ export const recordUnansweredQuestion = internalMutation({
 			}
 		} else if (args.threadId) {
 			const threadId = args.threadId;
-			const conversation = await ctx.db
+			conversation = await ctx.db
 				.query("conversations")
 				.withIndex("by_thread_id", (q) => q.eq("threadId", threadId))
 				.first();
@@ -49,42 +76,37 @@ export const recordUnansweredQuestion = internalMutation({
 			}
 		}
 
-		const normalizedQuestion = normalizeQuestion(question);
-		const weekStart = startOfWeek(Date.now());
-		const seenAt = Date.now();
-		const existing = await ctx.db
-			.query("unansweredQuestions")
-			.withIndex(
-				"by_organization_id_and_normalized_question_and_week_start",
-				(q) =>
-					q
-						.eq("organizationId", args.organizationId)
-						.eq("normalizedQuestion", normalizedQuestion)
-						.eq("weekStart", weekStart),
+		const effectiveConversationId = conversation?._id ?? conversationId;
+		const effectiveThreadId = args.threadId ?? conversation?.threadId;
+		const contributorKey = contributorKeyOf(
+			effectiveConversationId,
+			effectiveThreadId,
+		);
+		if (!contributorKey) return null;
+		if (
+			await isErasedContributor(
+				ctx,
+				args.organizationId,
+				effectiveConversationId,
+				effectiveThreadId,
 			)
-			.first();
-
-		if (existing) {
-			await ctx.db.patch(existing._id, {
-				question,
-				count: existing.count + 1,
-				lastSeenAt: seenAt,
-				...(args.threadId ? { threadId: args.threadId } : {}),
-				...(args.conversationId ? { conversationId: args.conversationId } : {}),
-			});
+		) {
 			return null;
 		}
 
-		await ctx.db.insert("unansweredQuestions", {
+		await applyContribution(ctx, {
 			organizationId: args.organizationId,
 			question,
-			normalizedQuestion,
-			weekStart,
-			count: 1,
-			firstSeenAt: seenAt,
-			lastSeenAt: seenAt,
-			...(args.threadId ? { threadId: args.threadId } : {}),
-			...(args.conversationId ? { conversationId: args.conversationId } : {}),
+			normalizedQuestion: normalizeQuestion(question),
+			weekStart: startOfWeek(Date.now()),
+			seenAt: Date.now(),
+			...(effectiveConversationId !== undefined
+				? { conversationId: effectiveConversationId }
+				: {}),
+			...(effectiveThreadId !== undefined
+				? { threadId: effectiveThreadId }
+				: {}),
+			contributorKey,
 		});
 
 		return null;
@@ -242,9 +264,14 @@ export const scrubOrganizationDigests = internalMutation({
 								.eq("weekStart", digest.periodStart),
 					)
 					.first();
-				if (source) kept.push(item);
+				if (!source) continue;
+				kept.push({
+					question: source.question,
+					count: source.count,
+					lastSeenAt: source.lastSeenAt,
+				});
 			}
-			if (kept.length === digest.items.length) continue;
+			if (unchangedItems(digest.items, kept)) continue;
 			removed += digest.items.length - kept.length;
 			if (kept.length === 0) {
 				await ctx.db.delete(digest._id);
