@@ -65,7 +65,8 @@ export const ApiReferenceErrorSection = () => (
 					</li>
 					<li className="flex items-center gap-2">
 						<div className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
-						Rate-limited calls return the RATE_LIMITED code with retryAfterMs.
+						Askly's rate limits return RATE_LIMITED with retryAfterMs. Provider
+						throttling may return a different error.
 					</li>
 					<li className="flex items-center gap-2">
 						<div className="w-1.5 h-1.5 rounded-full bg-zinc-400" />

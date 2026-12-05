@@ -26,7 +26,7 @@ export const ApiReferenceWidgetSection = () => (
 			variant="api"
 			title="init(config)"
 			label="Method"
-			description="Re-initializes the widget with a different organization or position. The embed script must already be loaded; a data-organization-id attribute is still required on first load."
+			description="Re-initializes the widget with a different organization or position. Pass a configuration object; omitted options keep their current values. The embed script must already be loaded with a data-organization-id attribute."
 		>
 			<InfoCard
 				variant="code"
@@ -41,12 +41,12 @@ export const ApiReferenceWidgetSection = () => (
 					{
 						name: "organizationId",
 						type: "string",
-						desc: "Organization to connect. Defaults to the loaded script value.",
+						desc: "Organization to connect. If omitted, keeps the current value.",
 					},
 					{
 						name: "position",
 						type: "'bottom-right' | 'bottom-left'",
-						desc: "Launcher placement. Defaults to data-position or bottom-right.",
+						desc: "Launcher placement. If omitted, keeps the current value.",
 					},
 				]}
 			/>
@@ -81,8 +81,8 @@ export const ApiReferenceWidgetSection = () => (
 		<InfoCard variant="api" title="destroy()" label="Void">
 			<p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4">
 				Removes the widget from the DOM and cleans up its listeners. Call{" "}
-				<code className="text-sm font-mono">init()</code> to render it again;
-				the page does not need to reload.
+				<code className="text-sm font-mono">{"init({})"}</code> to render it
+				again; the page does not need to reload.
 			</p>
 			<InfoCard variant="code" code="window.AsklyWidget.destroy();" />
 		</InfoCard>
