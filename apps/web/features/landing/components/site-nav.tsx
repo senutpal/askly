@@ -2,11 +2,14 @@
 
 import { SignInButton } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
+import type { SupportedLanguage } from "@workspace/shared/types";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import type { LandingNavMessages } from "@/features/i18n/messages";
 import { LANDING_LINKS } from "../config";
 import styles from "../styles/landing.module.css";
 import { Arrow } from "./arrow";
+import { LocaleSwitcher } from "./locale-switcher";
 import { Logo } from "./logo";
 
 const focusableSelector = "a[href], button:not([disabled])";
@@ -18,7 +21,13 @@ const isCurrentTabClick = (event: React.MouseEvent<HTMLAnchorElement>) =>
 	!event.metaKey &&
 	!event.shiftKey;
 
-export const SiteNav = () => {
+export const SiteNav = ({
+	copy,
+	locale,
+}: {
+	copy: LandingNavMessages;
+	locale: SupportedLanguage;
+}) => {
 	const [open, setOpen] = useState(false);
 	const navRef = useRef<HTMLElement>(null);
 	const brandRef = useRef<HTMLAnchorElement>(null);
@@ -129,28 +138,31 @@ export const SiteNav = () => {
 			<nav
 				ref={navRef}
 				className={styles.nav}
-				aria-label="Main navigation"
+				aria-label={copy.ariaLabel}
 				onKeyDown={handleKeyDown}
 			>
 				<a
 					ref={brandRef}
 					className={styles.brand}
 					href={LANDING_LINKS.top}
-					aria-label="Askly home"
+					aria-label={copy.brandHome}
 					onClick={closeMenu}
 				>
 					<Logo size={20} />
 					<span>Askly</span>
 				</a>
 				<div className={styles.navLinks}>
-					<Link href={LANDING_LINKS.docs}>Docs</Link>
+					<Link href={LANDING_LINKS.docs}>{copy.docs}</Link>
 					<a href={LANDING_LINKS.github}>GitHub</a>
 				</div>
-				<SignInButton mode="modal" appearance={{ baseTheme: dark }}>
-					<button type="button" className={styles.signIn}>
-						Sign in <Arrow />
-					</button>
-				</SignInButton>
+				<div className={styles.navActions}>
+					<LocaleSwitcher label={copy.language} locale={locale} />
+					<SignInButton mode="modal" appearance={{ baseTheme: dark }}>
+						<button type="button" className={styles.signIn}>
+							{copy.signIn} <Arrow />
+						</button>
+					</SignInButton>
+				</div>
 				<button
 					ref={toggleRef}
 					type="button"
@@ -163,7 +175,7 @@ export const SiteNav = () => {
 					}}
 				>
 					<span className={styles.visuallyHidden}>
-						{open ? "Close menu" : "Menu"}
+						{open ? copy.closeMenu : copy.menu}
 					</span>
 					<span
 						className={`${styles.menuIcon} ${open ? styles.menuIconOpen : ""}`}
@@ -185,7 +197,7 @@ export const SiteNav = () => {
 							if (isCurrentTabClick(event)) closeMenu();
 						}}
 					>
-						Docs <Arrow />
+						{copy.docs} <Arrow />
 					</Link>
 					<a
 						href={LANDING_LINKS.github}
@@ -195,9 +207,14 @@ export const SiteNav = () => {
 					>
 						GitHub <Arrow />
 					</a>
+					<LocaleSwitcher
+						className={styles.mobileLocale}
+						label={copy.language}
+						locale={locale}
+					/>
 					<SignInButton mode="modal" appearance={{ baseTheme: dark }}>
 						<button type="button" onClick={closeMenu}>
-							Sign in <Arrow />
+							{copy.signIn} <Arrow />
 						</button>
 					</SignInButton>
 				</div>
