@@ -4,6 +4,26 @@ export const createSpaNavigationHook = (
 	const historyRef = window.history;
 	const savedPushState = historyRef.pushState;
 	const savedReplaceState = historyRef.replaceState;
+	const ownPushState = Boolean(
+		Object.getOwnPropertyDescriptor(historyRef, "pushState"),
+	);
+	const ownReplaceState = Boolean(
+		Object.getOwnPropertyDescriptor(historyRef, "replaceState"),
+	);
+	let title = document.title;
+	const observer = new MutationObserver(() => {
+		if (document.title !== title) {
+			title = document.title;
+			onNavigate();
+		}
+	});
+	if (document.head) {
+		observer.observe(document.head, {
+			childList: true,
+			subtree: true,
+			characterData: true,
+		});
+	}
 
 	const patchedPushState = function patchedPushState(
 		this: History,
@@ -27,11 +47,14 @@ export const createSpaNavigationHook = (
 	historyRef.replaceState = patchedReplaceState;
 
 	return () => {
+		observer.disconnect();
 		if (historyRef.pushState === patchedPushState) {
-			historyRef.pushState = savedPushState;
+			if (ownPushState) historyRef.pushState = savedPushState;
+			else Reflect.deleteProperty(historyRef, "pushState");
 		}
 		if (historyRef.replaceState === patchedReplaceState) {
-			historyRef.replaceState = savedReplaceState;
+			if (ownReplaceState) historyRef.replaceState = savedReplaceState;
+			else Reflect.deleteProperty(historyRef, "replaceState");
 		}
 	};
 };
