@@ -164,6 +164,40 @@
 	color: var(--ink);
 }
 
+.navActions {
+	display: flex;
+	align-items: center;
+	justify-self: end;
+	gap: 14px;
+}
+
+.localePicker {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--secondary);
+	font-size: 13px;
+}
+
+.localeIcon {
+	width: 14px;
+	height: 14px;
+}
+
+.localeSelect {
+	max-width: 9rem;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	padding: 8px 0;
+}
+
+.footerLocale {
+	color: var(--footer-text);
+}
+
 .signIn {
 	justify-self: end;
 	gap: 8px;
@@ -822,7 +856,7 @@ a:hover > .arrow {
 	}
 
 	.navLinks,
-	.signIn {
+	.navActions {
 		display: none;
 	}
 
@@ -911,6 +945,29 @@ a:hover > .arrow {
 	.mobileLinks a:hover,
 	.mobileLinks button:hover {
 		color: var(--accent);
+	}
+
+	.mobileLocale {
+		display: flex;
+		justify-content: space-between;
+		width: 100%;
+		min-height: 68px;
+		border-bottom: 1px solid var(--line);
+		color: inherit;
+		font-size: 30px;
+		font-weight: 550;
+		letter-spacing: -0.035em;
+	}
+
+	.mobileLocale .localeIcon {
+		width: 20px;
+		height: 20px;
+	}
+
+	.mobileLocale .localeSelect {
+		max-width: 60%;
+		font: inherit;
+		letter-spacing: inherit;
 	}
 
 	.mobileLinks a .arrow,

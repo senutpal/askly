@@ -1,5 +1,7 @@
 import { SignUpButton } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
+import { getUiMessages } from "@/features/i18n/messages";
+import { getRequestLocale } from "@/features/i18n/server";
 import { Arrow } from "./components/arrow";
 import { ChatDemo } from "./components/chat-demo";
 import { DashboardPreview } from "./components/dashboard-preview";
@@ -10,14 +12,17 @@ import { SiteNav } from "./components/site-nav";
 import { inter } from "./font";
 import styles from "./styles/landing.module.css";
 
-export const LandingPage = () => {
+export const LandingPage = async () => {
+	const locale = await getRequestLocale();
+	const copy = getUiMessages(locale);
+
 	return (
 		<div className={`${inter.variable} ${styles.page}`} data-landing>
 			<a className={styles.skipLink} href="#main">
-				Skip to content
+				{copy.landing.skipToContent}
 			</a>
 			<Landscape />
-			<SiteNav />
+			<SiteNav copy={copy.landing.nav} locale={locale} />
 			<main id="main" className={styles.main} tabIndex={-1}>
 				<section
 					className={styles.hero}
@@ -36,7 +41,7 @@ export const LandingPage = () => {
 						<div className={styles.heroActions}>
 							<SignUpButton mode="modal" appearance={{ baseTheme: dark }}>
 								<button type="button" className={styles.startLink}>
-									Get started <Arrow />
+									{copy.landing.getStarted} <Arrow />
 								</button>
 							</SignUpButton>
 						</div>
@@ -46,7 +51,11 @@ export const LandingPage = () => {
 				<ChatDemo />
 				<Setup />
 			</main>
-			<SiteFooter />
+			<SiteFooter
+				brandHome={copy.landing.nav.brandHome}
+				copy={copy.landing.footer}
+				locale={locale}
+			/>
 		</div>
 	);
 };
