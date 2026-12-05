@@ -70,7 +70,7 @@ const eraseCsatPage = async (ctx: MutationCtx, target: ExtrasTarget) => {
 	return remaining.length === 0;
 };
 
-const eraseUnansweredRow = async (
+export const eraseUnansweredRow = async (
 	ctx: MutationCtx,
 	row: Doc<"unansweredQuestions">,
 	target: ExtrasTarget,
@@ -79,18 +79,13 @@ const eraseUnansweredRow = async (
 	const matchesThread = row.threadId === target.threadId;
 	if (!matchesConversation && !matchesThread) return;
 
-	if (row.count <= 1) {
-		await ctx.db.delete(row._id);
-		return;
-	}
-
-	await ctx.db.patch(row._id, {
-		...(matchesConversation ? { conversationId: undefined } : {}),
-		...(matchesThread ? { threadId: undefined } : {}),
-	});
+	await ctx.db.delete(row._id);
 };
 
-const eraseUnansweredPage = async (ctx: MutationCtx, target: ExtrasTarget) => {
+export const eraseUnansweredPage = async (
+	ctx: MutationCtx,
+	target: ExtrasTarget,
+): Promise<{ done: boolean; deleted: number }> => {
 	const byConversation = await ctx.db
 		.query("unansweredQuestions")
 		.withIndex("by_conversation_id", (q) =>
@@ -119,7 +114,10 @@ const eraseUnansweredPage = async (ctx: MutationCtx, target: ExtrasTarget) => {
 		.query("unansweredQuestions")
 		.withIndex("by_thread_id", (q) => q.eq("threadId", target.threadId))
 		.take(1);
-	return remainingConversation.length === 0 && remainingThread.length === 0;
+	return {
+		done: remainingConversation.length === 0 && remainingThread.length === 0,
+		deleted: byConversation.length + byThread.length,
+	};
 };
 
 export const eraseConversationExtras = internalMutation({
@@ -128,6 +126,7 @@ export const eraseConversationExtras = internalMutation({
 		threadId: v.string(),
 		organizationId: v.string(),
 		jobId: v.optional(v.id("erasureJobs")),
+		scrubDigests: v.optional(v.boolean()),
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
@@ -138,21 +137,41 @@ export const eraseConversationExtras = internalMutation({
 		};
 		const handoffDone = await eraseHandoffPage(ctx, target);
 		const csatDone = await eraseCsatPage(ctx, target);
-		const unansweredDone = await eraseUnansweredPage(ctx, target);
-		if (!handoffDone || !csatDone || !unansweredDone) {
+		const unanswered = await eraseUnansweredPage(ctx, target);
+		const scrubNeeded = args.scrubDigests === true || unanswered.deleted > 0;
+		const continuation = {
+			conversationId: args.conversationId,
+			threadId: args.threadId,
+			organizationId: args.organizationId,
+			jobId: args.jobId,
+			scrubDigests: scrubNeeded,
+		};
+		if (!handoffDone || !csatDone || !unanswered.done) {
 			await touchErasureJob(ctx, args.jobId);
 			await ctx.scheduler.runAfter(
 				0,
 				internal.system.eraseConversationExtras.eraseConversationExtras,
-				{
-					conversationId: args.conversationId,
-					threadId: args.threadId,
-					organizationId: args.organizationId,
-					jobId: args.jobId,
-				},
+				continuation,
 			);
 			return null;
 		}
+
+		if (scrubNeeded) {
+			const digestScrub = await ctx.runMutation(
+				internal.system.faqGaps.scrubOrganizationDigests,
+				{ organizationId: target.organizationId },
+			);
+			if (digestScrub.more) {
+				await touchErasureJob(ctx, args.jobId);
+				await ctx.scheduler.runAfter(
+					0,
+					internal.system.eraseConversationExtras.eraseConversationExtras,
+					continuation,
+				);
+				return null;
+			}
+		}
+
 		await supportAgent.deleteThreadAsync(ctx, { threadId: args.threadId });
 		if (args.jobId) {
 			await completeErasureStage(ctx, args.jobId, "extras");
