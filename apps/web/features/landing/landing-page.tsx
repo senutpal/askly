@@ -1,5 +1,6 @@
 import { SignUpButton } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
+import { getLanguageDirection } from "@workspace/shared/config/languages";
 import { getUiMessages } from "@/features/i18n/messages";
 import { getRequestLocale } from "@/features/i18n/server";
 import { Arrow } from "./components/arrow";
@@ -15,10 +16,16 @@ import styles from "./styles/landing.module.css";
 export const LandingPage = async () => {
 	const locale = await getRequestLocale();
 	const copy = getUiMessages(locale);
+	const direction = getLanguageDirection(locale);
 
 	return (
-		<div className={`${inter.variable} ${styles.page}`} data-landing>
-			<a className={styles.skipLink} href="#main">
+		<div
+			className={`${inter.variable} ${styles.page}`}
+			data-landing
+			lang="en"
+			dir="ltr"
+		>
+			<a className={styles.skipLink} href="#main" lang={locale} dir={direction}>
 				{copy.landing.skipToContent}
 			</a>
 			<Landscape />
@@ -40,7 +47,12 @@ export const LandingPage = async () => {
 						</p>
 						<div className={styles.heroActions}>
 							<SignUpButton mode="modal" appearance={{ baseTheme: dark }}>
-								<button type="button" className={styles.startLink}>
+								<button
+									type="button"
+									className={styles.startLink}
+									lang={locale}
+									dir={direction}
+								>
 									{copy.landing.getStarted} <Arrow />
 								</button>
 							</SignUpButton>

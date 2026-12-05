@@ -2,6 +2,7 @@
 
 import {
 	getAllLanguages,
+	getLanguageDirection,
 	isLanguageSupported,
 } from "@workspace/shared/config/languages";
 import type { SupportedLanguage } from "@workspace/shared/types";
@@ -25,6 +26,8 @@ export const LocaleSwitcher = ({
 	return (
 		<label
 			className={`${styles.localePicker}${className ? ` ${className}` : ""}`}
+			lang={locale}
+			dir={getLanguageDirection(locale)}
 		>
 			<Globe aria-hidden className={styles.localeIcon} />
 			<span className={styles.visuallyHidden}>{label}</span>
@@ -42,7 +45,11 @@ export const LocaleSwitcher = ({
 				value={locale}
 			>
 				{getAllLanguages().map((language) => (
-					<option key={language.code} value={language.code}>
+					<option
+						key={language.code}
+						value={language.code}
+						lang={language.code}
+					>
 						{language.nativeName}
 					</option>
 				))}
