@@ -127,6 +127,7 @@ export const eraseConversationExtras = internalMutation({
 		organizationId: v.string(),
 		jobId: v.optional(v.id("erasureJobs")),
 		scrubDigests: v.optional(v.boolean()),
+		digestCursor: v.optional(v.number()),
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
@@ -145,6 +146,7 @@ export const eraseConversationExtras = internalMutation({
 			organizationId: args.organizationId,
 			jobId: args.jobId,
 			scrubDigests: scrubNeeded,
+			digestCursor: args.digestCursor,
 		};
 		if (!handoffDone || !csatDone || !unanswered.done) {
 			await touchErasureJob(ctx, args.jobId);
@@ -159,14 +161,17 @@ export const eraseConversationExtras = internalMutation({
 		if (scrubNeeded) {
 			const digestScrub = await ctx.runMutation(
 				internal.system.faqGaps.scrubOrganizationDigests,
-				{ organizationId: target.organizationId },
+				{
+					organizationId: target.organizationId,
+					cursor: args.digestCursor,
+				},
 			);
-			if (digestScrub.more) {
+			if (digestScrub.more && digestScrub.nextCursor !== null) {
 				await touchErasureJob(ctx, args.jobId);
 				await ctx.scheduler.runAfter(
 					0,
 					internal.system.eraseConversationExtras.eraseConversationExtras,
-					continuation,
+					{ ...continuation, digestCursor: digestScrub.nextCursor },
 				);
 				return null;
 			}
