@@ -268,10 +268,11 @@ import { createSpaNavigationHook } from "./spa-navigation";
 		iframeLoaded = false;
 		isOpen = false;
 		rendered = false;
-		win[INSTANCE_MARKER] = false;
+		if (win[WIDGET_GLOBAL] === widgetApi) win[INSTANCE_MARKER] = false;
 	}
 
 	function reinit(newConfig: AsklyWidgetInitConfig) {
+		if (win[WIDGET_GLOBAL] !== widgetApi) return;
 		destroy();
 
 		if (newConfig.organizationId) {

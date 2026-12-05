@@ -36,5 +36,19 @@ export const findEmbedScript = (): HTMLScriptElement | null => {
 			`script[${ORGANIZATION_ID_ATTRIBUTE}]`,
 		),
 	);
-	return candidates[0] ?? null;
+	const matching = candidates.filter((script) => {
+		try {
+			return /\/(?:widget(?:\.iife)?|embed)\.js$/.test(
+				new URL(script.src).pathname,
+			);
+		} catch {
+			return false;
+		}
+	});
+	if (matching.length === 1) return matching[0] ?? null;
+	if (matching.length === 0 && candidates.length === 1)
+		return candidates[0] ?? null;
+	if (candidates.length > 1)
+		console.error("Askly Widget: ambiguous embed script");
+	return null;
 };
