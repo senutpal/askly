@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { internalMutation } from "../_generated/server";
 import {
+	FAQ_DIGEST_SCRUB_BATCH,
 	FAQ_GAP_QUESTION_MAX_LENGTH,
 	FAQ_GAP_SCAN_LIMIT,
 	FAQ_GAP_TOP_ITEMS,
@@ -144,7 +145,19 @@ export const generateOrganizationDigest = internalMutation({
 			)
 			.take(FAQ_GAP_SCAN_LIMIT);
 
-		if (rows.length > 0) {
+		const existing = await uniqueDoc(
+			ctx.db
+				.query("faqGapDigests")
+				.withIndex("by_organization_id_and_period_start", (q) =>
+					q
+						.eq("organizationId", args.organizationId)
+						.eq("periodStart", args.periodStart),
+				),
+		);
+
+		if (rows.length === 0) {
+			if (existing) await ctx.db.delete(existing._id);
+		} else {
 			const items = rows
 				.sort(
 					(a, b) =>
@@ -164,16 +177,6 @@ export const generateOrganizationDigest = internalMutation({
 				generatedAt: Date.now(),
 				items,
 			};
-			const existing = await uniqueDoc(
-				ctx.db
-					.query("faqGapDigests")
-					.withIndex("by_organization_id_and_period_start", (q) =>
-						q
-							.eq("organizationId", args.organizationId)
-							.eq("periodStart", args.periodStart),
-					),
-			);
-
 			if (existing) {
 				await ctx.db.patch(existing._id, fields);
 			} else {
@@ -196,5 +199,58 @@ export const generateOrganizationDigest = internalMutation({
 		);
 
 		return null;
+	},
+});
+
+export const scrubOrganizationDigests = internalMutation({
+	args: {
+		organizationId: v.string(),
+	},
+	returns: v.object({
+		scanned: v.number(),
+		removed: v.number(),
+		more: v.boolean(),
+	}),
+	handler: async (ctx, args) => {
+		const digests = await ctx.db
+			.query("faqGapDigests")
+			.withIndex("by_organization_id_and_period_start", (q) =>
+				q.eq("organizationId", args.organizationId),
+			)
+			.order("desc")
+			.take(FAQ_DIGEST_SCRUB_BATCH + 1);
+		const page = digests.slice(0, FAQ_DIGEST_SCRUB_BATCH);
+		let removed = 0;
+
+		for (const digest of page) {
+			const kept: typeof digest.items = [];
+			for (const item of digest.items) {
+				const source = await ctx.db
+					.query("unansweredQuestions")
+					.withIndex(
+						"by_organization_id_and_normalized_question_and_week_start",
+						(q) =>
+							q
+								.eq("organizationId", args.organizationId)
+								.eq("normalizedQuestion", normalizeQuestion(item.question))
+								.eq("weekStart", digest.periodStart),
+					)
+					.first();
+				if (source) kept.push(item);
+			}
+			if (kept.length === digest.items.length) continue;
+			removed += digest.items.length - kept.length;
+			if (kept.length === 0) {
+				await ctx.db.delete(digest._id);
+			} else {
+				await ctx.db.patch(digest._id, { items: kept });
+			}
+		}
+
+		return {
+			scanned: page.length,
+			removed,
+			more: digests.length > FAQ_DIGEST_SCRUB_BATCH,
+		};
 	},
 });
