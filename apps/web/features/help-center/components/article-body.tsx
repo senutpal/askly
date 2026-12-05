@@ -14,7 +14,7 @@ export const ArticleBody = ({
 	}
 
 	return (
-		<div className="space-y-5 text-base leading-8 text-foreground/90">
+		<div className="space-y-5 text-base leading-8 text-foreground/90" lang="">
 			{paragraphs.map((paragraph) => (
 				<p key={paragraph.id} className="whitespace-pre-wrap">
 					{paragraph.text}

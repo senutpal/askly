@@ -74,7 +74,7 @@ export function getAllLanguages(): LanguageConfig[] {
 }
 
 export function isLanguageSupported(code: string): code is SupportedLanguage {
-	return code in SUPPORTED_LANGUAGES;
+	return Object.hasOwn(SUPPORTED_LANGUAGES, code);
 }
 
 export function getLanguageDirection(code: SupportedLanguage): "ltr" | "rtl" {

@@ -33,12 +33,19 @@ const DocumentRow = ({
 			className="group flex items-center justify-between gap-4 px-5 py-5 transition-colors hover:bg-muted/40 sm:px-6"
 		>
 			<div className="min-w-0 space-y-1.5">
-				<h2 className="truncate text-lg font-semibold tracking-tight group-hover:text-primary">
+				<h2
+					className="truncate text-lg font-semibold tracking-tight group-hover:text-primary"
+					lang=""
+				>
 					{document.title}
 				</h2>
 				<div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
 					{document.category ? (
-						<Badge variant="secondary" className="rounded-md font-normal">
+						<Badge
+							variant="secondary"
+							className="rounded-md font-normal"
+							lang=""
+						>
 							{document.category}
 						</Badge>
 					) : null}
