@@ -9,6 +9,12 @@ import { Logo } from "./logo";
 
 const turnSelector = "[data-turn]";
 
+const statusClass = {
+	success: styles.demoStatusSuccess ?? "",
+	warning: styles.demoStatusWarning ?? "",
+	neutral: styles.demoStatusNeutral ?? "",
+} as const;
+
 export const ChatDemo = () => {
 	const [enhanced, setEnhanced] = useState(false);
 	const [active, setActive] = useState(0);
@@ -79,9 +85,9 @@ export const ChatDemo = () => {
 		const current = focusedIndex < 0 ? active : focusedIndex;
 		let next: number | undefined;
 
-		if (event.key === (stacked ? "ArrowRight" : "ArrowDown")) {
+		if (event.key === "ArrowRight" || event.key === "ArrowDown") {
 			next = (current + 1) % DEMO_EXAMPLES.length;
-		} else if (event.key === (stacked ? "ArrowLeft" : "ArrowUp")) {
+		} else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
 			next = (current + DEMO_EXAMPLES.length - 1) % DEMO_EXAMPLES.length;
 		} else if (event.key === "Home") {
 			next = 0;
@@ -125,7 +131,10 @@ export const ChatDemo = () => {
 				<div className={styles.demoGuide}>
 					<div className={styles.demoIntro}>
 						<h2 id="demo-heading">See Askly answer</h2>
-						<p>Choose an example to see how Askly replies.</p>
+						<p>
+							Pick a scenario to see the reply, its source, and what reaches
+							your team.
+						</p>
 					</div>
 					<div
 						className={styles.demoTabs}
@@ -166,7 +175,19 @@ export const ChatDemo = () => {
 					</div>
 					<div className={styles.demoPanels}>
 						{DEMO_EXAMPLES.map(
-							({ name, lang, question, reply, source, status }, index) => (
+							(
+								{
+									name,
+									lang,
+									question,
+									reply,
+									source,
+									snippet,
+									status,
+									statusTone,
+								},
+								index,
+							) => (
 								<div
 									key={name}
 									ref={(element) => {
@@ -221,14 +242,17 @@ export const ChatDemo = () => {
 														aria-hidden="true"
 													/>
 												</summary>
-												<p>
-													Example doc: Go to Orders in your account and select
-													Track order.
-												</p>
+												{snippet ? <p>{snippet}</p> : null}
 											</details>
 										) : null}
 										{status ? (
-											<p className={styles.demoStatus}>{status}</p>
+											<p
+												className={`${styles.demoStatus} ${
+													statusClass[statusTone ?? "success"]
+												}`}
+											>
+												{status}
+											</p>
 										) : null}
 									</div>
 								</div>

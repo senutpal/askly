@@ -1,16 +1,20 @@
-import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
+import {
+	PUBLIC_APP_ORIGIN,
+	PUBLIC_WIDGET_ORIGIN,
+	widgetScriptSrc,
+} from "@workspace/shared/config/urls";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || PUBLIC_APP_ORIGIN;
 
 export const LANDING_TITLE = "Askly";
 
 export const LANDING_DESCRIPTION =
-	"Askly answers from your docs in your customer’s language and sends the full conversation to your team when needed.";
+	"Askly answers customer questions strictly from your docs with inline citations, refuses when evidence is missing, replies in your customer’s language, and hands off the full thread.";
 
 export const LANDING_OG_IMAGE = `${SITE_URL}/og/og-hero.jpg`;
 
 export const LANDING_OG_IMAGE_ALT =
-	"Askly: Support that reads your docs. A path winds through green hills.";
+	"Askly product page: support answers grounded in documentation, with inline citations and team handoff.";
 
 export const LANDING_LINKS = {
 	docs: "/docs",
@@ -20,23 +24,33 @@ export const LANDING_LINKS = {
 	github: "https://github.com/senutpal/askly",
 } as const;
 
+const widgetOrigin = process.env.NEXT_PUBLIC_WIDGET_URL || PUBLIC_WIDGET_ORIGIN;
+
+export const EMBED_SCRIPT = `<script
+  src="${widgetScriptSrc(widgetOrigin)}"
+  data-organization-id="org_xxxxxxxx"
+  data-position="bottom-right"
+></script>`;
+
 export const SETUP_STEPS = [
 	{
-		title: "Add your help content",
+		title: "Add your docs",
 		detail:
-			"Upload PDFs and images, or let Askly crawl the pages you already have.",
+			"Upload PDFs and images, or crawl the pages you already publish. Askly indexes each source before it answers.",
 	},
 	{
-		title: "Embed the chat widget",
+		title: "Embed the widget",
 		detail:
-			"Add one script tag to your site. Set the greeting and suggested questions in Askly.",
+			"Add one script tag to your site. Set the greeting and suggested questions in the dashboard.",
 	},
 	{
-		title: "Take over in your inbox",
+		title: "Take over the thread",
 		detail:
-			"When someone asks for a person, your team can pick up the conversation with its history.",
+			"When a customer asks for a person, the full conversation and its citations land in your inbox.",
 	},
 ];
+
+export type DemoStatusTone = "success" | "warning" | "neutral";
 
 export type DemoExample = {
 	name: string;
@@ -44,37 +58,52 @@ export type DemoExample = {
 	reply: string;
 	lang: string;
 	source?: string;
+	snippet?: string;
 	status?: string;
+	statusTone?: DemoStatusTone;
 };
 
 export const DEMO_EXAMPLES: DemoExample[] = [
 	{
-		name: "From the docs",
-		question: "How do I track my order?",
-		reply: "Open Orders in your account and select Track order.",
-		lang: "en",
-		source: "Order help · Tracking",
-	},
-	{
-		name: "In Hindi",
-		question: "मैं अपना ऑर्डर कैसे ट्रैक करूँ?",
-		reply: "अपने खाते में Orders खोलें और Track order चुनें।",
-		lang: "hi",
-		source: "Order help · Tracking",
-	},
-	{
-		name: "Human handoff",
-		question: "Can I speak to a person?",
+		name: "Grounded citation",
+		question: "Does the Team plan include SSO?",
 		reply:
-			"I’ll send this conversation to our support team so you don’t have to start over.",
+			"Yes. SSO is included on the Team plan, and admins can require it for every member. [1]",
 		lang: "en",
-		status: "Conversation sent to support",
+		source: "Security and access · p. 4",
+		snippet:
+			"SSO is available on the Team plan. Admins can require SSO for every member under Settings → Security.",
+		status: "Grounded · 1 source · Link OK",
+		statusTone: "success",
 	},
 	{
-		name: "Voice",
-		question: "Can we talk through my order?",
-		reply: "Yes. You can start a voice call from the widget.",
+		name: "Strict refusal",
+		question: "Can you refund a charge after 30 days?",
+		reply:
+			"The docs do not cover refunds after 30 days, so I won’t guess. I can pass this thread to the team.",
 		lang: "en",
-		status: "Voice example · Transcript only",
+		status: "Grounded refusal · No source found",
+		statusTone: "warning",
+	},
+	{
+		name: "Multilingual routing",
+		question: "मैं अपना प्लान महीने के बीच में बदल सकता हूँ?",
+		reply:
+			"हाँ। आप Settings → Billing में अपना प्लान बदल सकते हैं। बदलाव अगले बिलिंग चक्र से लागू होगा।",
+		lang: "hi",
+		source: "Plan changes · Billing",
+		snippet:
+			"You can change your plan from Settings → Billing. The change applies on your next billing cycle.",
+		status: "Language detected · Hindi",
+		statusTone: "success",
+	},
+	{
+		name: "Team handoff",
+		question: "Can I speak to a person about this charge?",
+		reply:
+			"I’ll send this thread to support with the full history and citations attached, so you don’t have to repeat yourself.",
+		lang: "en",
+		status: "Handoff ready · Full thread attached",
+		statusTone: "success",
 	},
 ];
