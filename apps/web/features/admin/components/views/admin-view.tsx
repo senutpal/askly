@@ -17,6 +17,7 @@ import { Shield } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { describeError, logger } from "@/lib/logger";
+import { DiagnosticsPanel } from "../diagnostics-panel";
 import { SourceLinkHealthPanel } from "../source-link-health-panel";
 
 const ROLES = ["admin", "operator", "viewer"] as const;
@@ -198,6 +199,7 @@ export const AdminView = () => {
 				) : null}
 			</div>
 			<SourceLinkHealthPanel />
+			<DiagnosticsPanel enabled={isAdmin} />
 		</div>
 	);
 };
