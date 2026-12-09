@@ -18,8 +18,9 @@ export const ChangelogInline = ({ text }: { text: string }) => {
 			const external = /^https?:/.test(href);
 			nodes.push(
 				<a
+					className="font-medium text-link-accent underline decoration-link-accent/40 underline-offset-4 transition-colors duration-150 hover:decoration-link-accent"
 					href={href}
-					key={index}
+					key={`link-${index}`}
 					rel={external ? "noreferrer" : undefined}
 					target={external ? "_blank" : undefined}
 				>
@@ -28,15 +29,15 @@ export const ChangelogInline = ({ text }: { text: string }) => {
 			);
 		} else if (bold !== undefined) {
 			nodes.push(
-				<strong className="font-semibold text-foreground" key={index}>
+				<strong className="font-semibold text-foreground" key={`bold-${index}`}>
 					{bold}
 				</strong>,
 			);
 		} else if (code !== undefined) {
 			nodes.push(
 				<code
-					className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
-					key={index}
+					className="rounded-md border border-hairline bg-surface-2 px-1.5 py-0.5 font-mono text-[0.8125rem] text-foreground"
+					key={`code-${index}`}
 				>
 					{code}
 				</code>,

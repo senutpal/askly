@@ -10,7 +10,7 @@ const SECURITY_URL =
 export const TermsView = () => (
 	<LegalShell
 		title="Terms of Use"
-		description="The terms that apply to the hosted Askly web app and chat widget, alongside the GPL-3.0 license that covers the source code."
+		description="The terms for the hosted Askly web app and chat widget, alongside the GPL-3.0 license that covers the source code."
 		updated="December 9, 2026"
 	>
 		<LegalSection title="1. Acceptance">
@@ -22,7 +22,7 @@ export const TermsView = () => (
 			</p>
 		</LegalSection>
 
-		<LegalSection title="2. The software and the license">
+		<LegalSection title="2. Software and license">
 			<p>
 				Askly is open-source AI support agent software distributed under the{" "}
 				<strong>GNU General Public License v3.0</strong>. The source code is at{" "}
@@ -86,7 +86,7 @@ export const TermsView = () => (
 			</p>
 		</LegalSection>
 
-		<LegalSection title="7. Availability, changes, and termination">
+		<LegalSection title="7. Availability and termination">
 			<p>
 				The hosted service is provided on an as-is, as-available basis. We may
 				add, change, suspend, or discontinue features, and may suspend access
@@ -96,7 +96,7 @@ export const TermsView = () => (
 			</p>
 		</LegalSection>
 
-		<LegalSection title="8. Disclaimers and limitation of liability">
+		<LegalSection title="8. Disclaimers and liability">
 			<p>
 				To the maximum extent permitted by law, the hosted service is provided
 				without warranties of any kind, express or implied, including

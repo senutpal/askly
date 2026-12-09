@@ -9,6 +9,9 @@ export const LEGAL_LINKS = [
 	{ href: "/changelog", label: "Changelog" },
 ] as const;
 
+const NAV_LINK =
+	"text-sm font-medium text-ink-subtle transition-colors duration-150 hover:text-foreground";
+
 export const LegalShell = ({
 	title,
 	description,
@@ -20,66 +23,55 @@ export const LegalShell = ({
 	updated?: string;
 	children: ReactNode;
 }) => (
-	<div className="flex min-h-screen flex-col bg-background text-foreground">
-		<header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
-			<div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-4 md:px-6">
-				<Link href="/" className="flex shrink-0 items-center gap-2">
-					<Image alt="Askly" height={25} src="/logo.svg" width={25} />
-					<span className="text-lg font-bold tracking-tight">Askly</span>
-				</Link>
-				<nav
-					aria-label="Main"
-					className="hidden items-center gap-5 text-sm font-medium text-muted-foreground sm:flex"
+	<div className="flex min-h-screen flex-col bg-canvas text-foreground">
+		<header className="sticky top-0 z-50 border-b border-hairline bg-canvas/90 backdrop-blur-md">
+			<div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-5 sm:px-6">
+				<Link
+					className="flex shrink-0 items-center gap-2"
+					href="/"
+					aria-label="Askly home"
 				>
-					<Link
-						className="transition-colors hover:text-foreground"
-						href="/docs"
-					>
-						Documentation
-					</Link>
-					<Link
-						className="transition-colors hover:text-foreground"
-						href="/help"
-					>
-						Help center
-					</Link>
-				</nav>
-				<div className="flex items-center gap-3">
-					<Link
-						className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:inline"
-						href="/changelog"
-					>
-						What&apos;s new
-					</Link>
+					<Image alt="" height={24} src="/logo.svg" width={24} />
+					<span className="text-base font-semibold tracking-tight">Askly</span>
+				</Link>
+				<div className="flex items-center gap-3 sm:gap-5">
+					<nav aria-label="Askly" className="flex items-center gap-4 sm:gap-5">
+						<Link className={NAV_LINK} href="/docs">
+							Docs
+						</Link>
+						<Link className={`${NAV_LINK} hidden sm:inline`} href="/">
+							Home
+						</Link>
+					</nav>
 					<ModeToggle />
 				</div>
 			</div>
 		</header>
 
-		<main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 md:px-6 md:py-16">
-			<header className="mb-12 border-b border-border/60 pb-8">
-				<h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+		<main className="mx-auto w-full max-w-[68ch] flex-1 px-5 py-12 sm:px-6 sm:py-16">
+			<header className="border-b border-hairline pb-8">
+				<h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
 					{title}
 				</h1>
-				<p className="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">
-					{description}
-				</p>
+				<p className="mt-3 text-base leading-7 text-ink-muted">{description}</p>
 				{updated ? (
-					<p className="mt-3 text-sm text-muted-foreground">
-						Last updated: {updated}
+					<p className="mt-4 text-xs font-medium tabular-nums text-ink-subtle">
+						Last updated {updated}
 					</p>
 				) : null}
 			</header>
-			<div className="space-y-12">{children}</div>
+			<div className="mt-10">{children}</div>
 		</main>
 
-		<footer className="border-t border-border/60 bg-muted/20">
-			<div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-6">
-				<p>© {new Date().getFullYear()} Askly · GPL-3.0</p>
+		<footer className="border-t border-hairline bg-surface-1">
+			<div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-5 py-8 text-sm text-ink-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6">
+				<p className="tabular-nums">
+					© {new Date().getFullYear()} Askly · GPL-3.0
+				</p>
 				<nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">
 					{LEGAL_LINKS.map((link) => (
 						<Link
-							className="font-medium transition-colors hover:text-foreground"
+							className="transition-colors duration-150 hover:text-foreground"
 							href={link.href}
 							key={link.href}
 						>
@@ -87,7 +79,7 @@ export const LegalShell = ({
 						</Link>
 					))}
 					<a
-						className="font-medium transition-colors hover:text-foreground"
+						className="transition-colors duration-150 hover:text-foreground"
 						href="https://github.com/senutpal/askly"
 						rel="noreferrer"
 						target="_blank"
