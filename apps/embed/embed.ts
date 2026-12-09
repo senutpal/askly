@@ -27,6 +27,21 @@ import {
 import { applyPosition, buttonStyles, containerStyles } from "./position";
 import { createSpaNavigationHook } from "./spa-navigation";
 
+const MOTION = "220ms cubic-bezier(0.23, 1, 0.32, 1)";
+const SURFACE = "#0f1011";
+const HAIRLINE = "#23252a";
+const INK = "#f7f8f8";
+const ACCENT = "#5e6ad2";
+const widgetCss = `
+#askly-widget-button { transition: transform ${MOTION}, box-shadow ${MOTION}, filter ${MOTION} !important; }
+#askly-widget-button:hover { transform: translateY(-1px); filter: brightness(1.12); }
+#askly-widget-button:active { transform: scale(0.96); }
+#askly-widget-button:focus-visible { outline: 2px solid ${ACCENT}; outline-offset: 3px; }
+#askly-widget-container { transition: opacity ${MOTION}, transform ${MOTION} !important; }
+@media (prefers-reduced-motion: reduce) {
+	#askly-widget-button, #askly-widget-container { transition: none !important; }
+}`;
+
 (() => {
 	const win = asklyWindow();
 	if (win[INSTANCE_MARKER]) {
@@ -36,6 +51,7 @@ import { createSpaNavigationHook } from "./spa-navigation";
 	let iframe: HTMLIFrameElement | null = null;
 	let container: HTMLDivElement | null = null;
 	let button: HTMLButtonElement | null = null;
+	let styleElement: HTMLStyleElement | null = null;
 	let isOpen = false;
 	let iframeLoaded = false;
 	let rendered = false;
@@ -45,14 +61,6 @@ import { createSpaNavigationHook } from "./spa-navigation";
 	let hasExplicitPosition = false;
 	let domReadyListener: (() => void) | null = null;
 	let restoreSpaNavigation: (() => void) | null = null;
-
-	const handleMouseEnter = () => {
-		if (button) button.style.transform = "scale(1.05)";
-	};
-
-	const handleMouseLeave = () => {
-		if (button) button.style.transform = "scale(1)";
-	};
 
 	const embedScript = findEmbedScript();
 	if (embedScript) {
@@ -78,35 +86,42 @@ import { createSpaNavigationHook } from "./spa-navigation";
 	}
 
 	function init() {
-		if (document.readyState === "loading") {
-			domReadyListener = render;
-			document.addEventListener("DOMContentLoaded", render, { once: true });
-		} else {
-			render();
-		}
+		if (document.readyState !== "loading") return render();
+		domReadyListener = render;
+		document.addEventListener("DOMContentLoaded", render, { once: true });
 	}
 
 	function render() {
-		if (rendered) {
-			return;
-		}
+		if (rendered) return;
 		rendered = true;
+
+		styleElement = document.createElement("style");
+		styleElement.textContent = widgetCss;
+		document.head.appendChild(styleElement);
 
 		button = document.createElement("button");
 		button.id = BUTTON_ID;
 		button.type = "button";
 		button.setAttribute("aria-label", "Open Askly support chat");
 		button.setAttribute("aria-expanded", "false");
+		button.setAttribute("aria-controls", CONTAINER_ID);
 		button.innerHTML = chatBubbleIcon;
 		button.style.cssText = buttonStyles(position);
-
+		button.style.borderRadius = "18px";
+		button.style.background =
+			"linear-gradient(180deg, #1a1b1e 0%, #0f1011 100%)";
+		button.style.color = INK;
+		button.style.border = `1px solid ${HAIRLINE}`;
+		button.style.boxShadow = `inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px -8px rgba(0, 0, 0, 0.65)`;
 		button.addEventListener("click", toggleWidget);
-		button.addEventListener("mouseenter", handleMouseEnter);
-		button.addEventListener("mouseleave", handleMouseLeave);
 
 		container = document.createElement("div");
 		container.id = CONTAINER_ID;
 		container.style.cssText = containerStyles(position);
+		container.style.background = SURFACE;
+		container.style.border = `1px solid ${HAIRLINE}`;
+		container.style.borderRadius = "20px";
+		container.style.boxShadow = `inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 32px 80px -24px rgba(0, 0, 0, 0.8)`;
 
 		iframe = document.createElement("iframe");
 		iframe.title = "Askly support chat";
@@ -115,22 +130,20 @@ import { createSpaNavigationHook } from "./spa-navigation";
 			"sandbox",
 			"allow-scripts allow-forms allow-same-origin allow-popups",
 		);
-		iframe.style.cssText = "width: 100%; height: 100%; border: none;";
+		iframe.style.cssText =
+			"width: 100%; height: 100%; border: none; background: transparent;";
 		iframe.allow = "microphone; clipboard-read; clipboard-write";
 		iframe.addEventListener("load", handleIframeLoad);
 
 		container.appendChild(iframe);
-
-		applyPosition([button, container], position);
-
 		document.body.appendChild(button);
 		document.body.appendChild(container);
+		applyPosition([button, container], position);
 
 		window.addEventListener("message", handleMessage);
 		window.addEventListener("popstate", notifyPage);
 		window.addEventListener("hashchange", notifyPage);
 		restoreSpaNavigation = createSpaNavigationHook(notifyPage);
-		applyPosition([button, container], position);
 
 		iframe.src = buildWidgetUrl(organizationId);
 	}
@@ -156,13 +169,8 @@ import { createSpaNavigationHook } from "./spa-navigation";
 			event.origin === origin &&
 			iframe !== null &&
 			event.source === iframe.contentWindow;
-		if (!fromHost && !fromWidget) {
-			return;
-		}
-
-		if (!isAsklyMessage(event.data)) {
-			return;
-		}
+		if (!fromHost && !fromWidget) return;
+		if (!isAsklyMessage(event.data)) return;
 
 		switch (event.data.type) {
 			case "askly:open":
@@ -192,45 +200,33 @@ import { createSpaNavigationHook } from "./spa-navigation";
 	}
 
 	function show() {
-		if (container && button) {
-			applyPosition([button, container], position);
-			isOpen = true;
-			if (visibilityTimer) {
-				clearTimeout(visibilityTimer);
-				visibilityTimer = null;
-			}
-			container.style.display = "block";
-			visibilityTimer = setTimeout(() => {
-				if (container) {
-					container.style.opacity = "1";
-					container.style.transform = "translateY(0)";
-				}
-			}, 10);
-			button.innerHTML = closeIcon;
-			button.setAttribute("aria-label", "Close Askly support chat");
-			button.setAttribute("aria-expanded", "true");
-			notifyWidget("askly:open");
-		}
+		if (!container || !button) return;
+		applyPosition([button, container], position);
+		isOpen = true;
+		if (visibilityTimer) clearTimeout(visibilityTimer);
+		container.style.display = "block";
+		container.getBoundingClientRect();
+		container.style.opacity = "1";
+		container.style.transform = "translateY(0) scale(1)";
+		button.innerHTML = closeIcon;
+		button.setAttribute("aria-label", "Close Askly support chat");
+		button.setAttribute("aria-expanded", "true");
+		notifyWidget("askly:open");
 	}
 
 	function hide() {
-		if (container && button) {
-			isOpen = false;
-			if (visibilityTimer) {
-				clearTimeout(visibilityTimer);
-				visibilityTimer = null;
-			}
-			container.style.opacity = "0";
-			container.style.transform = "translateY(10px)";
-			visibilityTimer = setTimeout(() => {
-				if (container) container.style.display = "none";
-			}, 300);
-			button.innerHTML = chatBubbleIcon;
-			button.style.background = "#3b82f6";
-			button.setAttribute("aria-label", "Open Askly support chat");
-			button.setAttribute("aria-expanded", "false");
-			notifyWidget("askly:close");
-		}
+		if (!container || !button) return;
+		isOpen = false;
+		if (visibilityTimer) clearTimeout(visibilityTimer);
+		container.style.opacity = "0";
+		container.style.transform = "translateY(8px) scale(0.98)";
+		visibilityTimer = setTimeout(() => {
+			if (container) container.style.display = "none";
+		}, 220);
+		button.innerHTML = chatBubbleIcon;
+		button.setAttribute("aria-label", "Open Askly support chat");
+		button.setAttribute("aria-expanded", "false");
+		notifyWidget("askly:close");
 	}
 
 	function destroy() {
@@ -260,10 +256,12 @@ import { createSpaNavigationHook } from "./spa-navigation";
 		}
 		if (button) {
 			button.removeEventListener("click", toggleWidget);
-			button.removeEventListener("mouseenter", handleMouseEnter);
-			button.removeEventListener("mouseleave", handleMouseLeave);
 			button.remove();
 			button = null;
+		}
+		if (styleElement) {
+			styleElement.remove();
+			styleElement = null;
 		}
 		iframeLoaded = false;
 		isOpen = false;
