@@ -9,7 +9,7 @@ import { Avatar, AvatarImage, Button } from "@workspace/ui";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useAtomValue, useSetAtom } from "jotai";
-import { ArrowLeft, Globe, Plus } from "lucide-react";
+import { ArrowLeft, Globe, Plus, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
 	contactSessionIdAtomFamily,
@@ -17,6 +17,7 @@ import {
 	errorMessageAtom,
 	organizationIdAtom,
 	screenAtom,
+	trustReturnScreenAtom,
 	widgetSettingsAtom,
 } from "@/features/widget/atoms/widget-atoms";
 import { WidgetHeader } from "@/features/widget/components/widget-header";
@@ -28,6 +29,7 @@ import {
 
 export const WidgetChatHeader = () => {
 	const setScreen = useSetAtom(screenAtom);
+	const setTrustReturnScreen = useSetAtom(trustReturnScreenAtom);
 	const setConversationId = useSetAtom(conversationIdAtom);
 	const setErrorMessage = useSetAtom(errorMessageAtom);
 	const organizationId = useAtomValue(organizationIdAtom);
@@ -114,6 +116,19 @@ export const WidgetChatHeader = () => {
 					</div>
 				</div>
 				<div className="flex items-center pr-8">
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon"
+						aria-label="How Askly answers"
+						onClick={() => {
+							setTrustReturnScreen("chat");
+							setScreen("trust");
+						}}
+						className="h-9 w-9 rounded-full text-gray-500 hover:bg-black/5 hover:text-gray-700"
+					>
+						<ShieldCheck className="size-5" />
+					</Button>
 					<Button
 						type="button"
 						variant="ghost"

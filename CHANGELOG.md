@@ -15,6 +15,9 @@ under `[Unreleased]`. Entries are grouped by the phase that landed them.
 - **Phase 6** — Root contributor docs: `CONTRIBUTING.md`, `ARCHITECTURE.md`,
   `TESTING.md` (states no tests by policy), `CODE_OF_CONDUCT.md`, alongside
   existing `SECURITY.md` and this changelog (P6-01).
+- **Phase 6** — Community contribution paths in `CONTRIBUTING.md` for language
+  packs, eval golden sets, and knowledge/channel connectors, with three
+  starter issues (P6-14).
 - **Phase 0** — Canonical positioning constants in `packages/shared`, reused by
   web metadata, docs, and backend support-agent prompts (p0-06).
 - **Phase 0** — Zod environment validation schemas with startup validation for
@@ -28,6 +31,10 @@ under `[Unreleased]`. Entries are grouped by the phase that landed them.
 
 ### Changed
 
+- **Phase 6** — Aligned `license`/`repository`/`private` metadata on every
+  workspace `package.json` to GPL-3.0 (was `PROPRIETARY` in
+  `packages/typescript-config`) and recorded the open-core decision in
+  `docs/oss-strategy.md` (P6-13).
 - **Phase 0** — Reframed README and documentation as a generic support
   platform and added a positioning guard script, `pnpm check:positioning`
   (p0-06).
