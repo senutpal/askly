@@ -1,13 +1,21 @@
-import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
 import type { Metadata } from "next";
-import { ApiReferenceView } from "@/features/docs/components/views/api-reference-view";
+import { ApiReferencePublicSection } from "@/features/docs/components/api-reference-public-section";
+import { DocPage } from "@/features/docs/components/doc-page";
+import { docsMetadata, docsPages } from "@/features/docs/config/pages";
 
-export const metadata: Metadata = {
-	title: "API Reference | Askly",
-	description: "API documentation and endpoints",
-	alternates: { canonical: `${PUBLIC_APP_ORIGIN}/docs/api-reference` },
-};
+const page = docsPages.apiReference;
+
+export const metadata: Metadata = docsMetadata(
+	page.title,
+	page.description,
+	"/docs/api-reference",
+);
 
 export default function ApiReferencePage() {
-	return <ApiReferenceView />;
+	return (
+		<DocPage
+			{...page}
+			slots={{ "api-endpoints": <ApiReferencePublicSection /> }}
+		/>
+	);
 }

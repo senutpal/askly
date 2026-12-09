@@ -1,13 +1,15 @@
-import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
 import type { Metadata } from "next";
-import { CustomizationView } from "@/features/docs/components/views/customization-view";
+import { DocPage } from "@/features/docs/components/doc-page";
+import { docsMetadata, docsPages } from "@/features/docs/config/pages";
 
-export const metadata: Metadata = {
-	title: "Customization | Askly",
-	description: "Customize Askly’s appearance and behavior",
-	alternates: { canonical: `${PUBLIC_APP_ORIGIN}/docs/customization` },
-};
+const page = docsPages.customization;
+
+export const metadata: Metadata = docsMetadata(
+	page.title,
+	page.description,
+	"/docs/customization",
+);
 
 export default function CustomizationPage() {
-	return <CustomizationView />;
+	return <DocPage {...page} />;
 }

@@ -1,13 +1,15 @@
-import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
 import type { Metadata } from "next";
-import { SetupView } from "@/features/docs/components/views/setup-view";
+import { DocPage } from "@/features/docs/components/doc-page";
+import { docsMetadata, docsPages } from "@/features/docs/config/pages";
 
-export const metadata: Metadata = {
-	title: "Setup & Installation | Askly",
-	description: "Detailed configuration and environment setup",
-	alternates: { canonical: `${PUBLIC_APP_ORIGIN}/docs/setup` },
-};
+const page = docsPages.setup;
+
+export const metadata: Metadata = docsMetadata(
+	page.title,
+	page.description,
+	"/docs/setup",
+);
 
 export default function SetupPage() {
-	return <SetupView />;
+	return <DocPage {...page} />;
 }

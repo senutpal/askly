@@ -1,13 +1,15 @@
-import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
 import type { Metadata } from "next";
-import { QuickStartView } from "@/features/docs/components/views/quick-start-view";
+import { DocPage } from "@/features/docs/components/doc-page";
+import { docsMetadata, docsPages } from "@/features/docs/config/pages";
 
-export const metadata: Metadata = {
-	title: "Quick Start | Askly",
-	description: "Quick start guide to get Askly running",
-	alternates: { canonical: `${PUBLIC_APP_ORIGIN}/docs/quick-start` },
-};
+const page = docsPages.quickStart;
+
+export const metadata: Metadata = docsMetadata(
+	page.title,
+	page.description,
+	"/docs/quick-start",
+);
 
 export default function QuickStartPage() {
-	return <QuickStartView />;
+	return <DocPage {...page} />;
 }
