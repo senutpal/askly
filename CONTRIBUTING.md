@@ -68,6 +68,8 @@ Key policy docs:
 - [docs/code-budget.md](docs/code-budget.md) — 300-line source budget.
 - [docs/feature-freeze.md](docs/feature-freeze.md) — freeze state and guard.
 - [docs/evals.md](docs/evals.md) — golden sets and the static eval gate.
+- [docs/oss-strategy.md](docs/oss-strategy.md) — GPL-3.0 licensing, the
+  open-core boundary, and contributor licensing expectations.
 - [TESTING.md](TESTING.md) — no tests by policy; what to run instead.
 
 ## Hard rules for every change

@@ -2,6 +2,11 @@
 	"name": "askly",
 	"version": "0.0.1",
 	"private": true,
+	"license": "GPL-3.0",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/senutpal/askly.git"
+	},
 	"scripts": {
 		"build": "turbo build",
 		"dev": "turbo dev",

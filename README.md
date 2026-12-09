@@ -161,6 +161,7 @@ widget. Optional `data-position` controls where the launcher appears.
 - [Contributing](CONTRIBUTING.md) — setup, hard rules, commits, and branches.
 - [Security](SECURITY.md) — reporting vulnerabilities and rotating secrets.
 - [DeepWiki](https://deepwiki.com/senutpal/askly) — browse an indexed map of the codebase.
+- [OSS strategy](docs/oss-strategy.md) — GPL-3.0 licensing, self-hosting versus hosted boundaries, and contributor terms.
 
 ## License
 

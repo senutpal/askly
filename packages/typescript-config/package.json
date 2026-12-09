@@ -2,8 +2,9 @@
 	"name": "@workspace/typescript-config",
 	"version": "0.0.0",
 	"private": true,
-	"license": "PROPRIETARY",
-	"publishConfig": {
-		"access": "public"
+	"license": "GPL-3.0",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/senutpal/askly.git"
 	}
 }

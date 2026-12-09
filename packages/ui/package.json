@@ -3,6 +3,11 @@
 	"version": "0.0.0",
 	"type": "module",
 	"private": true,
+	"license": "GPL-3.0",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/senutpal/askly.git"
+	},
 	"scripts": {
 		"lint": "biome ci --error-on-warnings .",
 		"typecheck": "tsc --noEmit"
