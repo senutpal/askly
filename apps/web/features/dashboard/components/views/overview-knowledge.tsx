@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, FileText, Sparkles } from "lucide-react";
+import { ChevronRight, FileText, Plus } from "lucide-react";
 import Link from "next/link";
 
 type KnowledgeFile = {
@@ -9,66 +9,65 @@ type KnowledgeFile = {
 	type: string;
 };
 
+const linkClass =
+	"inline-flex items-center gap-1 rounded-sm text-xs font-medium text-link-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1";
+
+const rowClass =
+	"flex min-w-0 items-center gap-3 rounded-md border border-hairline bg-surface-1 p-3 transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1";
+
 export const OverviewKnowledge = ({
 	files,
 }: {
 	files: { page: KnowledgeFile[] } | undefined;
 }) => (
-	<div className="group relative overflow-hidden rounded-3xl border border-border/40 bg-card/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
-		<div className="flex items-center justify-between border-b border-border/40 p-6">
-			<div className="flex items-center gap-2">
-				<div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
-					<FileText className="h-4 w-4" />
-				</div>
-				<h2 className="font-semibold tracking-tight">Knowledge Base</h2>
-			</div>
-			<Link
-				href="/files"
-				className="flex items-center text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
-			>
-				Manage <ChevronRight className="ml-1 h-3 w-3" />
+	<section className="rounded-lg border border-hairline bg-surface-1">
+		<div className="flex items-center justify-between gap-4 border-b border-hairline px-4 py-3">
+			<h2 className="text-sm font-medium text-foreground">Knowledge base</h2>
+			<Link href="/files" className={linkClass}>
+				Manage
+				<ChevronRight className="size-3.5" strokeWidth={1.5} />
 			</Link>
 		</div>
-		<div className="p-6">
+		<div className="p-4">
 			{files === undefined ? (
-				<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+				<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{[1, 2, 3].map((i) => (
 						<div
 							key={i}
-							className="h-14 rounded-xl bg-muted/50 animate-pulse"
+							className="h-14 animate-pulse rounded-md bg-surface-2"
 						/>
 					))}
 				</div>
 			) : files.page.length === 0 ? (
-				<div className="text-center py-8">
-					<p className="text-sm text-muted-foreground">No knowledge loaded.</p>
-				</div>
+				<p className="py-8 text-center text-sm text-ink-subtle">
+					No documents in the knowledge base.
+				</p>
 			) : (
-				<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+				<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{files.page.slice(0, 3).map((file) => (
-						<div
-							key={file.id}
-							className="flex items-center gap-3 rounded-xl border border-border/50 bg-background/50 p-3 transition-colors hover:bg-accent/50"
-						>
-							<div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted">
-								<FileText className="h-4 w-4 text-muted-foreground" />
-							</div>
-							<div className="min-w-0">
-								<p className="truncate text-sm font-medium">{file.name}</p>
-								<p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+						<Link key={file.id} href="/files" className={rowClass}>
+							<span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-surface-2 text-ink-subtle">
+								<FileText className="size-4" strokeWidth={1.5} />
+							</span>
+							<span className="min-w-0">
+								<span className="block truncate text-sm font-medium text-foreground">
+									{file.name}
+								</span>
+								<span className="block text-xs text-ink-subtle">
 									{file.type}
-								</p>
-							</div>
-						</div>
+								</span>
+							</span>
+						</Link>
 					))}
 					<Link
 						href="/files"
-						className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted/20 p-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+						className="flex items-center justify-center gap-2 rounded-md border border-dashed border-hairline-strong p-3 text-sm font-medium text-ink-subtle transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1"
 					>
-						<Sparkles className="h-3 w-3" /> Add New
+						<Plus className="size-4" strokeWidth={1.5} />
+						Add document
 					</Link>
 				</div>
 			)}
 		</div>
-	</div>
+	</section>
 );

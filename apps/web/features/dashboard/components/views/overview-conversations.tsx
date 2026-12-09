@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowUpRight, MessageSquare, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 import { ConversationRow, type ConversationRowData } from "./conversation-row";
@@ -9,44 +8,39 @@ type ConversationsData = {
 	page: ConversationRowData[];
 };
 
+const linkClass =
+	"inline-flex items-center rounded-sm text-xs font-medium text-link-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1";
+
 export const OverviewConversations = ({
 	conversations,
 }: {
 	conversations: ConversationsData | undefined;
 }) => (
-	<div className="group relative overflow-hidden rounded-3xl border border-border/40 bg-card/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
-		<div className="flex items-center justify-between border-b border-border/40 p-6">
-			<div className="flex items-center gap-4">
-				<div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-					<MessageSquare className="h-4 w-4" />
-				</div>
-				<h2 className="font-semibold tracking-tight">Conversations</h2>
-			</div>
-			<Link
-				href="/conversations"
-				className="flex items-center text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
-			>
-				View All <ArrowUpRight className="ml-1 h-3 w-3" />
+	<section className="rounded-lg border border-hairline bg-surface-1">
+		<div className="flex items-center justify-between gap-4 border-b border-hairline px-4 py-3">
+			<h2 className="text-sm font-medium text-foreground">Conversations</h2>
+			<Link href="/conversations" className={linkClass}>
+				View all
 			</Link>
 		</div>
 
 		<div className="p-2">
 			{conversations === undefined ? (
-				<div className="flex flex-col gap-2 p-2">
+				<div className="flex flex-col gap-1">
 					{[1, 2, 3].map((i) => (
 						<div
 							key={i}
-							className="h-16 rounded-2xl bg-muted/50 animate-pulse"
+							className="h-16 animate-pulse rounded-md bg-surface-2"
 						/>
 					))}
 				</div>
 			) : conversations.page.length === 0 ? (
-				<div className="flex h-64 flex-col items-center justify-center gap-3 text-center">
-					<div className="rounded-full bg-muted p-4">
-						<Sparkles className="h-6 w-6 text-muted-foreground/50" />
-					</div>
-					<p className="text-sm text-muted-foreground">
-						All caught up. No active sessions.
+				<div className="flex h-48 flex-col items-center justify-center gap-1 px-4 text-center">
+					<p className="text-sm font-medium text-foreground">
+						No active conversations
+					</p>
+					<p className="text-xs text-ink-subtle">
+						New customer sessions will appear here.
 					</p>
 				</div>
 			) : (
@@ -57,5 +51,5 @@ export const OverviewConversations = ({
 				</div>
 			)}
 		</div>
-	</div>
+	</section>
 );

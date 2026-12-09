@@ -15,7 +15,9 @@ export const DashboardLayout = ({
 				<Provider>
 					<SidebarProvider defaultOpen={true}>
 						<DashboardSidebar />
-						<main className="flex flex-1 flex-col">{children}</main>
+						<main className="flex min-w-0 flex-1 flex-col bg-canvas">
+							{children}
+						</main>
 					</SidebarProvider>
 				</Provider>
 			</OrganizationGuard>

@@ -1,7 +1,5 @@
 "use client";
 
-import { HelpCircle } from "lucide-react";
-
 type FaqGapDigest = {
 	periodStart: number;
 	periodEnd: number;
@@ -23,47 +21,40 @@ export const OverviewFaqGaps = ({
 }: {
 	digest: FaqGapDigest | null | undefined;
 }) => (
-	<div className="group relative overflow-hidden rounded-3xl border border-border/40 bg-card/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
-		<div className="flex items-center justify-between border-b border-border/40 p-6">
-			<div className="flex items-center gap-2">
-				<div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
-					<HelpCircle className="h-4 w-4" />
-				</div>
-				<h2 className="font-semibold tracking-tight">FAQ Gaps</h2>
-			</div>
+	<section className="rounded-lg border border-hairline bg-surface-1">
+		<div className="flex items-center justify-between gap-4 border-b border-hairline px-4 py-3">
+			<h2 className="text-sm font-medium text-foreground">FAQ gaps</h2>
 			{digest ? (
-				<span className="text-xs font-medium text-muted-foreground">
+				<span className="text-xs tabular-nums text-ink-subtle">
 					{formatPeriod(digest.periodStart, digest.periodEnd)}
 				</span>
 			) : null}
 		</div>
-		<div className="p-6">
+		<div className="px-4">
 			{digest === undefined ? (
-				<div className="flex flex-col gap-2">
+				<div className="flex flex-col gap-2 py-4">
 					{[1, 2, 3].map((i) => (
 						<div
 							key={i}
-							className="h-12 rounded-xl bg-muted/50 animate-pulse"
+							className="h-10 animate-pulse rounded-md bg-surface-2"
 						/>
 					))}
 				</div>
 			) : digest === null || digest.items.length === 0 ? (
-				<div className="text-center py-8">
-					<p className="text-sm text-muted-foreground">
-						No unanswered questions last week.
-					</p>
-				</div>
+				<p className="py-8 text-center text-sm text-ink-subtle">
+					No unanswered questions last week.
+				</p>
 			) : (
-				<div className="flex flex-col gap-2">
+				<div className="divide-y divide-hairline">
 					{digest.items.slice(0, 5).map((item) => (
 						<div
 							key={item.question}
-							className="flex items-center justify-between gap-4 rounded-xl border border-border/50 bg-background/50 p-3 transition-colors hover:bg-accent/50"
+							className="flex items-center justify-between gap-4 py-3"
 						>
-							<p className="min-w-0 flex-1 text-sm font-medium leading-snug">
+							<p className="min-w-0 flex-1 text-sm leading-snug text-foreground">
 								{item.question}
 							</p>
-							<span className="shrink-0 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-600">
+							<span className="shrink-0 rounded-md border border-hairline bg-surface-2 px-2 py-1 text-xs font-medium tabular-nums text-ink-muted">
 								{item.count}×
 							</span>
 						</div>
@@ -71,5 +62,5 @@ export const OverviewFaqGaps = ({
 				</div>
 			)}
 		</div>
-	</div>
+	</section>
 );

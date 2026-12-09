@@ -22,7 +22,6 @@ import {
 	BarChart3,
 	Blocks,
 	Brain,
-	ChevronRight,
 	Inbox,
 	LayoutDashboard,
 	LibraryBig,
@@ -111,7 +110,7 @@ export const DashboardSidebar = () => {
 			],
 		},
 		{
-			label: "Customer Support",
+			label: "Customer support",
 			items: [
 				{
 					title: "Conversations",
@@ -125,18 +124,18 @@ export const DashboardSidebar = () => {
 								: undefined,
 				},
 				{
-					title: "Knowledge Base",
+					title: "Knowledge base",
 					url: "/files",
 					icon: LibraryBig,
 				},
-				{ title: "Rule Cards", url: "/rule-cards", icon: ListChecks },
+				{ title: "Rule cards", url: "/rule-cards", icon: ListChecks },
 			],
 		},
 		{
 			label: "Configuration",
 			items: [
 				{
-					title: "Widget Styling",
+					title: "Widget styling",
 					url: "/customization",
 					icon: Palette,
 				},
@@ -146,18 +145,18 @@ export const DashboardSidebar = () => {
 					icon: Blocks,
 				},
 				{
-					title: "Voice Assistant",
+					title: "Voice assistant",
 					url: "/plugins/vapi",
 					icon: Mic,
 				},
 				{
-					title: "AI Provider",
+					title: "AI provider",
 					url: "/plugins/ai",
 					icon: Brain,
 				},
 				...(isAdmin
 					? [
-							{ title: "Access Control", url: "/admin", icon: Shield },
+							{ title: "Access control", url: "/admin", icon: Shield },
 							{ title: "Webhooks", url: "/admin/webhooks", icon: Webhook },
 						]
 					: []),
@@ -169,11 +168,8 @@ export const DashboardSidebar = () => {
 		return pathname.startsWith(url);
 	};
 	return (
-		<Sidebar
-			collapsible="icon"
-			className="border-r border-border/50 bg-sidebar/95 backdrop-blur-xl supports-[backdrop-filter]:bg-sidebar/60"
-		>
-			<SidebarHeader className="h-[53px] justify-center border-b border-border/40 group-data-[collapsible=icon]:mx-auto px-2 transition-all">
+		<Sidebar collapsible="icon" className="border-r border-hairline">
+			<SidebarHeader className="h-14 justify-center border-b border-hairline px-2">
 				<SidebarMenu>
 					<SidebarMenuItem>
 						<div
@@ -204,22 +200,17 @@ export const DashboardSidebar = () => {
 					</SidebarMenuItem>
 				</SidebarMenu>
 			</SidebarHeader>
-			<SidebarContent className="group-data-[collapsible=icon]:mx-auto px-2 py-4 gap-6 scrollbar-none">
+			<SidebarContent className="group-data-[collapsible=icon]:mx-auto gap-5 px-2 py-4 scrollbar-none">
 				{navigationGroups.map((group) => (
 					<SidebarGroup
 						key={group.label}
 						className="group-data-[collapsible=icon]:p-0"
 					>
-						<SidebarGroupLabel
-							className={cn(
-								"px-2 text-[10px] uppercase tracking-widest text-muted-foreground/70 font-bold transition-all duration-300",
-								isCollapsed ? "hidden" : "block",
-							)}
-						>
+						<SidebarGroupLabel className="h-7 px-2 text-[11px] font-medium tracking-normal text-ink-subtle group-data-[collapsible=icon]:hidden">
 							{group.label}
 						</SidebarGroupLabel>
 						<SidebarGroupContent className="pt-1">
-							<SidebarMenu className="gap-1">
+							<SidebarMenu className="gap-0.5">
 								{group.items.map((item) => {
 									const active = isActive(item.url);
 									return (
@@ -229,37 +220,30 @@ export const DashboardSidebar = () => {
 												isActive={active}
 												tooltip={item.title}
 												className={cn(
-													"relative h-10 transition-all duration-200 ease-[cubic-bezier(0.2,0.0,0,1.0)] overflow-hidden rounded-lg",
-													"hover:pl-3 hover:bg-sidebar-accent/40",
+													"h-8 rounded-md px-2 text-[13px] transition-colors duration-150",
 													active
-														? "!bg-sidebar-accent !text-sidebar-accent-foreground shadow-sm font-medium"
-														: "text-sidebar-foreground/80 opacity-80 hover:opacity-100",
+														? "bg-surface-1! text-foreground! shadow-2xs ring-1 ring-hairline"
+														: "text-ink-subtle hover:bg-surface-3! hover:text-foreground!",
 												)}
 											>
 												<Link
 													href={item.url}
-													className="flex items-center gap-3"
+													className="flex items-center gap-2.5"
 													onPointerEnter={() => handlePrefetch(item.url)}
 													onFocus={() => handlePrefetch(item.url)}
 												>
 													<item.icon
 														className={cn(
-															"size-[18px] transition-transform duration-300",
-															active ? "text-blue-600 dark:text-blue-400" : "",
-															"group-hover:scale-110",
+															"size-4 shrink-0",
+															active ? "text-foreground" : "text-ink-subtle",
 														)}
+														strokeWidth={1.5}
 													/>
-
 													<span className="truncate">{item.title}</span>
-
 													{item.badge && !isCollapsed && (
-														<span className="ml-6 flex size-5 items-center justify-center rounded-full bg-blue-100 text-[10px] font-bold text-blue-700 dark:bg-blue-500/20 dark:text-blue-400">
+														<span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-sm bg-surface-3 px-1 text-[11px] font-medium tabular-nums text-ink-muted">
 															{item.badge}
 														</span>
-													)}
-
-													{!isCollapsed && active && (
-														<ChevronRight className="ml-auto size-3.5 opacity-50" />
 													)}
 												</Link>
 											</SidebarMenuButton>
@@ -272,7 +256,7 @@ export const DashboardSidebar = () => {
 				))}
 			</SidebarContent>
 
-			<SidebarFooter>
+			<SidebarFooter className="border-t border-hairline p-2">
 				<SidebarMenu>
 					<OperatorAvailabilityToggle />
 					<SidebarMenuItem>
@@ -282,7 +266,7 @@ export const DashboardSidebar = () => {
 								elements: {
 									rootBox: "w-full! h-8!",
 									userButtonTrigger:
-										"w-full! p-2! hover:bg-sidebar-accent! hover:text-sidebar-accent-foreground! group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2!",
+										"w-full! h-8! rounded-md! p-2! hover:bg-surface-3! hover:text-foreground! group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2!",
 									userButtonBox:
 										"w-full! flex-row-reverse! justify-end! gap-2! group-data-[collapsible=icon]:justify-center! text-sidebar-foreground!",
 									userButtonOuterIdentifier:

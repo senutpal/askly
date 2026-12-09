@@ -35,18 +35,18 @@ export const OverviewView = () => {
 		stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 0;
 
 	return (
-		<div className="min-h-screen w-full bg-background dark:bg-neutral-900 text-foreground selection:bg-primary/10 selection:text-primary">
-			<div className="mx-auto max-w-[1400px] p-6 sm:p-8 lg:p-12">
+		<div className="min-h-svh w-full bg-canvas text-foreground selection:bg-primary/15 selection:text-foreground">
+			<div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 				<OverviewHeader />
 
-				<div className="grid gap-6 md:grid-cols-12 lg:gap-8">
+				<div className="grid gap-4 md:grid-cols-12 lg:gap-6">
 					<OverviewStats
 						efficiency={efficiency}
 						isLoading={conversationStats === undefined}
 						stats={stats}
 					/>
 
-					<div className="flex flex-col gap-6 md:col-span-12 lg:col-span-8">
+					<div className="flex flex-col gap-4 md:col-span-12 lg:col-span-8 lg:gap-6">
 						<OverviewConversations conversations={conversations} />
 						<OverviewFaqGaps digest={faqGapDigest} />
 						<OverviewRevisions revisions={documentRevisions} />
