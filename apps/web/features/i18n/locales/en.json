@@ -1,0 +1,20 @@
+{
+	"landing": {
+		"nav": {
+			"ariaLabel": "Main navigation",
+			"brandHome": "Askly home",
+			"docs": "Docs",
+			"signIn": "Sign in",
+			"menu": "Menu",
+			"closeMenu": "Close menu",
+			"language": "Language"
+		},
+		"footer": {
+			"ariaLabel": "Footer navigation",
+			"docs": "Docs",
+			"language": "Language"
+		},
+		"skipToContent": "Skip to content",
+		"getStarted": "Get started"
+	}
+}

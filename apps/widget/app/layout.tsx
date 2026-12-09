@@ -4,7 +4,7 @@ import {
 	POSITIONING_KEYWORDS,
 	POSITIONING_STATEMENT,
 } from "@workspace/shared/config/positioning";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Providers } from "@/components/providers";
 
 const dmSans = localFont({
@@ -24,6 +24,12 @@ export const metadata: Metadata = {
 	},
 };
 
+export const viewport: Viewport = {
+	width: "device-width",
+	initialScale: 1,
+	viewportFit: "cover",
+};
+
 export default function RootLayout({
 	children,
 }: Readonly<{
@@ -33,7 +39,7 @@ export default function RootLayout({
 		<html lang="en" suppressHydrationWarning>
 			<body className={`${dmSans.variable} font-sans antialiased`}>
 				<Providers>
-					<div className="w-screen h-screen">{children}</div>
+					<div className="w-screen h-dvh">{children}</div>
 				</Providers>
 			</body>
 		</html>

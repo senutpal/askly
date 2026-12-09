@@ -67,6 +67,7 @@
 			"linter": {
 				"rules": {
 					"complexity": { "noCommaOperator": "off", "useArrowFunction": "off" },
+					"correctness": { "noUnusedFunctionParameters": "off" },
 					"suspicious": {
 						"noAssignInExpressions": "off",
 						"noDoubleEquals": "off",

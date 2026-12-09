@@ -1,0 +1,20 @@
+{
+	"landing": {
+		"nav": {
+			"ariaLabel": "मुख्य नेव्हिगेशन",
+			"brandHome": "Askly मुख्यपृष्ठ",
+			"docs": "दस्तऐवज",
+			"signIn": "साइन इन करा",
+			"menu": "मेनू",
+			"closeMenu": "मेनू बंद करा",
+			"language": "भाषा"
+		},
+		"footer": {
+			"ariaLabel": "फूटर नेव्हिगेशन",
+			"docs": "दस्तऐवज",
+			"language": "भाषा"
+		},
+		"skipToContent": "सामग्रीवर जा",
+		"getStarted": "सुरू करा"
+	}
+}

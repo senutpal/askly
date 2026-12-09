@@ -8,6 +8,7 @@ import {
 import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
+import { DocumentLocale } from "@/features/i18n/document-locale";
 
 export const metadata: Metadata = {
 	metadataBase: new URL(PUBLIC_APP_ORIGIN),
@@ -39,10 +40,16 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="en" suppressHydrationWarning className="scroll-smooth">
+		<html
+			lang="en"
+			dir="ltr"
+			suppressHydrationWarning
+			className="scroll-smooth"
+		>
 			<body
 				className={`${dmSans.variable} ${jetbrainsMono.variable} font-sans antialiased`}
 			>
+				<DocumentLocale />
 				<Providers>{children}</Providers>
 			</body>
 		</html>

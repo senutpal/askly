@@ -20,8 +20,16 @@ export const HelpCenterFrame = ({
 			<div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
 				<div className="flex min-w-0 items-center gap-5">
 					<Link href="/" className="flex shrink-0 items-center gap-2">
-						<Image alt="Askly" height={25} src="/logo.svg" width={25} />
-						<span className="text-lg font-bold tracking-tight">Askly</span>
+						<Image
+							alt="Askly"
+							height={25}
+							lang="en"
+							src="/logo.svg"
+							width={25}
+						/>
+						<span className="text-lg font-bold tracking-tight" lang="en">
+							Askly
+						</span>
 					</Link>
 					<span className="hidden truncate text-sm font-medium text-muted-foreground sm:inline">
 						{copy.helpCenter}

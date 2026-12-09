@@ -1,0 +1,20 @@
+{
+	"landing": {
+		"nav": {
+			"ariaLabel": "প্রধান নেভিগেশন",
+			"brandHome": "Askly হোম",
+			"docs": "ডকুমেন্টেশন",
+			"signIn": "সাইন ইন করুন",
+			"menu": "মেনু",
+			"closeMenu": "মেনু বন্ধ করুন",
+			"language": "ভাষা"
+		},
+		"footer": {
+			"ariaLabel": "ফুটার নেভিগেশন",
+			"docs": "ডকুমেন্টেশন",
+			"language": "ভাষা"
+		},
+		"skipToContent": "বিষয়বস্তুতে যান",
+		"getStarted": "শুরু করুন"
+	}
+}
