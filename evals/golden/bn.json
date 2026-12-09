@@ -1,0 +1,17 @@
+{
+	"version": 1,
+	"language": "bn",
+	"cases": [
+		{
+			"id": "bn-refund-window",
+			"question": "অব্যবহৃত পণ্যের জন্য রিফান্ডের সময়সীমা কত?",
+			"expect": "grounded",
+			"minCitations": 2
+		},
+		{
+			"id": "bn-out-of-scope",
+			"question": "আপনি কি আন্তঃগ্রহীয় ফ্লাইট বুক করেন?",
+			"expect": "refusal"
+		}
+	]
+}
