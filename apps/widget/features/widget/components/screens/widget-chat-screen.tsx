@@ -28,6 +28,7 @@ import {
 	useWidgetCsat,
 } from "@/features/widget/hooks/use-widget-csat";
 import { useWidgetPedagogy } from "@/features/widget/hooks/use-widget-pedagogy";
+import type { SpeechAnswerLanguage } from "@/features/widget/lib/speech";
 import {
 	type ChatFormValues,
 	chatFormSchema,
@@ -51,7 +52,6 @@ export default function WidgetChatScreen() {
 	const [optimistic, setOptimistic] = useState<{ id: string; text: string }[]>(
 		[],
 	);
-
 	const widgetSettings = useAtomValue(widgetSettingsAtom);
 	const conversationId = useAtomValue(conversationIdAtom);
 	const organizationId = useAtomValue(organizationIdAtom);
@@ -62,7 +62,6 @@ export default function WidgetChatScreen() {
 		contactSessionId,
 		conversationId,
 	);
-
 	const suggestions = useMemo(() => {
 		if (!widgetSettings) {
 			return;
@@ -73,14 +72,12 @@ export default function WidgetChatScreen() {
 			];
 		});
 	}, [widgetSettings]);
-
 	const conversation = useQuery(
 		api.public.conversations.getOne,
 		conversationId && contactSessionId
 			? { conversationId, contactSessionId }
 			: "skip",
 	);
-
 	const messages = useThreadMessages(
 		api.public.messages.getMany,
 		conversation?.threadId && contactSessionId
@@ -91,14 +88,12 @@ export default function WidgetChatScreen() {
 			: "skip",
 		{ initialNumItems: 20 },
 	);
-
 	const { topElementRef, handleLoadMore, canLoadMore, isLoadingMore } =
 		useInfiniteScroll({
 			status: messages.status,
 			loadMore: messages.loadMore,
 			loadSize: 10,
 		});
-
 	const form = useForm<ChatFormValues>({
 		resolver: zodResolver(chatFormSchema),
 		defaultValues: {
@@ -111,6 +106,7 @@ export default function WidgetChatScreen() {
 	const sendMessage = async (
 		text: string,
 		idempotencyKey = newIdempotencyKey(),
+		language?: SpeechAnswerLanguage,
 	) => {
 		if (!conversation || !contactSessionId || isSending) {
 			return;
@@ -125,6 +121,7 @@ export default function WidgetChatScreen() {
 				prompt: text,
 				contactSessionId,
 				idempotencyKey,
+				...(language ? { language } : {}),
 			});
 			form.reset();
 		} catch (error) {
@@ -133,7 +130,7 @@ export default function WidgetChatScreen() {
 				"Your message couldn't be sent. Please try again.",
 			);
 			setSendError(message);
-			setFailedSend({ text, idempotencyKey });
+			setFailedSend({ text, idempotencyKey, language });
 			setErrorMessage(message);
 		} finally {
 			setIsSending(false);
@@ -143,7 +140,8 @@ export default function WidgetChatScreen() {
 		}
 	};
 
-	const onSubmit = (values: ChatFormValues) => sendMessage(values.message);
+	const onSubmit = (values: ChatFormValues, language?: SpeechAnswerLanguage) =>
+		sendMessage(values.message, undefined, language);
 	const handleRateAnswer = (answerId: string, value: AnswerRating) => {
 		void onRateAnswer(answerId, value).catch(() => {
 			setSendError("Your feedback couldn't be saved. Please try again.");
@@ -156,10 +154,13 @@ export default function WidgetChatScreen() {
 	};
 	const onRetry = () => {
 		if (failedSend) {
-			void sendMessage(failedSend.text, failedSend.idempotencyKey);
+			void sendMessage(
+				failedSend.text,
+				failedSend.idempotencyKey,
+				failedSend.language,
+			);
 		}
 	};
-
 	const uiMessages = useMemo(
 		() => toUIMessages(messages.results ?? []),
 		[messages.results],
@@ -180,7 +181,6 @@ export default function WidgetChatScreen() {
 		!isSending &&
 		!isLastMessageLoading &&
 		lastMessage?.role === "assistant";
-
 	return (
 		<div className="flex h-full flex-col bg-white">
 			<WidgetChatHeader />

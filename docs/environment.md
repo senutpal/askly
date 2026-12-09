@@ -67,6 +67,11 @@ retired key only after every stored secret has been re-encrypted.
 | `ASKLY_RETENTION_ANALYTICS_DAYS`                                                 | no       | Delete analytics older than this many days. 0 disables.                    |
 | `ASKLY_RETENTION_MESSAGES_DAYS`                                                  | no       | Reserved for message-only retention windows.                               |
 
+Visitor erasure deletes matching unanswered-question rows and scrubs their
+copies from weekly FAQ digests. Analytics retention
+(`ASKLY_RETENTION_ANALYTICS_DAYS`) still bounds digests whose source rows aged
+out without an erasure.
+
 AI provider and Vapi credentials are stored encrypted per organization through
 Settings → Plugins, not in `.env` files.
 

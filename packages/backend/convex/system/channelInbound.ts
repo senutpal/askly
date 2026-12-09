@@ -139,7 +139,7 @@ export const processChannelInbound = async (
 	const idempotencyKey = args.idempotencyKey;
 
 	const claim = await ctx.runMutation(
-		internal.system.conversations.claimMessageRequest,
+		internal.system.messageRequests.claimMessageRequest,
 		{
 			threadId,
 			key: idempotencyKey,
@@ -147,6 +147,7 @@ export const processChannelInbound = async (
 		},
 	);
 	if (claim.status === "duplicate") return null;
+	const claimToken = claim.claimToken;
 
 	if (claim.staleOrder !== undefined) {
 		await supportAgent.deleteMessageRange(ctx, {
@@ -183,8 +184,13 @@ export const processChannelInbound = async (
 		promptMessageId = messageId;
 
 		await ctx.runMutation(
-			internal.system.conversations.attachMessageRequestOrder,
-			{ threadId, key: idempotencyKey, order: message.order },
+			internal.system.messageRequests.attachMessageRequestOrder,
+			{
+				threadId,
+				key: idempotencyKey,
+				order: message.order,
+				claimToken,
+			},
 		);
 
 		await ctx.runMutation(internal.system.conversations.updateLastMessage, {
@@ -243,9 +249,10 @@ export const processChannelInbound = async (
 		} catch (cleanupError) {
 			console.error("Failed to roll back channel request", cleanupError);
 		}
-		await ctx.runMutation(internal.system.conversations.failMessageRequest, {
+		await ctx.runMutation(internal.system.messageRequests.failMessageRequest, {
 			threadId,
 			key: idempotencyKey,
+			claimToken,
 			failure: {
 				code: "ERROR",
 				message: String(error),
@@ -255,10 +262,14 @@ export const processChannelInbound = async (
 		return null;
 	}
 
-	await ctx.runMutation(internal.system.conversations.completeMessageRequest, {
-		threadId,
-		key: idempotencyKey,
-	});
+	await ctx.runMutation(
+		internal.system.messageRequests.completeMessageRequest,
+		{
+			threadId,
+			key: idempotencyKey,
+			claimToken,
+		},
+	);
 
 	await emitMessageCreatedPairForConversation(ctx, conversation, {
 		userText: args.text,

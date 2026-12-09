@@ -5,8 +5,9 @@ import {
 	emptyConversationCounts,
 	upsertConversationStats,
 } from "../lib/conversationStats";
+import { eraseContactSessionBatch } from "./contactSessionErasure";
 
-const SESSION_SCAN_LIMIT = 200;
+const SESSION_SCAN_LIMIT = 50;
 const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const STOPPED_JOB_SCAN_LIMIT = 50;
 const TERMINAL_JOB_BATCH = 20;
@@ -46,7 +47,7 @@ export const cleanupExpiredContactSessions = internalMutation({
 
 			if (conversation) continue;
 
-			await ctx.db.delete(session._id);
+			await eraseContactSessionBatch(ctx, session._id);
 			deleted += 1;
 		}
 

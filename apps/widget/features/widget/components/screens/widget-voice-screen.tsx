@@ -7,12 +7,22 @@ import {
 	Button,
 } from "@workspace/ui";
 import { useSetAtom } from "jotai";
-import { ArrowLeftIcon, Mic, MicOff } from "lucide-react";
+import { ArrowLeftIcon, Mic, MicOff, RotateCcw } from "lucide-react";
 import { screenAtom } from "../../atoms/widget-atoms";
 import { useVapi } from "../../hooks/use-vapi";
+import type { VoiceTranscriptMergeState } from "../../hooks/use-voice-transcript-merge";
 import { WidgetHeader } from "../widget-header";
 
-export const WidgetVoiceScreen = () => {
+export const WidgetVoiceScreen = ({
+	pendingMerge,
+	isMerging,
+	mergeError,
+	handleCallStarted,
+	handleCallEnded,
+	retryMerge,
+	discardMerge,
+	clearMergeError,
+}: VoiceTranscriptMergeState) => {
 	const setScreen = useSetAtom(screenAtom);
 	const {
 		isConnected,
@@ -22,7 +32,15 @@ export const WidgetVoiceScreen = () => {
 		isConnecting,
 		startCall,
 		error,
-	} = useVapi();
+	} = useVapi({
+		onCallEnded: handleCallEnded,
+		onCallStarted: handleCallStarted,
+	});
+
+	const handleStartCall = () => {
+		clearMergeError();
+		startCall();
+	};
 
 	return (
 		<div className="flex h-full flex-col bg-white">
@@ -34,6 +52,7 @@ export const WidgetVoiceScreen = () => {
 						size="icon"
 						type="button"
 						aria-label="Back to options"
+						disabled={isMerging || isConnected || pendingMerge !== null}
 						className="h-8 w-8 rounded-full hover:bg-black/5"
 					>
 						<ArrowLeftIcon className="size-4 text-gray-600" />
@@ -93,7 +112,47 @@ export const WidgetVoiceScreen = () => {
 								? "Speak naturally to interact"
 								: "Talk to our AI assistant in real-time"}
 						</p>
+						{!isConnected && (
+							<p className="text-xs text-gray-400">
+								Your spoken turns are added to chat after the call. Assistant
+								replies stay in the call.
+							</p>
+						)}
 					</div>
+				</div>
+			)}
+			{mergeError && (
+				<div
+					role="alert"
+					aria-live="polite"
+					className="mx-4 mb-2 flex items-center justify-between gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600"
+				>
+					<span>{mergeError}</span>
+					{pendingMerge && (
+						<>
+							<Button
+								type="button"
+								size="sm"
+								variant="ghost"
+								onClick={retryMerge}
+								disabled={isMerging}
+								className="shrink-0 gap-1 rounded-lg px-2 text-red-600 hover:bg-red-100 hover:text-red-700"
+							>
+								<RotateCcw className="size-3.5" />
+								Retry
+							</Button>
+							<Button
+								type="button"
+								size="sm"
+								variant="ghost"
+								onClick={discardMerge}
+								disabled={isMerging}
+								className="shrink-0 rounded-lg px-2 text-red-600 hover:bg-red-100 hover:text-red-700"
+							>
+								Discard
+							</Button>
+						</>
+					)}
 				</div>
 			)}
 			{error && (
@@ -122,14 +181,16 @@ export const WidgetVoiceScreen = () => {
 							</Button>
 						) : (
 							<Button
-								disabled={isConnecting}
+								disabled={isConnecting || isMerging || pendingMerge !== null}
 								size="lg"
 								type="button"
 								aria-label="Start voice call"
-								onClick={() => startCall()}
+								onClick={handleStartCall}
 								className="w-full h-12 rounded-2xl bg-black text-white shadow-lg shadow-black/5 hover:bg-gray-900 hover:shadow-xl hover:shadow-black/10 active:scale-[0.98] transition-all"
 							>
-								{isConnecting ? (
+								{isMerging ? (
+									"Saving conversation..."
+								) : isConnecting ? (
 									"Connecting..."
 								) : (
 									<>

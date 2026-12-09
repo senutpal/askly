@@ -8,6 +8,7 @@ import {
 	contactSessionMetadataValidator,
 	contactSessionValidationValidator,
 } from "../lib/validators";
+import { eraseContactSessionBatch } from "../system/contactSessionErasure";
 
 const SESSION_DURATION = 24 * 60 * 60 * 1000;
 const MAX_NAME_LENGTH = 120;
@@ -169,16 +170,7 @@ export const requestErasure = mutation({
 	handler: async (ctx, args) => {
 		const session = await ctx.db.get(args.contactSessionId);
 		if (session) {
-			const conversations = await ctx.db
-				.query("conversations")
-				.withIndex("by_contact_session_id", (q) =>
-					q.eq("contactSessionId", session._id),
-				)
-				.collect();
-			await Promise.all(
-				conversations.map((conversation) => ctx.db.delete(conversation._id)),
-			);
-			await ctx.db.delete(session._id);
+			await eraseContactSessionBatch(ctx, session._id);
 		}
 
 		return { ok: true };

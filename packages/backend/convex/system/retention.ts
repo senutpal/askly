@@ -1,9 +1,11 @@
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { internalMutation } from "../_generated/server";
-import { supportAgent } from "./ai/agents/supportAgent";
+import { deleteQuestionContributors } from "../lib/unansweredContributorStore";
+import { eraseContactSessionBatch } from "./contactSessionErasure";
+import { beginConversationErasure } from "./erasureJobs";
 
-const DEFAULT_BATCH = 100;
+const DEFAULT_BATCH = 50;
 
 function readDays(name: string, fallback: number): number {
 	const raw = process.env[name];
@@ -49,34 +51,7 @@ export const cleanupRetention = internalMutation({
 			for (const conversation of conversations) {
 				if (conversation._creationTime >= cutoff) continue;
 
-				const handoffs = await ctx.db
-					.query("handoffPackets")
-					.withIndex("by_conversation_id", (q) =>
-						q.eq("conversationId", conversation._id),
-					)
-					.collect();
-				for (const handoff of handoffs) {
-					await ctx.db.delete(handoff._id);
-				}
-
-				const csat = await ctx.db
-					.query("csatRatings")
-					.withIndex(
-						"by_organization_and_conversation_and_kind_and_target",
-						(q) =>
-							q
-								.eq("organizationId", conversation.organizationId)
-								.eq("conversationId", conversation._id),
-					)
-					.collect();
-				for (const rating of csat) {
-					await ctx.db.delete(rating._id);
-				}
-
-				await supportAgent.deleteThreadAsync(ctx, {
-					threadId: conversation.threadId,
-				});
-
+				await beginConversationErasure(ctx, conversation);
 				await ctx.db.delete(conversation._id);
 				deletedConversations += 1;
 
@@ -89,7 +64,7 @@ export const cleanupRetention = internalMutation({
 						)
 						.first();
 					if (!remaining) {
-						await ctx.db.delete(session._id);
+						await eraseContactSessionBatch(ctx, session._id);
 					}
 				}
 			}
@@ -117,6 +92,7 @@ export const cleanupRetention = internalMutation({
 			scannedAnalytics += unanswered.length;
 			for (const row of unanswered) {
 				if (row.lastSeenAt >= cutoff) continue;
+				await deleteQuestionContributors(ctx, row._id);
 				await ctx.db.delete(row._id);
 				deletedAnalytics += 1;
 			}

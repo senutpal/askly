@@ -16,6 +16,12 @@ crons.interval(
 );
 
 crons.interval(
+	"retry stale erasure jobs",
+	{ minutes: 30 },
+	internal.system.erasureJobs.retryStaleErasureJobs,
+);
+
+crons.interval(
 	"cleanup old crawl data",
 	{ hours: 1 },
 	internal.system.maintenance.cleanupOldCrawlData,
@@ -31,6 +37,20 @@ crons.interval(
 	"cleanup expired widget challenges",
 	{ minutes: 30 },
 	internal.system.maintenance.cleanupExpiredChallenges,
+);
+
+crons.interval(
+	"cleanup expired voice call tickets",
+	{ hours: 6 },
+	internal.system.voiceCleanup.cleanupVoiceCallTickets,
+	{},
+);
+
+crons.daily(
+	"cleanup old voice merges",
+	{ hourUTC: 4, minuteUTC: 30 },
+	internal.system.voiceCleanup.cleanupVoiceMerges,
+	{},
 );
 
 crons.interval(

@@ -6,6 +6,7 @@ import { action, query } from "../_generated/server";
 import { chatFailureError } from "../lib/aiErrors";
 import { dispatchAnswer } from "../lib/answerDispatch";
 import { ErrorCodes } from "../lib/errors";
+import { answerLanguageValidator } from "../lib/languageDetection";
 import { markComplete, recordFailure } from "../lib/messageRequestLifecycle";
 import { pedagogyValidator } from "../lib/pedagogy";
 import { RATE_LIMITS } from "../lib/rateLimit";
@@ -20,6 +21,7 @@ export const create = action({
 		contactSessionId: v.id("contactSessions"),
 		idempotencyKey: v.optional(v.string()),
 		pedagogy: v.optional(pedagogyValidator),
+		language: v.optional(answerLanguageValidator),
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
@@ -71,6 +73,13 @@ export const create = action({
 				message: "Message is too long",
 			});
 		}
+		const idempotencyKey = args.idempotencyKey;
+		if (idempotencyKey?.startsWith("voice:")) {
+			throw new ConvexError({
+				code: ErrorCodes.BAD_REQUEST,
+				message: "Invalid idempotency key",
+			});
+		}
 		const previousLastMessage = conversation.lastMessage;
 		await ctx.runMutation(internal.system.rateLimit.consumeMany, {
 			buckets: [
@@ -88,10 +97,10 @@ export const create = action({
 			key: `rolling:message:org:${conversation.organizationId}`,
 			...RATE_LIMITS.rollingMessagePerOrganization,
 		});
-		const idempotencyKey = args.idempotencyKey;
+		let claimToken: string | undefined;
 		if (idempotencyKey) {
 			const claim = await ctx.runMutation(
-				internal.system.conversations.claimMessageRequest,
+				internal.system.messageRequests.claimMessageRequest,
 				{
 					threadId: args.threadId,
 					key: idempotencyKey,
@@ -99,6 +108,7 @@ export const create = action({
 				},
 			);
 			if (claim.status === "duplicate") return null;
+			claimToken = claim.claimToken;
 			if (claim.staleOrder !== undefined) {
 				await supportAgent.deleteMessageRange(ctx, {
 					threadId: args.threadId,
@@ -121,7 +131,13 @@ export const create = action({
 				],
 			});
 		} catch (error) {
-			await recordFailure(ctx, args.threadId, idempotencyKey, error);
+			await recordFailure(
+				ctx,
+				args.threadId,
+				idempotencyKey,
+				claimToken,
+				error,
+			);
 			throw error;
 		}
 		let promptOrder: number | undefined;
@@ -137,11 +153,12 @@ export const create = action({
 			promptCreatedAt = message._creationTime;
 			if (idempotencyKey) {
 				await ctx.runMutation(
-					internal.system.conversations.attachMessageRequestOrder,
+					internal.system.messageRequests.attachMessageRequestOrder,
 					{
 						threadId: args.threadId,
 						key: idempotencyKey,
 						order: message.order,
+						claimToken: claimToken ?? "",
 					},
 				);
 			}
@@ -155,6 +172,7 @@ export const create = action({
 				conversation,
 				prompt: args.prompt,
 				promptMessageId: messageId,
+				language: args.language,
 				pedagogy: args.pedagogy ?? null,
 			});
 			assistantEvent = dispatched.assistantEvent;
@@ -179,11 +197,17 @@ export const create = action({
 			} catch (cleanupError) {
 				console.error("Failed to roll back chat request", cleanupError);
 			}
-			await recordFailure(ctx, args.threadId, idempotencyKey, error);
+			await recordFailure(
+				ctx,
+				args.threadId,
+				idempotencyKey,
+				claimToken,
+				error,
+			);
 			throw chatFailureError(error);
 		}
 
-		await markComplete(ctx, args.threadId, idempotencyKey);
+		await markComplete(ctx, args.threadId, idempotencyKey, claimToken);
 
 		await emitMessageCreatedPairForConversation(ctx, conversation, {
 			userText: args.prompt,
