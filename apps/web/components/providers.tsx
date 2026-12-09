@@ -1,8 +1,8 @@
 "use client";
 
 import { ClerkProvider, useAuth } from "@clerk/nextjs";
-import { dark, neobrutalism } from "@clerk/themes";
-import { Toaster } from "@workspace/ui";
+import { dark } from "@clerk/themes";
+import { Toaster, TooltipProvider } from "@workspace/ui";
 import { ConvexReactClient } from "convex/react";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
 import { ConvexQueryCacheProvider } from "convex-helpers/react/cache/provider";
@@ -20,13 +20,16 @@ function ThemeSyncWrapper({ children }: { children: React.ReactNode }) {
 
 	const appearance = React.useMemo(
 		() => ({
-			baseTheme: resolvedTheme === "dark" ? dark : neobrutalism,
+			baseTheme: resolvedTheme === "dark" ? dark : undefined,
+			variables: {
+				colorPrimary: "#5e6ad2",
+			},
 		}),
 		[resolvedTheme],
 	);
 
 	return (
-		<>
+		<TooltipProvider delayDuration={350} skipDelayDuration={250}>
 			<Toaster />
 			<ClerkProvider appearance={appearance}>
 				<ConvexProviderWithClerk useAuth={useAuth} client={convex}>
@@ -35,7 +38,7 @@ function ThemeSyncWrapper({ children }: { children: React.ReactNode }) {
 					</ConvexQueryCacheProvider>
 				</ConvexProviderWithClerk>
 			</ClerkProvider>
-		</>
+		</TooltipProvider>
 	);
 }
 
@@ -45,7 +48,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 			attribute="data-theme"
 			defaultTheme="system"
 			enableSystem
-			disableTransitionOnChange={false}
+			disableTransitionOnChange
 		>
 			<ThemeSyncWrapper>{children}</ThemeSyncWrapper>
 		</ThemeProvider>

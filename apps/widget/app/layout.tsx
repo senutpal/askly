@@ -7,18 +7,25 @@ import {
 import type { Metadata, Viewport } from "next";
 import { Providers } from "@/components/providers";
 
-const dmSans = localFont({
-	src: "./fonts/dm-sans-latin.woff2",
+const inter = localFont({
+	src: "./fonts/inter-latin-variable.woff2",
 	variable: "--font-sans",
+	display: "swap",
+	weight: "100 900",
+});
+
+const jetbrainsMono = localFont({
+	src: "./fonts/jetbrains-mono-latin.woff2",
+	variable: "--font-mono",
 	display: "swap",
 });
 
 export const metadata: Metadata = {
-	title: "Askly-Widget",
+	title: "Askly Widget",
 	description: POSITIONING_STATEMENT,
 	keywords: [...POSITIONING_KEYWORDS],
 	openGraph: {
-		title: "ASKLY - AI Support Agent for Organizations",
+		title: "Askly — Grounded AI Support Agent",
 		description: POSITIONING_STATEMENT,
 		type: "website",
 	},
@@ -37,9 +44,11 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="en" suppressHydrationWarning>
-			<body className={`${dmSans.variable} font-sans antialiased`}>
+			<body
+				className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}
+			>
 				<Providers>
-					<div className="w-screen h-dvh">{children}</div>
+					<div className="h-dvh w-screen">{children}</div>
 				</Providers>
 			</body>
 		</html>

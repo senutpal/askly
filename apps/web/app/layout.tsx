@@ -16,16 +16,17 @@ export const metadata: Metadata = {
 	description: POSITIONING_STATEMENT,
 	keywords: [...POSITIONING_KEYWORDS],
 	openGraph: {
-		title: "ASKLY - AI Support Agent for Organizations",
+		title: "Askly — Grounded AI Support Agent",
 		description: POSITIONING_STATEMENT,
 		type: "website",
 	},
 };
 
-const dmSans = localFont({
-	src: "./fonts/dm-sans-latin.woff2",
+const inter = localFont({
+	src: "./fonts/inter-latin-variable.woff2",
 	variable: "--font-sans",
 	display: "swap",
+	weight: "100 900",
 });
 
 const jetbrainsMono = localFont({
@@ -47,7 +48,7 @@ export default function RootLayout({
 			className="scroll-smooth"
 		>
 			<body
-				className={`${dmSans.variable} ${jetbrainsMono.variable} font-sans antialiased`}
+				className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}
 			>
 				<DocumentLocale />
 				<Providers>{children}</Providers>
