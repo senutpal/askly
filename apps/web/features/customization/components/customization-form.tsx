@@ -16,7 +16,8 @@ import {
 	useForm,
 } from "@workspace/ui";
 import { useMutation, useQuery } from "convex/react";
-import { MessageSquare, Sparkles, Wand2 } from "lucide-react";
+import { type LucideIcon, MessageSquare, Sparkles, Wand2 } from "lucide-react";
+import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { VapiFormField } from "@/features/integrations/components/vapi-form-fields";
 import { describeError, logger } from "@/lib/logger";
@@ -39,6 +40,31 @@ interface CustomisationFormProps {
 	initialData?: widgetSettings | null;
 	hasVapiPlugin: boolean;
 }
+
+const SettingsSection = ({
+	icon: Icon,
+	title,
+	description,
+	children,
+}: {
+	icon: LucideIcon;
+	title: string;
+	description: string;
+	children: ReactNode;
+}) => (
+	<section className="rounded-lg border border-hairline bg-surface-1">
+		<div className="flex items-start gap-3 border-b border-hairline px-5 py-4">
+			<div className="flex size-8 shrink-0 items-center justify-center rounded-md border border-hairline bg-surface-2 text-ink-muted">
+				<Icon className="size-4" strokeWidth={1.5} />
+			</div>
+			<div className="min-w-0">
+				<h3 className="text-sm font-medium text-foreground">{title}</h3>
+				<p className="mt-0.5 text-xs text-ink-subtle">{description}</p>
+			</div>
+		</div>
+		<div className="p-5">{children}</div>
+	</section>
+);
 
 export const CustomizationForm = ({
 	initialData,
@@ -122,135 +148,100 @@ export const CustomizationForm = ({
 	};
 
 	return (
-		<div className="grid gap-8 lg:grid-cols-2">
-			<div className="space-y-6">
+		<div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+			<div className="min-w-0">
 				<Form {...form}>
-					<form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
-						<div className="rounded-3xl border border-white/10 bg-white/5 p-1 backdrop-blur-xl dark:bg-black/20">
-							<div className="rounded-[1.4rem] bg-background/50 p-6">
-								<div className="mb-6 flex items-center gap-3">
-									<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-										<MessageSquare className="h-5 w-5" />
-									</div>
-									<div>
-										<h3 className="font-semibold text-lg">
-											Chat Configuration
-										</h3>
-										<p className="text-sm text-muted-foreground">
-											Customize the welcome experience
-										</p>
-									</div>
-								</div>
-
-								<div className="space-y-6">
-									<FormField
-										control={form.control}
-										name="greetMessage"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Greeting Message</FormLabel>
-												<FormControl>
-													<Textarea
-														{...field}
-														placeholder="Welcome message..."
-														rows={3}
-														className="resize-none rounded-xl border-border/50 bg-background/50 focus:ring-primary/20"
-													/>
-												</FormControl>
-												<FormDescription>
-													The first message users see when opening the chat.
-												</FormDescription>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-								</div>
-							</div>
-						</div>
-
-						<div className="rounded-3xl border border-white/10 bg-white/5 p-1 backdrop-blur-xl dark:bg-black/20">
-							<div className="rounded-[1.4rem] bg-background/50 p-6">
-								<div className="mb-6 flex items-center gap-3">
-									<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-										<Sparkles className="h-5 w-5" />
-									</div>
-									<div>
-										<h3 className="font-semibold text-lg">Quick Suggestions</h3>
-										<p className="text-sm text-muted-foreground">
-											Help users get started faster
-										</p>
-									</div>
-								</div>
-
-								<div className="space-y-4">
-									{(["suggestion1", "suggestion2", "suggestion3"] as const).map(
-										(suggestionKey, index) => (
-											<FormField
-												key={suggestionKey}
-												control={form.control}
-												name={`defaultSuggestions.${suggestionKey}`}
-												render={({ field }) => (
-													<FormItem>
-														<FormLabel>Suggestion {index + 1}</FormLabel>
-														<FormControl>
-															<Input
-																{...field}
-																placeholder={`e.g. Question ${index + 1}`}
-																className="rounded-xl border-border/50 bg-background/50 focus:ring-primary/20"
-															/>
-														</FormControl>
-														<FormMessage />
-													</FormItem>
-												)}
+					<form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
+						<SettingsSection
+							icon={MessageSquare}
+							title="Chat configuration"
+							description="Customize the welcome experience"
+						>
+							<FormField
+								control={form.control}
+								name="greetMessage"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Greeting message</FormLabel>
+										<FormControl>
+											<Textarea
+												{...field}
+												placeholder="Welcome message..."
+												rows={3}
+												className="resize-none"
 											/>
-										),
-									)}
-								</div>
+										</FormControl>
+										<FormDescription>
+											The first message users see when opening the chat.
+										</FormDescription>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						</SettingsSection>
+
+						<SettingsSection
+							icon={Sparkles}
+							title="Quick suggestions"
+							description="Help users get started faster"
+						>
+							<div className="space-y-4">
+								{(["suggestion1", "suggestion2", "suggestion3"] as const).map(
+									(suggestionKey, index) => (
+										<FormField
+											key={suggestionKey}
+											control={form.control}
+											name={`defaultSuggestions.${suggestionKey}`}
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel>Suggestion {index + 1}</FormLabel>
+													<FormControl>
+														<Input
+															{...field}
+															placeholder={`e.g. Question ${index + 1}`}
+														/>
+													</FormControl>
+													<FormMessage />
+												</FormItem>
+											)}
+										/>
+									),
+								)}
 							</div>
-						</div>
+						</SettingsSection>
 
 						{hasVapiPlugin && (
-							<div className="rounded-3xl border border-white/10 bg-white/5 p-1 backdrop-blur-xl dark:bg-black/20">
-								<div className="rounded-[1.4rem] bg-background/50 p-6">
-									<div className="mb-6 flex items-center gap-3">
-										<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-											<Wand2 className="h-5 w-5" />
-										</div>
-										<div>
-											<h3 className="font-semibold text-lg">Voice Settings</h3>
-											<p className="text-sm text-muted-foreground">
-												Powered by Vapi
-											</p>
-										</div>
-									</div>
-
-									<div className="space-y-6">
-										<VapiFormField form={form} />
-									</div>
+							<SettingsSection
+								icon={Wand2}
+								title="Voice settings"
+								description="Powered by Vapi"
+							>
+								<div className="space-y-4">
+									<VapiFormField form={form} />
 								</div>
-							</div>
+							</SettingsSection>
 						)}
 
 						{isAdmin && <ThemingFields form={form} />}
 
 						{isAdmin && <ProactiveTriggersFields form={form} />}
 
-						<div className="flex justify-end pt-4">
+						<div className="flex justify-end">
 							<Button
 								disabled={form.formState.isSubmitting}
 								type="submit"
 								size="lg"
-								className="w-full rounded-xl text-base sm:w-auto"
+								className="w-full sm:w-auto"
 							>
-								{form.formState.isSubmitting ? "Saving..." : "Save Changes"}
+								{form.formState.isSubmitting ? "Saving..." : "Save changes"}
 							</Button>
 						</div>
 					</form>
 				</Form>
 			</div>
 
-			<div className="relative hidden lg:block">
-				<div className="sticky top-15">
+			<div className="hidden lg:block">
+				<div className="sticky top-6">
 					<WidgetPreview data={watchedValues} />
 				</div>
 			</div>

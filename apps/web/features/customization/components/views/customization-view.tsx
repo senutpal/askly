@@ -15,29 +15,26 @@ export const CustomizationView = () => {
 
 	if (isLoading) {
 		return (
-			<div className="flex min-h-screen flex-col items-center justify-center gap-y-2 bg-background p-8">
-				<Loader2Icon className="animate-spin text-muted-foreground" />
-				<p className="text-sm text-muted-foreground">Loading Settings...</p>
+			<div className="flex min-h-svh flex-col items-center justify-center gap-3 bg-canvas p-8">
+				<Loader2Icon className="size-5 animate-spin text-ink-subtle" />
+				<p className="text-sm text-ink-subtle">Loading settings...</p>
 			</div>
 		);
 	}
 	return (
-		<div className="min-h-screen w-full bg-background dark:bg-neutral-900 p-6 md:p-12">
-			<div className="mx-auto w-full max-w-6xl space-y-12">
-				<div className="space-y-4">
-					<h1 className="text-4xl font-bold tracking-tight md:text-6xl mx-6">
-						Make it <br />
-						<span className="bg-gradient-to-r from-primary to-primary/50 bg-clip-text text-transparent">
-							yours
-						</span>
+		<div className="min-h-svh w-full bg-canvas p-6 md:p-10">
+			<div className="mx-auto w-full max-w-6xl space-y-8">
+				<div className="max-w-2xl space-y-2">
+					<h1 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+						Make it <span className="text-link-accent">yours</span>
 					</h1>
-					<p className="max-w-md text-lg text-muted-foreground mx-6">
-						Customize how your chat widget looks and behaves to match your brand
-						perfectly.
+					<p className="text-sm leading-relaxed text-ink-subtle md:text-base">
+						Customize how your chat widget looks and behaves to match your
+						brand.
 					</p>
 				</div>
 
-				<Separator className="bg-border/50" />
+				<Separator className="bg-hairline" />
 
 				<CustomizationForm
 					initialData={widgetSettings}

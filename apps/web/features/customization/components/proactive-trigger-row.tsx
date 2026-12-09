@@ -67,7 +67,6 @@ const NumberInput = ({
 						value={f.value}
 						onChange={(e) => f.onChange(e.target.valueAsNumber)}
 						disabled={disabled}
-						className="rounded-xl border-border/50 bg-background/50"
 					/>
 				</FormControl>
 				<FormMessage />
@@ -83,15 +82,18 @@ export const ProactiveTriggerRow = ({
 	disabled,
 	onRemove,
 }: ProactiveTriggerRowProps) => (
-	<div className="space-y-4 rounded-2xl border border-border/50 p-4">
-		<div className="flex items-center justify-between">
-			<span className="text-sm font-semibold">Rule {index + 1}</span>
+	<div className="space-y-4 rounded-lg border border-hairline bg-surface-2 p-4">
+		<div className="flex items-center justify-between gap-2">
+			<span className="text-sm font-semibold text-foreground">
+				Rule {index + 1}
+			</span>
 			<Button
 				type="button"
 				variant="ghost"
 				size="sm"
 				disabled={disabled}
 				onClick={onRemove}
+				className="text-ink-subtle hover:text-foreground"
 			>
 				Remove
 			</Button>
@@ -110,7 +112,7 @@ export const ProactiveTriggerRow = ({
 							value={f.value}
 						>
 							<FormControl>
-								<SelectTrigger className="rounded-xl border-border/50 bg-background/50">
+								<SelectTrigger className="w-full">
 									<SelectValue />
 								</SelectTrigger>
 							</FormControl>
@@ -139,7 +141,7 @@ export const ProactiveTriggerRow = ({
 							value={f.value}
 						>
 							<FormControl>
-								<SelectTrigger className="rounded-xl border-border/50 bg-background/50">
+								<SelectTrigger className="w-full">
 									<SelectValue />
 								</SelectTrigger>
 							</FormControl>
@@ -169,7 +171,6 @@ export const ProactiveTriggerRow = ({
 								{...f}
 								placeholder="/pricing or https://example.com/*"
 								disabled={disabled}
-								className="rounded-xl border-border/50 bg-background/50"
 							/>
 						</FormControl>
 						<FormDescription>
@@ -182,7 +183,7 @@ export const ProactiveTriggerRow = ({
 		)}
 
 		{type === "dwell" && (
-			<div className="space-y-1">
+			<div className="space-y-2">
 				<NumberInput
 					name={`proactiveTriggers.${index}.afterMs`}
 					form={form}
@@ -208,7 +209,6 @@ export const ProactiveTriggerRow = ({
 								{...f}
 								placeholder="pricing, refund, cancel"
 								disabled={disabled}
-								className="rounded-xl border-border/50 bg-background/50"
 							/>
 						</FormControl>
 						<FormDescription>
@@ -232,7 +232,7 @@ export const ProactiveTriggerRow = ({
 							placeholder="Need help with anything?"
 							rows={2}
 							disabled={disabled}
-							className="rounded-xl border-border/50 bg-background/50"
+							className="resize-none"
 						/>
 					</FormControl>
 					<FormMessage />
