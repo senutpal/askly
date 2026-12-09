@@ -7,6 +7,7 @@ import {
 	AccordionItem,
 	AccordionTrigger,
 	Button,
+	cn,
 	DiceBearAvatar,
 } from "@workspace/ui";
 import { ClockIcon, GlobeIcon, MailIcon, MonitorIcon } from "lucide-react";
@@ -63,7 +64,6 @@ function parseUserAgent(userAgent?: string) {
 	} else if (/tablet|ipad/i.test(userAgent)) {
 		device = "tablet";
 	}
-
 	if (/windows nt 10/i.test(userAgent)) {
 		os = "Windows";
 		osVersion = "10/11";
@@ -90,7 +90,6 @@ function parseUserAgent(userAgent?: string) {
 	} else if (/linux/i.test(userAgent)) {
 		os = "Linux";
 	}
-
 	if (/edg\/([\d.]+)/i.test(userAgent)) {
 		browser = "Microsoft Edge";
 		browserVersion = userAgent.match(/edg\/([\d.]+)/i)?.[1] ?? "";
@@ -121,6 +120,15 @@ function parseUserAgent(userAgent?: string) {
 	};
 }
 
+const MetaRow = ({ label, value, className }: InfoItem) => (
+	<div className="flex items-start justify-between gap-4 text-sm">
+		<span className="shrink-0 text-ink-subtle">{label}</span>
+		<span className={cn("min-w-0 text-right text-foreground", className)}>
+			{value}
+		</span>
+	</div>
+);
+
 export const ContactPanel = ({
 	contactSession,
 }: {
@@ -140,7 +148,7 @@ export const ContactPanel = ({
 			{
 				id: "device-info",
 				icon: MonitorIcon,
-				title: "Device Information",
+				title: "Device information",
 				items: [
 					{
 						label: "Browser",
@@ -184,7 +192,7 @@ export const ContactPanel = ({
 			{
 				id: "location-info",
 				icon: GlobeIcon,
-				title: "Location & Language",
+				title: "Location & language",
 				items: [
 					{
 						label: "Location",
@@ -197,7 +205,7 @@ export const ContactPanel = ({
 					{
 						label: "Current page",
 						value: contactSession.metadata.currentUrl ?? "Unknown",
-						className: "max-w-[60%] truncate text-right",
+						className: "max-w-[60%] truncate",
 					},
 					{
 						label: "Timezone",
@@ -205,21 +213,24 @@ export const ContactPanel = ({
 							contactSession.metadata.timezoneOffset !== undefined
 								? formatTimezoneOffset(contactSession.metadata.timezoneOffset)
 								: "Unknown",
+						className: "tabular-nums",
 					},
 				],
 			},
 			{
 				id: "session-info",
 				icon: ClockIcon,
-				title: "Session Details",
+				title: "Session details",
 				items: [
 					{
 						label: "Session ID",
 						value: String(contactSession._id),
+						className: "max-w-[60%] truncate font-mono text-xs",
 					},
 					{
-						label: "Created At",
+						label: "Created at",
 						value: formatDate(contactSession._creationTime),
+						className: "tabular-nums",
 					},
 				],
 			},
@@ -231,15 +242,15 @@ export const ContactPanel = ({
 	}
 
 	return (
-		<div className="flex h-full w-full flex-col bg-background text-foreground">
-			<div className="flex flex-col gap-y-4 p-4">
-				<div className="flex items-center gap-x-2">
+		<div className="flex h-full w-full flex-col border-l border-hairline bg-surface-1 text-foreground lg:border-l-0">
+			<div className="flex flex-col gap-3 border-b border-hairline p-4">
+				<div className="flex items-center gap-3">
 					<DiceBearAvatar seed={contactSession._id} size={42} />
-					<div className="flex-1 overflow-hidden">
-						<div className="flex items-center gap-x-2">
-							<h4 className="line-clamp-1 text-sm">{contactSession.name}</h4>
-						</div>
-						<p className="line-clamp-1 text-xs text-muted-foreground">
+					<div className="min-w-0 flex-1">
+						<p className="truncate text-sm font-medium text-foreground">
+							{contactSession.name}
+						</p>
+						<p className="truncate text-xs text-ink-subtle">
 							{contactSession.email}
 						</p>
 					</div>
@@ -247,41 +258,31 @@ export const ContactPanel = ({
 				<Button asChild className="w-full" size="lg">
 					<Link href={`mailto:${contactSession.email}`}>
 						<MailIcon />
-						<span>Send Email</span>
+						<span>Send email</span>
 					</Link>
 				</Button>
 			</div>
 
 			{contactSession.metadata && accordionSections.length > 0 && (
-				<Accordion
-					className="w-full rounded-none border-y border-gray-200 dark:border-gray-700"
-					collapsible
-					type="single"
-				>
+				<Accordion className="w-full rounded-none" collapsible type="single">
 					{accordionSections.map((section) => (
 						<AccordionItem
-							className="rounded-none outline-none has-focus-visible:z-10 has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+							className="border-hairline"
 							key={section.id}
 							value={section.id}
 						>
-							<AccordionTrigger className="flex w-full flex-1 items-start justify-between gap-4 rounded-none bg-accent/50 px-5 py-4 text-left font-medium text-sm outline-none transition-all hover:no-underline disabled:pointer-events-none disabled:opacity-50">
-								<div className="flex items-center gap-4 ">
-									<section.icon className="size-4 shrink-0" />
-									<span>{section.title}</span>
-								</div>
+							<AccordionTrigger className="items-center rounded-none px-4 py-3 transition-colors hover:bg-surface-2 hover:no-underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1">
+								<span className="flex items-center gap-2.5">
+									<section.icon className="size-4 shrink-0 text-ink-subtle" />
+									<span className="text-sm font-medium text-foreground">
+										{section.title}
+									</span>
+								</span>
 							</AccordionTrigger>
-							<AccordionContent className="px-5 py-4">
-								<div className="space-y-2 text-sm">
+							<AccordionContent className="px-4 pb-4">
+								<div className="flex flex-col gap-2.5">
 									{section.items.map((item) => (
-										<div
-											className="flex justify-between"
-											key={`${section.id}-${item.label}`}
-										>
-											<span className="text-muted-foreground font-medium">
-												{item.label} :
-											</span>
-											<span className={item.className}>{item.value}</span>
-										</div>
+										<MetaRow key={`${section.id}-${item.label}`} {...item} />
 									))}
 								</div>
 							</AccordionContent>

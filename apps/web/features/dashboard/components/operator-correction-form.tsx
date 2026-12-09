@@ -63,10 +63,11 @@ export const OperatorCorrectionForm = ({
 	};
 
 	return (
-		<section className="flex flex-col gap-2">
+		<section className="flex flex-col gap-3">
 			<Label htmlFor={`correction-${messageId}`}>Correct this answer</Label>
 			<Textarea
 				aria-label="Corrected answer text"
+				className="min-h-32 resize-y"
 				disabled={isSaving}
 				id={`correction-${messageId}`}
 				onChange={(event) => {
@@ -76,22 +77,22 @@ export const OperatorCorrectionForm = ({
 				value={draft}
 			/>
 			{isEmpty && (
-				<p className="text-xs text-muted-foreground">
-					Correction cannot be empty.
-				</p>
+				<p className="text-xs text-ink-subtle">Correction cannot be empty.</p>
 			)}
 			{!isEmpty && isNoOp && (
-				<p className="text-xs text-muted-foreground">
+				<p className="text-xs text-ink-subtle">
 					Correction must change the answer.
 				</p>
 			)}
 			{baseChanged && (
-				<div className="flex flex-col gap-1">
-					<p className="text-xs text-muted-foreground">
+				<div className="flex flex-col gap-2 rounded-md border border-hairline bg-surface-2 p-3">
+					<p className="text-xs leading-5 text-ink-subtle">
 						Answer changed while editing; review the changed base before saving.
 					</p>
 					<Button
+						className="self-start active:bg-surface-3"
 						onClick={() => setReviewedBase(text)}
+						size="sm"
 						type="button"
 						variant="outline"
 					>
@@ -100,14 +101,21 @@ export const OperatorCorrectionForm = ({
 				</div>
 			)}
 			{status === "success" && (
-				<output className="text-xs text-green-600">Correction saved.</output>
+				<output aria-live="polite" className="text-xs text-success">
+					Correction saved.
+				</output>
 			)}
 			{status === "error" && (
 				<p className="text-xs text-destructive" role="alert">
 					Could not save correction.
 				</p>
 			)}
-			<Button disabled={!canSave} onClick={handleSave} type="button">
+			<Button
+				className="w-full"
+				disabled={!canSave}
+				onClick={handleSave}
+				type="button"
+			>
 				{isSaving ? "Saving…" : "Save correction"}
 			</Button>
 		</section>

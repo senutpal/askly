@@ -15,6 +15,7 @@ import {
 	getAnswerConsistency,
 } from "@workspace/ui";
 import { ShieldCheckIcon } from "lucide-react";
+import type React from "react";
 import {
 	formatConfidence,
 	OperatorAuditCitation,
@@ -26,6 +27,16 @@ const formatTime = (timestamp: number | undefined): string =>
 	typeof timestamp === "number" && timestamp > 0
 		? new Date(timestamp).toLocaleString()
 		: "unknown";
+
+const SectionHeading = ({ children }: { children: React.ReactNode }) => (
+	<h3 className="text-sm font-semibold text-foreground">{children}</h3>
+);
+
+const DrawerSection = ({ children }: { children: React.ReactNode }) => (
+	<section className="flex flex-col gap-2 border-b border-hairline px-5 py-4 last:border-b-0">
+		{children}
+	</section>
+);
 
 export const OperatorAuditDrawer = ({
 	conversationId,
@@ -51,82 +62,95 @@ export const OperatorAuditDrawer = ({
 			<DrawerTrigger asChild>
 				<Button
 					aria-label="Fix this answer"
+					className="active:bg-surface-3"
 					size="sm"
-					variant="ghost"
 					type="button"
+					variant="ghost"
 				>
 					<ShieldCheckIcon />
 					Fix this answer
 				</Button>
 			</DrawerTrigger>
-			<DrawerContent aria-label="Operator audit" className="sm:max-w-md">
-				<DrawerHeader>
-					<DrawerTitle>Operator audit</DrawerTitle>
-					<DrawerDescription>
+			<DrawerContent
+				aria-label="Operator audit"
+				className="border-l border-hairline bg-surface-1 sm:max-w-md"
+			>
+				<DrawerHeader className="border-b border-hairline px-5 py-4">
+					<DrawerTitle className="text-base font-semibold tracking-tight">
+						Operator audit
+					</DrawerTitle>
+					<DrawerDescription className="text-sm text-ink-subtle">
 						Retrieved sources, consistency, and correction history for this
 						answer.
 					</DrawerDescription>
 				</DrawerHeader>
 
-				<div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 text-sm">
-					<section className="flex flex-col gap-1">
-						<h3 className="font-medium">Current answer</h3>
-						<p className="whitespace-pre-wrap text-muted-foreground">{text}</p>
-						<span className="text-xs text-muted-foreground">
+				<div className="flex flex-1 flex-col overflow-y-auto">
+					<DrawerSection>
+						<SectionHeading>Current answer</SectionHeading>
+						<p className="whitespace-pre-wrap text-sm leading-6 text-ink-muted">
+							{text}
+						</p>
+						<span className="text-xs tabular-nums text-ink-subtle">
 							Answered {formatTime(createdAt)}
 						</span>
-					</section>
+					</DrawerSection>
 
-					<section className="flex flex-col gap-1">
-						<h3 className="font-medium">Retrieval confidence</h3>
-						<p className="text-xs text-muted-foreground">
+					<DrawerSection>
+						<SectionHeading>Retrieval confidence</SectionHeading>
+						<p className="text-xs leading-5 text-ink-subtle">
 							Retrieval confidence reflects the embedding match score from
 							knowledge search; it is not model self-report. “unknown” means no
 							retrieval score was recorded.
 						</p>
 						{citations.length === 0 ? (
-							<p className="text-muted-foreground">No retrieved sources.</p>
+							<p className="text-sm text-ink-subtle">No retrieved sources.</p>
 						) : (
-							<ul className="flex flex-col gap-1">
+							<ul className="divide-y divide-hairline rounded-md border border-hairline bg-surface-2">
 								{citations.map((citation) => (
-									<li className="flex justify-between gap-2" key={citation.id}>
-										<span className="truncate">{citation.title}</span>
-										<span className="font-mono">
+									<li
+										className="flex items-center justify-between gap-3 px-3 py-2 text-xs"
+										key={citation.id}
+									>
+										<span className="truncate text-ink-muted">
+											{citation.title}
+										</span>
+										<span className="shrink-0 font-mono tabular-nums text-ink-subtle">
 											{formatConfidence(citation.confidence ?? null)}
 										</span>
 									</li>
 								))}
 							</ul>
 						)}
-					</section>
+					</DrawerSection>
 
-					<section className="flex flex-col gap-1">
-						<h3 className="font-medium">Retrieved chunks</h3>
+					<DrawerSection>
+						<SectionHeading>Retrieved chunks</SectionHeading>
 						{retrievedChunks.length === 0 ? (
-							<p className="text-muted-foreground">No retrieved chunks.</p>
+							<p className="text-sm text-ink-subtle">No retrieved chunks.</p>
 						) : (
 							<ul className="flex flex-col gap-2">
 								{retrievedChunks.map((citation) => (
 									<li
-										className="rounded-md border border-border p-2 text-muted-foreground"
+										className="rounded-md border border-hairline bg-surface-2 p-3"
 										key={`chunk-${citation.id}`}
 									>
-										<span className="font-medium text-foreground">
+										<span className="text-xs font-medium text-foreground">
 											{citation.title}
 										</span>
-										<p className="mt-1 whitespace-pre-wrap">
+										<p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-ink-muted">
 											{citation.chunk ?? citation.snippet}
 										</p>
 									</li>
 								))}
 							</ul>
 						)}
-					</section>
+					</DrawerSection>
 
-					<section className="flex flex-col gap-1">
-						<h3 className="font-medium">Citations</h3>
+					<DrawerSection>
+						<SectionHeading>Citations</SectionHeading>
 						{citations.length === 0 ? (
-							<p className="text-muted-foreground">No citations.</p>
+							<p className="text-sm text-ink-subtle">No citations.</p>
 						) : (
 							<ul className="flex flex-col gap-2">
 								{citations.map((citation) => (
@@ -137,57 +161,90 @@ export const OperatorAuditDrawer = ({
 								))}
 							</ul>
 						)}
-					</section>
+					</DrawerSection>
 
-					<section className="flex flex-col gap-1">
-						<h3 className="font-medium">
+					<DrawerSection>
+						<SectionHeading>
 							Original answer consistency &amp; freshness
-						</h3>
-						<p className="text-xs text-muted-foreground">
+						</SectionHeading>
+						<p className="text-xs leading-5 text-ink-subtle">
 							These fields describe the original generated answer, not the
 							corrected current answer. Citation provenance remains separate.
 						</p>
 						{consistency ? (
-							<div className="grid grid-cols-2 gap-1 text-muted-foreground">
-								<span>Original conflicts detected</span>
-								<span>{consistency.conflictDetected ? "yes" : "no"}</span>
-								<span>Original last verified</span>
-								<span>{formatTime(consistency.lastVerified)}</span>
-								<span>Original fingerprint version</span>
-								<span>{consistency.fingerprintVersion}</span>
-								<span>Original answer fingerprint</span>
-								<span className="truncate font-mono">
+							<div className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1.5 text-xs">
+								<span className="text-ink-subtle">
+									Original conflicts detected
+								</span>
+								<span className="text-right text-ink-muted">
+									{consistency.conflictDetected ? "Yes" : "No"}
+								</span>
+								<span className="text-ink-subtle">Original last verified</span>
+								<span className="text-right tabular-nums text-ink-muted">
+									{formatTime(consistency.lastVerified)}
+								</span>
+								<span className="text-ink-subtle">
+									Original fingerprint version
+								</span>
+								<span className="text-right tabular-nums text-ink-muted">
+									{consistency.fingerprintVersion}
+								</span>
+								<span className="text-ink-subtle">
+									Original answer fingerprint
+								</span>
+								<span
+									className="max-w-[12rem] truncate text-right font-mono text-ink-muted"
+									title={consistency.answerFingerprint}
+								>
 									{consistency.answerFingerprint}
 								</span>
-								<span>Original source links OK</span>
-								<span>{consistency.sourceLinkHealth.ok}</span>
-								<span>Original source links broken</span>
-								<span>{consistency.sourceLinkHealth.broken}</span>
-								<span>Original source links unknown</span>
-								<span>{consistency.sourceLinkHealth.unknown}</span>
+								<span className="text-ink-subtle">
+									Original source links OK
+								</span>
+								<span className="text-right tabular-nums text-ink-muted">
+									{consistency.sourceLinkHealth.ok}
+								</span>
+								<span className="text-ink-subtle">
+									Original source links broken
+								</span>
+								<span className="text-right tabular-nums text-ink-muted">
+									{consistency.sourceLinkHealth.broken}
+								</span>
+								<span className="text-ink-subtle">
+									Original source links unknown
+								</span>
+								<span className="text-right tabular-nums text-ink-muted">
+									{consistency.sourceLinkHealth.unknown}
+								</span>
 							</div>
 						) : (
-							<p className="text-muted-foreground">
+							<p className="text-sm text-ink-subtle">
 								No consistency metadata recorded.
 							</p>
 						)}
-					</section>
+					</DrawerSection>
 
-					<section className="flex flex-col gap-1">
-						<h3 className="font-medium">Correction history</h3>
+					<DrawerSection>
+						<SectionHeading>Correction history</SectionHeading>
 						<OperatorCorrectionHistory messageId={messageId} />
-					</section>
+					</DrawerSection>
 
-					<OperatorCorrectionForm
-						conversationId={conversationId}
-						messageId={messageId}
-						text={text}
-					/>
+					<DrawerSection>
+						<OperatorCorrectionForm
+							conversationId={conversationId}
+							messageId={messageId}
+							text={text}
+						/>
+					</DrawerSection>
 				</div>
 
-				<DrawerFooter>
+				<DrawerFooter className="border-t border-hairline bg-surface-1 px-5 py-3">
 					<DrawerClose asChild>
-						<Button type="button" variant="outline">
+						<Button
+							className="w-full active:bg-surface-3"
+							type="button"
+							variant="outline"
+						>
 							Close
 						</Button>
 					</DrawerClose>
