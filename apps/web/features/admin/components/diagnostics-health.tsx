@@ -1,6 +1,5 @@
 "use client";
 
-import { Badge } from "@workspace/ui";
 import { useEffect, useState } from "react";
 import { describeError, logger } from "@/lib/logger";
 
@@ -35,13 +34,22 @@ const formatUptime = (seconds: number): string => {
 	return `${total}s`;
 };
 
-const healthVariant = (
-	health: HealthPayload | null,
-	failed: boolean,
-): "default" | "secondary" | "destructive" | "outline" => {
-	if (failed) return "destructive";
-	if (health?.status === "ok") return "default";
-	return "secondary";
+const healthLabel = (health: HealthPayload | null, failed: boolean): string => {
+	if (failed) return "unreachable";
+	if (!health) return "checking";
+	return health.status === "ok" ? "operational" : "degraded";
+};
+
+const healthTone = (health: HealthPayload | null, failed: boolean): string => {
+	if (failed) return "text-error";
+	if (!health) return "text-ink-subtle";
+	return health.status === "ok" ? "text-success" : "text-warning";
+};
+
+const healthDot = (health: HealthPayload | null, failed: boolean): string => {
+	if (failed) return "bg-error";
+	if (!health) return "bg-ink-tertiary";
+	return health.status === "ok" ? "bg-success" : "bg-warning";
 };
 
 export const DiagnosticsHealth = () => {
@@ -72,40 +80,67 @@ export const DiagnosticsHealth = () => {
 	}, []);
 
 	return (
-		<div className="mt-4 border-t border-border/60 pt-3">
+		<div className="border-t border-hairline px-4 py-3 sm:px-5">
 			<div className="flex flex-wrap items-center justify-between gap-2">
-				<div>
-					<h3 className="font-medium text-sm">Web health endpoint</h3>
-					<p className="text-muted-foreground text-xs">
-						GET /api/health reports required environment configuration without
-						exposing values.
-					</p>
+				<div className="flex min-w-0 items-center gap-2">
+					<span
+						className={`size-1.5 shrink-0 rounded-full ${healthDot(health, failed)}`}
+					/>
+					<h3 className="text-sm font-medium text-foreground">Web health</h3>
+					<span className="truncate font-mono text-xs text-ink-subtle">
+						/api/health
+					</span>
 				</div>
-				<Badge variant={healthVariant(health, failed)}>
-					{failed ? "unreachable" : health ? health.status : "checking"}
-				</Badge>
+				<span className={`text-xs font-medium ${healthTone(health, failed)}`}>
+					{healthLabel(health, failed)}
+				</span>
 			</div>
 			{health ? (
 				<>
-					<p className="mt-2 text-muted-foreground text-xs">
-						Live: {health.live ? "yes" : "no"} · Uptime{" "}
-						{formatUptime(health.uptime)} · Checked{" "}
-						{new Date(health.timestamp).toLocaleString()}
-					</p>
-					<div className="mt-2 flex flex-wrap gap-2">
+					<dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
+						<div className="flex items-baseline gap-1.5">
+							<dt className="text-ink-subtle">Live</dt>
+							<dd className="tabular-nums text-ink-muted">
+								{health.live ? "yes" : "no"}
+							</dd>
+						</div>
+						<div className="flex items-baseline gap-1.5">
+							<dt className="text-ink-subtle">Uptime</dt>
+							<dd className="tabular-nums text-ink-muted">
+								{formatUptime(health.uptime)}
+							</dd>
+						</div>
+						<div className="flex items-baseline gap-1.5">
+							<dt className="text-ink-subtle">Checked</dt>
+							<dd className="tabular-nums text-ink-muted">
+								{new Date(health.timestamp).toLocaleString()}
+							</dd>
+						</div>
+					</dl>
+					<ul className="mt-2 flex flex-wrap gap-1.5">
 						{Object.entries(health.config).map(([name, configured]) => (
-							<span key={name} className="flex items-center gap-1 text-xs">
-								<Badge variant={configured ? "secondary" : "destructive"}>
-									{name}
-								</Badge>
-								{configured ? "set" : "missing"}
-							</span>
+							<li
+								key={name}
+								className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[11px] ${
+									configured
+										? "border-hairline bg-surface-2 text-ink-muted"
+										: "border-error/30 bg-error/5 text-error"
+								}`}
+							>
+								<span
+									className={`size-1 rounded-full ${configured ? "bg-success" : "bg-error"}`}
+								/>
+								{name}
+								<span className={configured ? "text-ink-subtle" : "text-error"}>
+									{configured ? "set" : "missing"}
+								</span>
+							</li>
 						))}
-					</div>
+					</ul>
 				</>
 			) : null}
 			{failed ? (
-				<p className="mt-2 text-destructive text-xs">
+				<p className="mt-2 text-xs text-error">
 					The health endpoint did not respond with a valid payload.
 				</p>
 			) : null}

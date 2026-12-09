@@ -1,16 +1,21 @@
 "use client";
 
 import { api } from "@workspace/backend/api";
-import { Badge } from "@workspace/ui";
 import { useQuery } from "convex/react";
+import { Link2 } from "lucide-react";
 
-const statusVariant = (
-	status: string,
-): "default" | "secondary" | "destructive" | "outline" => {
-	if (status === "ok") return "default";
-	if (status === "broken") return "destructive";
-	if (status === "no-link") return "outline";
-	return "secondary";
+const statusText = (status: string): string => {
+	if (status === "ok") return "text-success";
+	if (status === "broken") return "text-error";
+	if (status === "no-link") return "text-ink-subtle";
+	return "text-warning";
+};
+
+const statusDot = (status: string): string => {
+	if (status === "ok") return "bg-success";
+	if (status === "broken") return "bg-error";
+	if (status === "no-link") return "bg-ink-tertiary";
+	return "bg-warning";
 };
 
 const statusLabel = (status: string): string => {
@@ -28,52 +33,69 @@ const statusLabel = (status: string): string => {
 
 export const SourceLinkHealthPanel = () => {
 	const links = useQuery(api.system.sourceLinkHealth.listForOrganization, {});
+	const sorted = (links ?? [])
+		.slice()
+		.sort((a, b) => b.lastCheckedAt - a.lastCheckedAt);
 
 	return (
-		<section className="mt-8 rounded-2xl border border-border bg-card p-5">
-			<div className="flex items-center justify-between gap-3">
-				<div>
-					<h2 className="font-semibold tracking-tight">Source link health</h2>
-					<p className="text-xs text-muted-foreground">
-						Cited source links checked for reachability. Last verified shows
-						when each source was last confirmed.
-					</p>
+		<section className="mt-8 overflow-hidden rounded-lg border border-hairline bg-surface-1">
+			<header className="flex flex-wrap items-start justify-between gap-3 px-4 py-4 sm:px-5">
+				<div className="flex items-start gap-3">
+					<div className="flex size-8 shrink-0 items-center justify-center rounded-md border border-hairline bg-surface-2 text-ink-muted">
+						<Link2 className="size-4" strokeWidth={1.5} />
+					</div>
+					<div className="min-w-0">
+						<h2 className="text-base font-medium text-foreground">
+							Source link health
+						</h2>
+						<p className="mt-0.5 max-w-xl text-xs text-ink-subtle">
+							Cited source links checked for reachability. Last verified shows
+							when each source was last confirmed.
+						</p>
+					</div>
 				</div>
-				<Badge variant="secondary">{links?.length ?? 0}</Badge>
-			</div>
+				<span className="rounded-md border border-hairline bg-surface-2 px-2 py-0.5 font-mono text-xs tabular-nums text-ink-muted">
+					{links?.length ?? 0}
+				</span>
+			</header>
+
 			{!links || links.length === 0 ? (
-				<p className="mt-4 text-sm text-muted-foreground">
+				<p className="border-t border-hairline px-4 py-4 text-sm text-ink-subtle sm:px-5">
 					No source links checked yet.
 				</p>
 			) : (
-				<ul className="mt-4 flex flex-col gap-2">
-					{links
-						.slice()
-						.sort((a, b) => b.lastCheckedAt - a.lastCheckedAt)
-						.map((link) => (
-							<li
-								key={link._id}
-								className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border/60 px-3 py-2 text-sm"
+				<ul className="divide-y divide-hairline border-t border-hairline">
+					{sorted.map((link) => (
+						<li
+							key={link._id}
+							className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 sm:px-5"
+						>
+							<span
+								className="min-w-0 flex-1 truncate font-mono text-xs text-link-accent"
+								title={link.url}
 							>
-								<span className="max-w-[60%] truncate font-medium">
-									{link.url}
+								{link.url}
+							</span>
+							<span className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+								<span
+									className={`inline-flex items-center gap-1.5 ${statusText(link.status)}`}
+								>
+									<span
+										className={`size-1.5 rounded-full ${statusDot(link.status)}`}
+									/>
+									{statusLabel(link.status)}
 								</span>
-								<span className="flex items-center gap-2">
-									<Badge variant={statusVariant(link.status)}>
-										{statusLabel(link.status)}
-									</Badge>
-									{link.httpStatus !== undefined && (
-										<span className="text-xs text-muted-foreground">
-											HTTP {link.httpStatus}
-										</span>
-									)}
-									<span className="text-xs text-muted-foreground">
-										last verified{" "}
-										{new Date(link.lastCheckedAt).toLocaleString()}
+								{link.httpStatus !== undefined && (
+									<span className="font-mono tabular-nums text-ink-subtle">
+										HTTP {link.httpStatus}
 									</span>
+								)}
+								<span className="tabular-nums text-ink-subtle">
+									{new Date(link.lastCheckedAt).toLocaleString()}
 								</span>
-							</li>
-						))}
+							</span>
+						</li>
+					))}
 				</ul>
 			)}
 		</section>
