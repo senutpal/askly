@@ -75,3 +75,7 @@ Rolling back code does not undo database migrations; follow the migration
 runbook and your verified backup and restore procedure. Keep old encryption
 keys available during a `MASTER_KEY` rotation as described in
 [SECURITY.md](../SECURITY.md).
+
+For staff-facing launch preparation (knowledge-base audit, grounding and rule
+cards, handoff staffing, embed QA, and CSAT review), see the
+[rollout kit](rollout-kit.md).
