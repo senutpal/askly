@@ -13,6 +13,9 @@ under `[Unreleased]`. Entries are grouped by the phase that landed them.
 - **Phase 6** — Root contributor docs: `CONTRIBUTING.md`, `ARCHITECTURE.md`,
   `TESTING.md` (states no tests by policy), `CODE_OF_CONDUCT.md`, alongside
   existing `SECURITY.md` and this changelog (P6-01).
+- **Phase 6** — Community contribution paths in `CONTRIBUTING.md` for language
+  packs, eval golden sets, and knowledge/channel connectors, with three
+  starter issues (P6-14).
 - **Phase 0** — Canonical positioning constants in `packages/shared`, reused by
   web metadata, docs, and backend support-agent prompts (p0-06).
 - **Phase 0** — Zod environment validation schemas with startup validation for

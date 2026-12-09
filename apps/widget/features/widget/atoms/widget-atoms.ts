@@ -7,6 +7,8 @@ import type { WidgetScreen } from "../types";
 
 export const screenAtom = atom<WidgetScreen>("loading");
 
+export const trustReturnScreenAtom = atom<WidgetScreen>("selection");
+
 export const organizationIdAtom = atom<string | null>(null);
 
 export const contactSessionIdAtomFamily = atomFamily((organizationId: string) =>
