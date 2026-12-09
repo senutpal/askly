@@ -1,13 +1,15 @@
-import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
 import type { Metadata } from "next";
-import { TroubleshootingView } from "@/features/docs/components/views/troubleshooting-view";
+import { DocPage } from "@/features/docs/components/doc-page";
+import { docsMetadata, docsPages } from "@/features/docs/config/pages";
 
-export const metadata: Metadata = {
-	title: "Troubleshooting | Askly",
-	description: "Common issues and solutions",
-	alternates: { canonical: `${PUBLIC_APP_ORIGIN}/docs/troubleshooting` },
-};
+const page = docsPages.troubleshooting;
+
+export const metadata: Metadata = docsMetadata(
+	page.title,
+	page.description,
+	"/docs/troubleshooting",
+);
 
 export default function TroubleshootingPage() {
-	return <TroubleshootingView />;
+	return <DocPage {...page} />;
 }

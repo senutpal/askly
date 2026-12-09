@@ -1,13 +1,15 @@
-import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
 import type { Metadata } from "next";
-import { IntroductionView } from "@/features/docs/components/views/introduction-view";
+import { DocPage } from "@/features/docs/components/doc-page";
+import { docsMetadata, docsPages } from "@/features/docs/config/pages";
 
-export const metadata: Metadata = {
-	title: "Introduction | Askly",
-	description: "Learn what Askly is and how it can help your organization",
-	alternates: { canonical: `${PUBLIC_APP_ORIGIN}/docs/introduction` },
-};
+const page = docsPages.introduction;
+
+export const metadata: Metadata = docsMetadata(
+	page.title,
+	page.description,
+	"/docs/introduction",
+);
 
 export default function IntroductionPage() {
-	return <IntroductionView />;
+	return <DocPage {...page} />;
 }

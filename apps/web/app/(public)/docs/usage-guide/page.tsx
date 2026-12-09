@@ -1,13 +1,15 @@
-import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
 import type { Metadata } from "next";
-import { UsageGuideView } from "@/features/docs/components/views/usage-guide-view";
+import { DocPage } from "@/features/docs/components/doc-page";
+import { docsMetadata, docsPages } from "@/features/docs/config/pages";
 
-export const metadata: Metadata = {
-	title: "Usage Guide | Askly",
-	description: "Complete guide for Askly administrators",
-	alternates: { canonical: `${PUBLIC_APP_ORIGIN}/docs/usage-guide` },
-};
+const page = docsPages.usageGuide;
+
+export const metadata: Metadata = docsMetadata(
+	page.title,
+	page.description,
+	"/docs/usage-guide",
+);
 
 export default function UsageGuidePage() {
-	return <UsageGuideView />;
+	return <DocPage {...page} />;
 }

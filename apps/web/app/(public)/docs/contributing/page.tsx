@@ -1,13 +1,15 @@
-import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
 import type { Metadata } from "next";
-import { ContributingView } from "@/features/docs/components/views/contributing-view";
+import { DocPage } from "@/features/docs/components/doc-page";
+import { docsMetadata, docsPages } from "@/features/docs/config/pages";
 
-export const metadata: Metadata = {
-	title: "Contributing | Askly",
-	description: "Contribute to the Askly open source project",
-	alternates: { canonical: `${PUBLIC_APP_ORIGIN}/docs/contributing` },
-};
+const page = docsPages.contributing;
+
+export const metadata: Metadata = docsMetadata(
+	page.title,
+	page.description,
+	"/docs/contributing",
+);
 
 export default function ContributingPage() {
-	return <ContributingView />;
+	return <DocPage {...page} />;
 }
