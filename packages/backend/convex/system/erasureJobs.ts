@@ -4,7 +4,7 @@ import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { internalMutation } from "../_generated/server";
 import type { ErasureStage } from "../lib/erasureJobTables";
-import { writeErasedContributorTombstone } from "../lib/unansweredContributors";
+import { writeErasedContributorTombstone } from "../lib/unansweredContributorTombs";
 
 const JOB_BATCH = 50;
 const STALE_MS = 30 * 60 * 1000;

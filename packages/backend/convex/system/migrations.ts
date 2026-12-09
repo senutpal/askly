@@ -3,7 +3,7 @@ import { internalMutation } from "../_generated/server";
 import {
 	recomputeUnansweredAggregate,
 	sumTrackedContributors,
-} from "../lib/unansweredContributors";
+} from "../lib/unansweredContributorStore";
 
 const BACKFILL_BATCH = 100;
 const DEDUPE_BATCH = 100;

@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { internalMutation } from "../_generated/server";
-import { deleteQuestionContributors } from "../lib/unansweredContributors";
+import { deleteQuestionContributors } from "../lib/unansweredContributorStore";
 import { eraseContactSessionBatch } from "./contactSessionErasure";
 import { beginConversationErasure } from "./erasureJobs";
 

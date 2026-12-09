@@ -12,11 +12,9 @@ import {
 	previousWeekRange,
 	startOfWeek,
 } from "../lib/faqGaps";
-import {
-	applyContribution,
-	contributorKeyOf,
-	isErasedContributor,
-} from "../lib/unansweredContributors";
+import { applyContribution } from "../lib/unansweredContributors";
+import { isErasedContributor } from "../lib/unansweredContributorTombs";
+import { contributorKeyOf } from "../lib/unansweredContributorTypes";
 import { uniqueDoc } from "../lib/uniqueDoc";
 
 const unchangedItems = (
