@@ -123,7 +123,7 @@ export default function WidgetAuthScreen() {
 	};
 
 	return (
-		<div className="flex h-full flex-col bg-white">
+		<div className="flex h-full flex-col bg-surface-1">
 			<WidgetHeader
 				title="Welcome to Askly"
 				subtitle="Please enter your details to continue"
@@ -138,7 +138,7 @@ export default function WidgetAuthScreen() {
 							<p
 								role="alert"
 								aria-live="polite"
-								className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600"
+								className="rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive"
 							>
 								{submitError}
 							</p>
@@ -148,12 +148,12 @@ export default function WidgetAuthScreen() {
 							name="name"
 							render={({ field }) => (
 								<FormItem className="space-y-1.5">
-									<FormLabel className="text-xs font-medium text-gray-500 ml-1">
+									<FormLabel className="ml-1 text-xs font-medium text-ink-subtle">
 										Name
 									</FormLabel>
 									<FormControl>
 										<Input
-											className="h-11 rounded-2xl border-gray-200 bg-gray-50 px-4 text-sm transition-all focus:border-black/10 focus:bg-white focus:ring-4 focus:ring-black/[0.03]"
+											className="h-11 rounded-2xl border-hairline bg-surface-2 px-4 text-sm transition-[border-color,background-color,box-shadow] duration-150 focus:border-hairline-strong focus:bg-surface-1 focus:ring-2 focus:ring-ring/30"
 											placeholder="John Doe"
 											{...field}
 										/>
@@ -168,12 +168,12 @@ export default function WidgetAuthScreen() {
 							name="email"
 							render={({ field }) => (
 								<FormItem className="space-y-1.5">
-									<FormLabel className="text-xs font-medium text-gray-500 ml-1">
+									<FormLabel className="ml-1 text-xs font-medium text-ink-subtle">
 										Email
 									</FormLabel>
 									<FormControl>
 										<Input
-											className="h-11 rounded-2xl border-gray-200 bg-gray-50 px-4 text-sm transition-all focus:border-black/10 focus:bg-white focus:ring-4 focus:ring-black/[0.03]"
+											className="h-11 rounded-2xl border-hairline bg-surface-2 px-4 text-sm transition-[border-color,background-color,box-shadow] duration-150 focus:border-hairline-strong focus:bg-surface-1 focus:ring-2 focus:ring-ring/30"
 											placeholder="john@example.com"
 											{...field}
 										/>
@@ -183,11 +183,11 @@ export default function WidgetAuthScreen() {
 							)}
 						/>
 
-						<p className="text-xs leading-relaxed text-gray-500">
+						<p className="text-xs leading-relaxed text-ink-subtle">
 							By continuing, you agree that we store your name, email and basic
 							browser details to answer your questions. See our{" "}
 							<a
-								className="underline underline-offset-2"
+								className="text-link-accent underline underline-offset-2"
 								href={`${PUBLIC_APP_ORIGIN}/privacy`}
 								rel="noreferrer"
 								target="_blank"
@@ -196,7 +196,7 @@ export default function WidgetAuthScreen() {
 							</a>{" "}
 							and{" "}
 							<a
-								className="underline underline-offset-2"
+								className="text-link-accent underline underline-offset-2"
 								href={`${PUBLIC_APP_ORIGIN}/terms`}
 								rel="noreferrer"
 								target="_blank"
@@ -210,7 +210,7 @@ export default function WidgetAuthScreen() {
 							type="submit"
 							size="lg"
 							disabled={form.formState.isSubmitting}
-							className="mt-4 h-11 w-full rounded-2xl bg-black text-sm font-medium text-white shadow-lg shadow-black/5 hover:bg-gray-900 hover:shadow-xl hover:shadow-black/10 active:scale-[0.98] transition-all"
+							className="mt-4 h-11 w-full rounded-2xl bg-primary text-sm font-medium text-primary-foreground shadow-sm transition-[background-color,box-shadow,transform] duration-150 hover:bg-primary-hover active:scale-[0.98]"
 						>
 							{form.formState.isSubmitting ? "Connecting..." : "Continue"}
 						</Button>

@@ -83,7 +83,7 @@ export const WidgetChatHeader = () => {
 	};
 
 	return (
-		<WidgetHeader className="px-4 py-3  bg-white/90 backdrop-blur-md sticky top-0 z-20">
+		<WidgetHeader className="sticky top-0 z-20 px-4 py-3">
 			<div className="flex items-center justify-between w-full">
 				<div className="flex items-center gap-x-2">
 					<Button
@@ -92,9 +92,9 @@ export const WidgetChatHeader = () => {
 						size="icon"
 						type="button"
 						aria-label="Back to conversations"
-						className="h-9 w-9 rounded-full hover:bg-black/5 transition-colors"
+						className="size-10 rounded-full text-ink-muted transition-[background-color,color] duration-150 hover:bg-surface-2 hover:text-foreground"
 					>
-						<ArrowLeft className="size-5 text-gray-700" />
+						<ArrowLeft className="size-5" />
 					</Button>
 					<div className="flex items-center gap-2">
 						{logo && (
@@ -102,13 +102,13 @@ export const WidgetChatHeader = () => {
 								<AvatarImage src={logo} alt="" />
 							</Avatar>
 						)}
-						<span className="text-sm font-semibold text-gray-900">
+						<span className="text-sm font-semibold text-foreground">
 							{brandingName}
 						</span>
 						<WidgetStatusBadge />
 						<span
 							title={`Language: ${SUPPORTED_LANGUAGES[language].name}`}
-							className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-600"
+							className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-medium text-ink-muted"
 						>
 							<Globe className="size-3" />
 							{SUPPORTED_LANGUAGES[language].nativeName}
@@ -125,7 +125,7 @@ export const WidgetChatHeader = () => {
 							setTrustReturnScreen("chat");
 							setScreen("trust");
 						}}
-						className="h-9 w-9 rounded-full text-gray-500 hover:bg-black/5 hover:text-gray-700"
+						className="size-10 rounded-full text-ink-subtle transition-[background-color,color] duration-150 hover:bg-surface-2 hover:text-foreground"
 					>
 						<ShieldCheck className="size-5" />
 					</Button>
@@ -136,7 +136,7 @@ export const WidgetChatHeader = () => {
 						aria-label="Start a new conversation"
 						onClick={() => void onNewConversation()}
 						disabled={isCreating}
-						className="h-9 w-9 rounded-full text-gray-500 hover:bg-black/5 hover:text-gray-700"
+						className="size-10 rounded-full text-ink-subtle transition-[background-color,color] duration-150 hover:bg-surface-2 hover:text-foreground"
 					>
 						<Plus className="size-5" />
 					</Button>

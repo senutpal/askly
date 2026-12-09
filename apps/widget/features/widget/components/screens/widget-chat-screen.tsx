@@ -182,13 +182,13 @@ export default function WidgetChatScreen() {
 		!isLastMessageLoading &&
 		lastMessage?.role === "assistant";
 	return (
-		<div className="flex h-full flex-col bg-white">
+		<div className="flex h-full flex-col bg-surface-1">
 			<WidgetChatHeader />
 			<WidgetHandoffStatus
 				availability={conversation?.operatorAvailability}
 				humanControlled={conversation?.humanControlled}
 			/>
-			<AIConversation className="bg-white">
+			<AIConversation className="bg-surface-1">
 				<AIConversationContent className="px-4 py-4 gap-y-6">
 					<InfiniteScrollTrigger
 						canLoadMore={canLoadMore}
@@ -279,7 +279,7 @@ export default function WidgetChatScreen() {
 								}}
 								disabled={isSending}
 								suggestion={suggestion}
-								className="bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 rounded-xl px-4 py-2 text-sm shadow-sm transition-all"
+								className="rounded-xl border border-hairline bg-surface-1 px-4 py-2 text-sm text-foreground shadow-sm transition-[background-color,border-color,color] duration-150 hover:border-hairline-strong hover:bg-surface-2"
 							/>
 						);
 					})}

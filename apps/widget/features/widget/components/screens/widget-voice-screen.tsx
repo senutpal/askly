@@ -43,7 +43,7 @@ export const WidgetVoiceScreen = ({
 	};
 
 	return (
-		<div className="flex h-full flex-col bg-white">
+		<div className="flex h-full flex-col bg-surface-1">
 			<WidgetHeader className="px-4 py-4">
 				<div className="flex items-center gap-x-3">
 					<Button
@@ -53,18 +53,18 @@ export const WidgetVoiceScreen = ({
 						type="button"
 						aria-label="Back to options"
 						disabled={isMerging || isConnected || pendingMerge !== null}
-						className="h-8 w-8 rounded-full hover:bg-black/5"
+						className="size-10 rounded-full text-ink-muted transition-[background-color,color] duration-150 hover:bg-surface-2 hover:text-foreground"
 					>
-						<ArrowLeftIcon className="size-4 text-gray-600" />
+						<ArrowLeftIcon className="size-4" />
 					</Button>
-					<span className="text-base font-semibold text-gray-900">
-						Voice Call
+					<span className="text-base font-semibold text-foreground">
+						Voice call
 					</span>
 				</div>
 			</WidgetHeader>
 			{transcript.length > 0 ? (
-				<AIConversation className="h-full bg-white">
-					<AIConversationContent className="px-4 py-4 gap-y-4">
+				<AIConversation className="h-full bg-surface-1">
+					<AIConversationContent className="gap-y-4 px-4 py-4">
 						{transcript.map((message, index) => (
 							<AIMessage
 								from={message.role}
@@ -74,8 +74,8 @@ export const WidgetVoiceScreen = ({
 								<AIMessageContent
 									className={
 										message.role === "user"
-											? "bg-black text-white rounded-2xl rounded-tr-sm px-4 py-2.5 shadow-sm text-[15px] leading-relaxed"
-											: "bg-gray-100 text-gray-900 rounded-2xl rounded-tl-sm px-4 py-2.5 text-[15px] leading-relaxed"
+											? "rounded-2xl rounded-tr-sm bg-primary px-4 py-2.5 text-[15px] leading-relaxed text-primary-foreground shadow-sm"
+											: "rounded-2xl rounded-tl-sm border border-hairline bg-surface-2 px-4 py-2.5 text-[15px] leading-relaxed text-foreground"
 									}
 								>
 									{message.text}
@@ -86,34 +86,36 @@ export const WidgetVoiceScreen = ({
 					<AIConversationScrollButton />
 				</AIConversation>
 			) : (
-				<div className="flex flex-1 h-full flex-col items-center justify-center gap-y-8 p-6 animate-in fade-in zoom-in-95 duration-500">
-					<div className="relative flex h-32 w-32 items-center justify-center rounded-full bg-purple-50 shadow-sm ring-1 ring-purple-100">
-						{isConnected && !isSpeaking && (
-							<div className="absolute inset-0 rounded-full bg-purple-100/50 animate-pulse duration-[2s]" />
-						)}
-						{isSpeaking && (
-							<div className="absolute inset-0 rounded-full bg-purple-200/50 animate-ping duration-[1.5s]" />
+				<div className="flex h-full flex-1 flex-col items-center justify-center gap-y-8 p-6">
+					<div className="relative flex size-32 items-center justify-center rounded-full bg-primary/10 ring-1 ring-primary/20">
+						{isConnected && (
+							<span
+								aria-hidden="true"
+								className={`absolute inset-2 rounded-full bg-primary/10 ${
+									isSpeaking ? "motion-safe:animate-pulse" : ""
+								}`}
+							/>
 						)}
 						<Mic
-							className="size-12 text-purple-600 relative z-10"
+							className="relative z-10 size-12 text-primary"
 							strokeWidth={1.5}
 						/>
 					</div>
-					<div className="text-center space-y-1">
-						<p className="text-lg font-semibold text-gray-900">
+					<div className="space-y-1 text-center">
+						<p className="text-lg font-semibold text-foreground">
 							{isConnected
 								? isSpeaking
-									? "Assistant is speaking..."
-									: "Listening..."
+									? "Assistant is speaking"
+									: "Listening"
 								: "Start a voice call"}
 						</p>
-						<p className="text-sm text-gray-500">
+						<p className="text-sm text-ink-subtle">
 							{isConnected
 								? "Speak naturally to interact"
-								: "Talk to our AI assistant in real-time"}
+								: "Talk to our assistant in real time"}
 						</p>
 						{!isConnected && (
-							<p className="text-xs text-gray-400">
+							<p className="text-xs text-ink-tertiary">
 								Your spoken turns are added to chat after the call. Assistant
 								replies stay in the call.
 							</p>
@@ -125,7 +127,7 @@ export const WidgetVoiceScreen = ({
 				<div
 					role="alert"
 					aria-live="polite"
-					className="mx-4 mb-2 flex items-center justify-between gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600"
+					className="mx-4 mb-2 flex items-center justify-between gap-2 rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive"
 				>
 					<span>{mergeError}</span>
 					{pendingMerge && (
@@ -136,7 +138,7 @@ export const WidgetVoiceScreen = ({
 								variant="ghost"
 								onClick={retryMerge}
 								disabled={isMerging}
-								className="shrink-0 gap-1 rounded-lg px-2 text-red-600 hover:bg-red-100 hover:text-red-700"
+								className="shrink-0 gap-1 rounded-lg px-2 text-destructive transition-[background-color,color] duration-150 hover:bg-destructive/10 hover:text-destructive"
 							>
 								<RotateCcw className="size-3.5" />
 								Retry
@@ -147,7 +149,7 @@ export const WidgetVoiceScreen = ({
 								variant="ghost"
 								onClick={discardMerge}
 								disabled={isMerging}
-								className="shrink-0 rounded-lg px-2 text-red-600 hover:bg-red-100 hover:text-red-700"
+								className="shrink-0 rounded-lg px-2 text-destructive transition-[background-color,color] duration-150 hover:bg-destructive/10 hover:text-destructive"
 							>
 								Discard
 							</Button>
@@ -159,25 +161,26 @@ export const WidgetVoiceScreen = ({
 				<p
 					role="alert"
 					aria-live="polite"
-					className="mx-4 mb-2 rounded-xl bg-red-50 px-4 py-3 text-center text-sm text-red-600"
+					className="mx-4 mb-2 rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive"
 				>
 					{error.message ||
 						"The voice call couldn't be connected. Please try again."}
 				</p>
 			)}
-			<div className="border-t border-gray-100 bg-white p-6 pb-8">
+			<div className="border-t border-hairline bg-surface-1 p-6 pb-8">
 				<div className="flex flex-col items-center gap-y-4">
 					<div className="flex w-full justify-center">
 						{isConnected ? (
 							<Button
-								className="w-full h-12 rounded-2xl bg-red-500 text-white shadow-lg shadow-red-500/20 hover:bg-red-600 hover:shadow-xl hover:shadow-red-500/30 active:scale-[0.98] transition-all"
+								variant="destructive"
+								className="h-12 w-full rounded-2xl text-sm font-medium shadow-sm transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.98]"
 								size="lg"
 								type="button"
 								aria-label="End voice call"
 								onClick={() => endCall()}
 							>
 								<MicOff className="mr-2 size-4" />
-								End Call
+								End call
 							</Button>
 						) : (
 							<Button
@@ -186,16 +189,16 @@ export const WidgetVoiceScreen = ({
 								type="button"
 								aria-label="Start voice call"
 								onClick={handleStartCall}
-								className="w-full h-12 rounded-2xl bg-black text-white shadow-lg shadow-black/5 hover:bg-gray-900 hover:shadow-xl hover:shadow-black/10 active:scale-[0.98] transition-all"
+								className="h-12 w-full rounded-2xl text-sm font-medium shadow-sm transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.98]"
 							>
 								{isMerging ? (
-									"Saving conversation..."
+									"Saving conversation"
 								) : isConnecting ? (
-									"Connecting..."
+									"Connecting"
 								) : (
 									<>
 										<Mic className="mr-2 size-4" />
-										Start Call
+										Start call
 									</>
 								)}
 							</Button>

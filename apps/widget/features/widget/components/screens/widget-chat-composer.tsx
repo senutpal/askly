@@ -133,12 +133,12 @@ export const WidgetChatComposer = ({
 	};
 
 	return (
-		<div className="p-4 bg-white/80 backdrop-blur-md border-t border-gray-100">
+		<div className="border-t border-hairline bg-surface-1/80 p-4 backdrop-blur-md">
 			{sendError && (
 				<div
 					role="alert"
 					aria-live="polite"
-					className="mb-3 flex items-center justify-between gap-2 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600"
+					className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-2.5 text-sm text-destructive"
 				>
 					<span>{sendError}</span>
 					{failedSend && (
@@ -149,7 +149,7 @@ export const WidgetChatComposer = ({
 							onClick={onRetry}
 							disabled={isSending}
 							aria-label="Retry sending message"
-							className="shrink-0 gap-1 rounded-lg px-2 text-red-600 hover:bg-red-100 hover:text-red-700"
+							className="shrink-0 gap-1 rounded-lg px-2 text-destructive transition-[background-color,color] duration-150 hover:bg-destructive/10 hover:text-destructive"
 						>
 							<RotateCcw className="size-3.5" />
 							Retry
@@ -159,7 +159,7 @@ export const WidgetChatComposer = ({
 			)}
 			<Form {...form}>
 				<AIInput
-					className="rounded-2xl border border-gray-200 bg-white shadow-lg shadow-black/5 focus-within:border-black/10 focus-within:ring-4 focus-within:ring-black/[0.03] transition-all overflow-hidden"
+					className="overflow-hidden rounded-2xl border border-hairline bg-surface-1 shadow-sm transition-[border-color,box-shadow] duration-150 focus-within:border-hairline-strong focus-within:ring-2 focus-within:ring-ring/30"
 					onSubmit={(event) => {
 						event.preventDefault();
 						submitWithInterim();
@@ -193,7 +193,7 @@ export const WidgetChatComposer = ({
 											: "Type a message..."
 								}
 								value={field.value}
-								className="min-h-[44px] py-3 px-4 text-[15px] placeholder:text-gray-400"
+								className="min-h-[44px] px-4 py-3 text-[15px] placeholder:text-ink-tertiary"
 							/>
 						)}
 					/>
@@ -201,7 +201,7 @@ export const WidgetChatComposer = ({
 						<AIInputTools
 							role="group"
 							aria-label="Message tools"
-							className="text-gray-400 hover:text-gray-600"
+							className="text-ink-subtle transition-colors duration-150 hover:text-ink-muted"
 						>
 							<WidgetSpeechInput
 								disabled={isResolved || isSending}
@@ -224,14 +224,14 @@ export const WidgetChatComposer = ({
 							status={isSending ? "submitted" : "ready"}
 							type="submit"
 							aria-label="Send message"
-							className="bg-black text-white hover:bg-gray-800 rounded-xl h-8 w-8 p-0 flex items-center justify-center transition-colors"
+							className="flex size-10 items-center justify-center rounded-xl bg-primary p-0 text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary-hover active:scale-[0.97]"
 						/>
 					</AIInputToolbar>
 					<label className="sr-only" htmlFor="widget-message">
 						Message
 					</label>
 				</AIInput>
-				<div className="mt-2 flex items-center justify-between gap-3 px-1 text-[11px] text-gray-400">
+				<div className="mt-2 flex items-center justify-between gap-3 px-1 text-[11px] text-ink-subtle">
 					<span role="note">
 						{isEscalated
 							? "You're chatting with the support team."
@@ -240,7 +240,7 @@ export const WidgetChatComposer = ({
 					<span
 						className={cn(
 							"shrink-0 tabular-nums",
-							length >= MAX_MESSAGE_LENGTH && "text-amber-600",
+							length >= MAX_MESSAGE_LENGTH && "text-warning",
 						)}
 					>
 						{length}/{MAX_MESSAGE_LENGTH}

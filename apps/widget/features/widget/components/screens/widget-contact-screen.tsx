@@ -31,7 +31,7 @@ export const WidgetContactScreen = () => {
 	};
 
 	return (
-		<div className="flex h-full flex-col bg-white">
+		<div className="flex h-full flex-col bg-surface-1">
 			<WidgetHeader className="px-4 py-4">
 				<div className="flex items-center gap-x-3">
 					<Button
@@ -40,62 +40,62 @@ export const WidgetContactScreen = () => {
 						size="icon"
 						type="button"
 						aria-label="Back to options"
-						className="h-8 w-8 rounded-full hover:bg-black/5"
+						className="size-10 rounded-full text-ink-muted transition-[background-color,color] duration-150 hover:bg-surface-2 hover:text-foreground"
 					>
-						<ArrowLeftIcon className="size-4 text-gray-600" />
+						<ArrowLeftIcon className="size-4" />
 					</Button>
-					<span className="text-base font-semibold text-gray-900">
-						Contact Us
+					<span className="text-base font-semibold text-foreground">
+						Contact us
 					</span>
 				</div>
 			</WidgetHeader>
-			<div className="flex flex-1 flex-col items-center justify-center gap-y-6 p-6 animate-in fade-in zoom-in-95 duration-500">
-				<div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-green-50 shadow-sm ring-1 ring-green-100">
-					<div className="absolute inset-0 rounded-full bg-green-100/50 animate-ping duration-[3s]" />
-					<PhoneIcon
-						className="size-10 text-green-600 relative z-10"
-						strokeWidth={1.5}
-					/>
+			<div className="flex flex-1 flex-col items-center justify-center gap-y-6 p-6">
+				<div className="relative flex size-24 items-center justify-center rounded-full bg-primary/10 ring-1 ring-primary/20">
+					<PhoneIcon className="size-10 text-primary" strokeWidth={1.5} />
 				</div>
-				<div className="text-center space-y-1">
-					<p className="text-sm font-medium text-green-600 bg-green-50 px-3 py-1 rounded-full inline-block">
+				<div className="space-y-1 text-center">
+					<p className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-sm font-medium text-ink-muted">
+						<span
+							aria-hidden="true"
+							className="size-1.5 rounded-full bg-success"
+						/>
 						Available 24/7
 					</p>
-					<p className="text-3xl font-bold text-gray-900 tracking-tight pt-2">
+					<p className="pt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
 						{phoneNumber}
 					</p>
-					<p className="text-sm text-gray-500">
+					<p className="text-sm text-ink-subtle">
 						Call us directly for immediate support
 					</p>
 				</div>
 			</div>
-			<div className="border-t border-gray-100 bg-white p-6 pb-8">
+			<div className="border-t border-hairline bg-surface-1 p-6 pb-8">
 				<div className="flex flex-col items-center gap-y-3">
 					<Button
 						asChild
-						className="w-full h-12 rounded-2xl bg-black text-white shadow-lg shadow-black/5 hover:bg-gray-900 hover:shadow-xl hover:shadow-black/10 active:scale-[0.98] transition-all"
+						className="h-12 w-full rounded-2xl text-sm font-medium shadow-sm transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.98]"
 						size="lg"
 					>
 						<Link href={`tel:${phoneNumber}`}>
 							<PhoneIcon className="mr-2 size-4" />
-							Call Now
+							Call now
 						</Link>
 					</Button>
 					<Button
-						className="w-full h-12 rounded-2xl border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-all"
+						className="h-12 w-full rounded-2xl border-hairline text-ink-muted transition-[background-color,border-color,color] duration-150 hover:bg-surface-2 hover:text-foreground"
 						onClick={handleCopy}
 						size="lg"
 						variant="outline"
 					>
 						{copied ? (
 							<>
-								<CheckIcon className="mr-2 size-4 text-green-600" />
-								<span className="text-green-600 font-medium">Copied!</span>
+								<CheckIcon className="mr-2 size-4 text-success" />
+								<span className="font-medium text-success">Copied</span>
 							</>
 						) : (
 							<>
 								<CopyIcon className="mr-2 size-4" />
-								Copy Number
+								Copy number
 							</>
 						)}
 					</Button>

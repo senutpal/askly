@@ -26,7 +26,7 @@ export const WidgetAnswerChips = ({
 		{CHIPS.map(({ icon: Icon, label, mode }) => (
 			<Button
 				aria-label={label}
-				className="rounded-full border-gray-200 px-3 py-1 text-xs text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+				className="h-10 rounded-full border-hairline px-3.5 text-xs text-ink-muted transition-[background-color,border-color,color,transform] duration-150 hover:border-hairline-strong hover:bg-surface-2 hover:text-foreground"
 				disabled={disabled}
 				key={mode}
 				onClick={() => onSelect(mode)}

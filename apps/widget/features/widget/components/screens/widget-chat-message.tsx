@@ -65,8 +65,8 @@ export const WidgetChatMessage = ({
 
 	const contentClassName =
 		from === "user"
-			? "bg-[var(--widget-primary,#000)] text-[var(--widget-primary-text,#fff)] rounded-2xl rounded-tr-sm px-4 py-2.5 shadow-sm text-[15px] leading-relaxed group-[.is-user]:bg-none"
-			: "bg-[var(--widget-surface,#f3f4f6)] text-[var(--widget-text,#111827)] rounded-2xl rounded-tl-sm px-4 py-2.5 text-[15px] leading-relaxed";
+			? "rounded-2xl rounded-tr-sm bg-primary px-4 py-2.5 text-[15px] leading-relaxed text-primary-foreground shadow-sm"
+			: "rounded-2xl rounded-tl-sm border border-hairline bg-surface-2 px-4 py-2.5 text-[15px] leading-relaxed text-foreground";
 
 	const answerContent = (
 		<AIMessageContent className={contentClassName}>
@@ -76,13 +76,13 @@ export const WidgetChatMessage = ({
 					role="status"
 					aria-live="polite"
 					aria-label="Askly is typing"
-					className="flex items-center gap-2 text-gray-500 text-xs"
+					className="flex items-center gap-2 text-xs text-ink-subtle"
 				>
 					<span>Askly is typing</span>
 					<span aria-hidden="true" className="flex space-x-1">
-						<span className="w-1.5 h-1.5 bg-current rounded-full animate-bounce [animation-delay:-0.3s]" />
-						<span className="w-1.5 h-1.5 bg-current rounded-full animate-bounce [animation-delay:-0.15s]" />
-						<span className="w-1.5 h-1.5 bg-current rounded-full animate-bounce" />
+						<span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current [animation-delay:-0.3s]" />
+						<span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current [animation-delay:-0.15s]" />
+						<span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
 					</span>
 				</div>
 			) : (
@@ -101,7 +101,7 @@ export const WidgetChatMessage = ({
 				<>
 					<div className="flex w-full max-w-[80%] flex-col gap-1">
 						{author && (
-							<span className="px-1 text-[11px] font-medium text-gray-500">
+							<span className="px-1 text-[11px] font-medium text-ink-subtle">
 								{author}
 							</span>
 						)}
@@ -121,7 +121,7 @@ export const WidgetChatMessage = ({
 								size="icon"
 								onClick={handleCopy}
 								aria-label={copied ? "Copied message" : "Copy message"}
-								className="h-8 w-8 rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+								className="size-10 rounded-full text-ink-subtle transition-[background-color,color,transform] duration-150 hover:bg-surface-2 hover:text-foreground active:scale-[0.97]"
 							>
 								{copied ? (
 									<Check className="size-3.5" />
@@ -137,7 +137,7 @@ export const WidgetChatMessage = ({
 							imageUrl="/logo.svg"
 							seed="assistant"
 							size={32}
-							className="h-8 w-8 rounded-full bg-gray-100 ring-2 ring-white"
+							className="h-8 w-8 rounded-full bg-surface-2 ring-2 ring-surface-1"
 						/>
 					</div>
 				</>

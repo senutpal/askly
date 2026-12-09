@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@workspace/ui";
+import { Button, cn } from "@workspace/ui";
 import { Mic, MicOff } from "lucide-react";
 import { SPEECH_LANGUAGE_OPTIONS, type SpeechLanguage } from "../../lib/speech";
 
@@ -38,7 +38,7 @@ export const WidgetSpeechInput = ({
 						onLanguageChange(event.target.value as SpeechLanguage)
 					}
 					disabled={disabled || isListening || !isSupported}
-					className="h-8 max-w-[84px] rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-600 outline-none transition-colors focus:border-gray-300 disabled:opacity-50"
+					className="h-10 max-w-[84px] rounded-lg border border-hairline bg-surface-1 px-2 text-xs text-ink-muted outline-none transition-[border-color,background-color] duration-150 focus:border-hairline-strong disabled:opacity-50"
 				>
 					{SPEECH_LANGUAGE_OPTIONS.map((option) => (
 						<option key={option.value} value={option.value}>
@@ -61,11 +61,12 @@ export const WidgetSpeechInput = ({
 								: "Dictate a message"
 							: "Voice input isn't supported in this browser"
 					}
-					className={`size-8 rounded-lg ${
+					className={cn(
+						"size-10 rounded-lg transition-[background-color,color,transform] duration-150 active:scale-[0.97]",
 						isListening
-							? "bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700"
-							: "text-gray-500 hover:bg-gray-100 hover:text-gray-700"
-					}`}
+							? "bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive"
+							: "text-ink-subtle hover:bg-surface-2 hover:text-foreground",
+					)}
 				>
 					{isListening ? (
 						<MicOff className="size-4" />
@@ -77,9 +78,10 @@ export const WidgetSpeechInput = ({
 			{(interimTranscript || error) && (
 				<output
 					aria-live="polite"
-					className={`max-w-[220px] truncate px-1 text-[11px] ${
-						error ? "text-red-600" : "text-gray-500"
-					}`}
+					className={cn(
+						"max-w-[220px] truncate px-1 text-[11px]",
+						error ? "text-destructive" : "text-ink-subtle",
+					)}
 				>
 					{error ?? interimTranscript}
 				</output>

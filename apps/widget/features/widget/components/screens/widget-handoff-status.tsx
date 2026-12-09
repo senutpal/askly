@@ -31,16 +31,18 @@ export const WidgetHandoffStatus = ({
 	return (
 		<output
 			aria-live="polite"
-			className={`flex items-start gap-2 border-b px-4 py-2 text-xs ${
-				isOnline
-					? "border-emerald-100 bg-emerald-50 text-emerald-800"
-					: "border-amber-100 bg-amber-50 text-amber-800"
-			}`}
+			className="flex items-start gap-2 border-b border-hairline bg-surface-2 px-4 py-2 text-xs text-foreground"
 		>
 			{isOnline ? (
-				<Users aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+				<Users
+					aria-hidden="true"
+					className="mt-0.5 size-4 shrink-0 text-success"
+				/>
 			) : (
-				<Clock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+				<Clock
+					aria-hidden="true"
+					className="mt-0.5 size-4 shrink-0 text-warning"
+				/>
 			)}
 			<span>
 				<span className="font-medium">
@@ -48,8 +50,8 @@ export const WidgetHandoffStatus = ({
 				</span>
 				{" · "}
 				{isOnline
-					? "Your full transcript was carried over, so you won't need to repeat yourself."
-					: "Your full transcript and details are saved. Keep adding anything else here and the team will see it."}
+					? "Your transcript carried over, so you won't need to repeat yourself."
+					: "Your transcript and details are saved. Keep adding anything here and the team will see it."}
 			</span>
 		</output>
 	);
