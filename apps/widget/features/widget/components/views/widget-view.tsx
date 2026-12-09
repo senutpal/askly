@@ -23,6 +23,7 @@ import WidgetChatScreen from "../screens/widget-chat-screen";
 import { WidgetContactScreen } from "../screens/widget-contact-screen";
 import { WidgetInboxScreen } from "../screens/widget-inbox-screen";
 import { WidgetSelectionScreen } from "../screens/widget-selection-screen";
+import { WidgetTrustScreen } from "../screens/widget-trust-screen";
 import { WidgetVoiceScreen } from "../screens/widget-voice-screen";
 import { WidgetBranding } from "../widget-branding";
 import { WidgetProactivePrompt } from "../widget-proactive-prompt";
@@ -65,6 +66,7 @@ export const WidgetView = ({ organizationId }: Props) => {
 		inbox: <WidgetInboxScreen />,
 		chat: <WidgetChatScreen />,
 		contact: <WidgetContactScreen />,
+		trust: <WidgetTrustScreen />,
 	};
 
 	return (

@@ -4,6 +4,8 @@
 [![license: gpl v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![ask deepwiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/senutpal/askly)
 
+Languages: **English** · [हिन्दी](README.hi.md)
+
 Askly is an AI support agent for organizations, grounded in their own documents.
 
 It answers recurring questions in the languages people actually use, cites the
@@ -161,6 +163,7 @@ widget. Optional `data-position` controls where the launcher appears.
 - [Contributing](CONTRIBUTING.md) — setup, hard rules, commits, and branches.
 - [Security](SECURITY.md) — reporting vulnerabilities and rotating secrets.
 - [DeepWiki](https://deepwiki.com/senutpal/askly) — browse an indexed map of the codebase.
+- [OSS strategy](docs/oss-strategy.md) — GPL-3.0 licensing, self-hosting versus hosted boundaries, and contributor terms.
 
 ## License
 

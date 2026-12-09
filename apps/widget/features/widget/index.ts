@@ -7,6 +7,7 @@ export * from "./components/screens/widget-inbox-screen";
 export * from "./components/screens/widget-loading-screen";
 export * from "./components/screens/widget-offline-screen";
 export * from "./components/screens/widget-selection-screen";
+export * from "./components/screens/widget-trust-screen";
 export * from "./components/screens/widget-voice-screen";
 export * from "./components/views/widget-view";
 export * from "./components/widget-branding";
