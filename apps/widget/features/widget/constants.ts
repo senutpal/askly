@@ -7,6 +7,7 @@ export const WIDGET_SCREENS = [
 	"inbox",
 	"chat",
 	"contact",
+	"trust",
 ] as const;
 
 export const CONTACT_SESSION_KEY = "askly_contact_session";
