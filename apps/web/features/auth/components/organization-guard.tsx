@@ -12,7 +12,7 @@ export const OrganizationGuard = ({
 	const { organization, isLoaded } = useOrganization();
 
 	if (!isLoaded) {
-		return <AuthLayout>{children}</AuthLayout>;
+		return <>{children}</>;
 	}
 
 	if (!organization) {
@@ -23,5 +23,5 @@ export const OrganizationGuard = ({
 		);
 	}
 
-	return <AuthLayout>{children}</AuthLayout>;
+	return <>{children}</>;
 };
