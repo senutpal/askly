@@ -132,133 +132,151 @@ export const RuleCardsView = () => {
 	};
 
 	return (
-		<div className="mx-auto max-w-6xl space-y-8 p-6 md:p-12">
-			<div>
-				<h1 className="text-3xl font-bold tracking-tight">Rule cards</h1>
-				<p className="text-muted-foreground">
-					Staff-authored deterministic answers with versioned authoring.
-				</p>
-			</div>
+		<div className="min-h-svh w-full bg-canvas text-foreground selection:bg-primary/15 selection:text-foreground">
+			<div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-6 sm:px-6 sm:py-8">
+				<div className="space-y-1">
+					<h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+						Rule cards
+					</h1>
+					<p className="max-w-2xl text-sm text-ink-subtle">
+						Author deterministic answers for common questions. Every edit
+						creates a reviewable version.
+					</p>
+				</div>
 
-			<RuleCardList
-				cards={cards ?? []}
-				selectedKey={selectedKey}
-				onSelect={(key) => {
-					setSelectedKey(key);
-					setCreating(false);
-				}}
-				onCreateNew={() => {
-					setCreating(true);
-					setSelectedKey(null);
-				}}
-			/>
+				<RuleCardList
+					cards={cards ?? []}
+					onCreateNew={() => {
+						setCreating(true);
+						setSelectedKey(null);
+					}}
+					onSelect={(key) => {
+						setSelectedKey(key);
+						setCreating(false);
+					}}
+					selectedKey={selectedKey}
+				/>
 
-			<Card>
-				<CardHeader>
-					<CardTitle>
-						{creating
-							? "Create rule card"
-							: selectedCard
-								? `Edit ${selectedCard.cardKey}`
-								: "Authoring"}
-					</CardTitle>
-				</CardHeader>
-				<CardContent className="space-y-4">
-					{creating ? (
-						<RuleCardForm
-							initial={emptyRuleCardForm()}
-							cardKeyLocked={false}
-							submitLabel="Create draft"
-							saving={saving}
-							onCancel={() => setCreating(false)}
-							onSubmit={(values) =>
-								run("Draft created", async () => {
-									await createDraft({
-										cardKey: values.cardKey.trim(),
-										...toPayload(values),
-									});
-									setCreating(false);
-									setSelectedKey(values.cardKey.trim());
-								})
-							}
-						/>
-					) : selectedCard && latestVersion ? (
-						<>
+				<Card className="border-hairline bg-surface-1 shadow-none">
+					<CardHeader className="border-b border-hairline">
+						<CardTitle className="text-base font-medium text-foreground">
+							{creating ? (
+								"Create rule card"
+							) : selectedCard ? (
+								<span className="flex flex-wrap items-baseline gap-2">
+									<span>Edit</span>
+									<span className="font-mono text-sm text-ink-muted">
+										{selectedCard.cardKey}
+									</span>
+								</span>
+							) : (
+								"Authoring"
+							)}
+						</CardTitle>
+					</CardHeader>
+					<CardContent className="space-y-5">
+						{creating ? (
 							<RuleCardForm
-								key={selectedCard.cardKey}
-								initial={latestDraftValues(latestVersion)}
-								cardKeyLocked
-								submitLabel="Save new draft version"
-								saving={saving}
+								cardKeyLocked={false}
+								initial={emptyRuleCardForm()}
+								onCancel={() => setCreating(false)}
 								onSubmit={(values) =>
-									run("Draft saved", async () => {
-										await updateDraft({
-											cardKey: selectedCard.cardKey,
-											...toUpdatePayload(values),
+									run("Draft created", async () => {
+										await createDraft({
+											cardKey: values.cardKey.trim(),
+											...toPayload(values),
 										});
+										setCreating(false);
+										setSelectedKey(values.cardKey.trim());
 									})
 								}
+								saving={saving}
+								submitLabel="Create draft"
 							/>
-							<div className="flex flex-wrap gap-2">
-								<Button
-									variant="outline"
-									disabled={saving || latestVersion.status !== "draft"}
-									onClick={() =>
-										run("Published", async () => {
-											await publish({ cardKey: selectedCard.cardKey });
+						) : selectedCard && latestVersion ? (
+							<>
+								<RuleCardForm
+									cardKeyLocked
+									initial={latestDraftValues(latestVersion)}
+									key={selectedCard.cardKey}
+									onSubmit={(values) =>
+										run("Draft saved", async () => {
+											await updateDraft({
+												cardKey: selectedCard.cardKey,
+												...toUpdatePayload(values),
+											});
 										})
 									}
-								>
-									Publish
-								</Button>
-								<Button
-									variant="outline"
-									disabled={saving || latestVersion.status === "archived"}
-									onClick={() =>
-										run("Archived", async () => {
-											await archive({ cardKey: selectedCard.cardKey });
-										})
-									}
-								>
-									Archive
-								</Button>
+									saving={saving}
+									submitLabel="Save new draft version"
+								/>
+								<div className="flex flex-wrap gap-2">
+									<Button
+										className="active:bg-surface-3"
+										disabled={saving || latestVersion.status !== "draft"}
+										onClick={() =>
+											run("Published", async () => {
+												await publish({ cardKey: selectedCard.cardKey });
+											})
+										}
+										variant="outline"
+									>
+										Publish
+									</Button>
+									<Button
+										className="active:bg-surface-3"
+										disabled={saving || latestVersion.status === "archived"}
+										onClick={() =>
+											run("Archived", async () => {
+												await archive({ cardKey: selectedCard.cardKey });
+											})
+										}
+										variant="outline"
+									>
+										Archive
+									</Button>
+								</div>
+							</>
+						) : (
+							<div className="rounded-lg border border-dashed border-hairline-strong bg-surface-2 px-4 py-8 text-center">
+								<p className="text-sm text-ink-subtle">
+									Select a rule card to edit it, or create a new one.
+								</p>
 							</div>
-						</>
-					) : (
-						<p className="text-sm text-muted-foreground">
-							Select a rule card or create a new one.
-						</p>
-					)}
-				</CardContent>
-			</Card>
-
-			{selectedCard ? (
-				<Card>
-					<CardHeader>
-						<CardTitle>Version history</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<RuleCardHistory
-							versions={history ?? []}
-							saving={saving}
-							restoringVersion={restoringVersion}
-							onRestore={(versionNumber) =>
-								run("Version restored", async () => {
-									setRestoringVersion(versionNumber);
-									try {
-										await restore({
-											cardKey: selectedCard.cardKey,
-											versionNumber,
-										});
-									} finally {
-										setRestoringVersion(null);
-									}
-								})
-							}
-						/>
+						)}
 					</CardContent>
 				</Card>
-			) : null}
+
+				{selectedCard ? (
+					<Card className="border-hairline bg-surface-1 shadow-none">
+						<CardHeader className="border-b border-hairline">
+							<CardTitle className="text-base font-medium text-foreground">
+								Version history
+							</CardTitle>
+						</CardHeader>
+						<CardContent>
+							<RuleCardHistory
+								onRestore={(versionNumber) =>
+									run("Version restored", async () => {
+										setRestoringVersion(versionNumber);
+										try {
+											await restore({
+												cardKey: selectedCard.cardKey,
+												versionNumber,
+											});
+										} finally {
+											setRestoringVersion(null);
+										}
+									})
+								}
+								restoringVersion={restoringVersion}
+								saving={saving}
+								versions={history ?? []}
+							/>
+						</CardContent>
+					</Card>
+				) : null}
+			</div>
 		</div>
 	);
 };

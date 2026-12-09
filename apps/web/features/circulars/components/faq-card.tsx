@@ -10,25 +10,33 @@ type FaqCardProps = {
 };
 
 export const FaqCard = ({ faq, onChange, onRemove }: FaqCardProps) => (
-	<Card>
-		<CardContent className="space-y-3 pt-6">
-			<div className="space-y-1">
+	<Card className="border-hairline bg-surface-1 shadow-none">
+		<CardContent className="space-y-4 pt-6">
+			<div className="space-y-1.5">
 				<Label htmlFor={`q-${faq.id}`}>Question</Label>
 				<Textarea
+					className="min-h-20 resize-y"
 					id={`q-${faq.id}`}
+					onChange={(event) => onChange(faq.id, "question", event.target.value)}
 					value={faq.question}
-					onChange={(e) => onChange(faq.id, "question", e.target.value)}
 				/>
 			</div>
-			<div className="space-y-1">
+			<div className="space-y-1.5">
 				<Label htmlFor={`a-${faq.id}`}>Answer</Label>
 				<Textarea
+					className="min-h-24 resize-y"
 					id={`a-${faq.id}`}
+					onChange={(event) => onChange(faq.id, "answer", event.target.value)}
 					value={faq.answer}
-					onChange={(e) => onChange(faq.id, "answer", e.target.value)}
 				/>
 			</div>
-			<Button variant="destructive" size="sm" onClick={() => onRemove(faq.id)}>
+			<Button
+				aria-label="Remove this FAQ"
+				className="self-start"
+				onClick={() => onRemove(faq.id)}
+				size="sm"
+				variant="destructive"
+			>
 				Remove
 			</Button>
 		</CardContent>

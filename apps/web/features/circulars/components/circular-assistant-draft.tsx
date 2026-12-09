@@ -107,11 +107,13 @@ export const CircularAssistantDraft = ({ orgId }: { orgId: string | null }) => {
 
 	const handleApprove = async () => {
 		if (!orgId || !draftOrgId || draftOrgId !== orgId) {
-			setError("Draft belongs to a different organization.");
+			setError(
+				"This draft belongs to another organization. Generate it again.",
+			);
 			return;
 		}
 		if (!circularId) {
-			setError("Missing circular id.");
+			setError("The circular is missing. Generate the FAQs again.");
 			return;
 		}
 		if (faqs.length === 0 || faqs.some((faq) => !isFaqComplete(faq))) {
@@ -168,99 +170,117 @@ export const CircularAssistantDraft = ({ orgId }: { orgId: string | null }) => {
 		!!circularId;
 
 	return (
-		<div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6 md:p-12">
-			<div className="space-y-2">
-				<h1 className="text-3xl font-bold tracking-tight">
-					Circular Assistant
-				</h1>
-				<p className="text-muted-foreground">
-					Upload a circular or notice PDF. Review proposed FAQs and approve them
-					for your knowledge base in every supported language.
-				</p>
+		<div className="min-h-svh w-full bg-canvas text-foreground selection:bg-primary/15 selection:text-foreground">
+			<div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+				<div className="space-y-1">
+					<h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+						Circular Assistant
+					</h1>
+					<p className="max-w-2xl text-sm text-ink-subtle">
+						Upload a circular or notice PDF. Review the proposed FAQs before
+						adding them to your knowledge base.
+					</p>
+				</div>
+
+				{error && (
+					<p
+						className="rounded-lg border border-destructive/25 bg-destructive/10 p-3 text-sm text-destructive"
+						role="alert"
+					>
+						{error}
+					</p>
+				)}
+
+				{step === "upload" && (
+					<Card className="border-hairline bg-surface-1 shadow-none">
+						<CardHeader className="border-b border-hairline">
+							<CardTitle className="text-base font-medium text-foreground">
+								Upload a circular
+							</CardTitle>
+							<CardDescription>
+								PDF files up to 10 MB are supported.
+							</CardDescription>
+						</CardHeader>
+						<CardContent className="space-y-4">
+							<div className="space-y-2">
+								<Label htmlFor="circular-pdf">PDF file</Label>
+								<Input
+									accept="application/pdf,.pdf"
+									id="circular-pdf"
+									onChange={handleFileChange}
+									type="file"
+								/>
+							</div>
+							<Button
+								className="w-full sm:w-auto"
+								disabled={!file || isGenerating || !orgId}
+								onClick={handleGenerate}
+							>
+								{isGenerating ? "Extracting…" : "Propose FAQs"}
+							</Button>
+						</CardContent>
+					</Card>
+				)}
+
+				{step === "review" && (
+					<ReviewStep
+						canApprove={canApprove}
+						faqs={faqs}
+						isPublic={isPublic}
+						onAddFaq={addFaq}
+						onApprove={handleApprove}
+						onChangeFaq={updateFaq}
+						onRemoveFaq={removeFaq}
+						onReset={handleReset}
+						onSetPublic={setIsPublic}
+						sourceText={sourceText}
+						truncated={truncated}
+					/>
+				)}
+
+				{step === "approving" && (
+					<Card className="border-hairline bg-surface-1 shadow-none">
+						<CardContent className="space-y-1 pt-6">
+							<p className="text-sm font-medium text-foreground">
+								Saving FAQs and translations…
+							</p>
+							<p className="text-sm text-ink-subtle">
+								Keep this tab open while the knowledge entries are created.
+							</p>
+						</CardContent>
+					</Card>
+				)}
+
+				{step === "complete" && (
+					<Card className="border-hairline bg-surface-1 shadow-none">
+						<CardHeader className="border-b border-hairline">
+							<CardTitle className="text-base font-medium text-foreground">
+								FAQs added
+							</CardTitle>
+							<CardDescription>
+								Added{" "}
+								<span className="font-medium tabular-nums text-foreground">
+									{created}
+								</span>{" "}
+								knowledge {created === 1 ? "entry" : "entries"} with
+								translations into every supported language.
+							</CardDescription>
+						</CardHeader>
+						<CardContent className="flex flex-wrap items-center gap-3">
+							<Button asChild>
+								<Link href="/files">View knowledge base</Link>
+							</Button>
+							<Button
+								className="active:bg-surface-3"
+								onClick={handleReset}
+								variant="outline"
+							>
+								Upload another circular
+							</Button>
+						</CardContent>
+					</Card>
+				)}
 			</div>
-
-			{error && (
-				<p
-					role="alert"
-					className="rounded-md bg-destructive/10 p-3 text-sm text-destructive"
-				>
-					{error}
-				</p>
-			)}
-
-			{step === "upload" && (
-				<Card>
-					<CardHeader>
-						<CardTitle>Upload a circular</CardTitle>
-						<CardDescription>
-							PDF files up to 10 MB are supported.
-						</CardDescription>
-					</CardHeader>
-					<CardContent className="space-y-4">
-						<div className="space-y-2">
-							<Label htmlFor="circular-pdf">PDF file</Label>
-							<Input
-								id="circular-pdf"
-								type="file"
-								accept="application/pdf,.pdf"
-								onChange={handleFileChange}
-							/>
-						</div>
-						<Button
-							onClick={handleGenerate}
-							disabled={!file || isGenerating || !orgId}
-						>
-							{isGenerating ? "Extracting…" : "Propose FAQs"}
-						</Button>
-					</CardContent>
-				</Card>
-			)}
-
-			{step === "review" && (
-				<ReviewStep
-					faqs={faqs}
-					truncated={truncated}
-					sourceText={sourceText}
-					isPublic={isPublic}
-					canApprove={canApprove}
-					onAddFaq={addFaq}
-					onChangeFaq={updateFaq}
-					onRemoveFaq={removeFaq}
-					onSetPublic={setIsPublic}
-					onApprove={handleApprove}
-					onReset={handleReset}
-				/>
-			)}
-
-			{step === "approving" && (
-				<Card>
-					<CardContent className="pt-6">
-						<p className="text-sm text-muted-foreground">
-							Saving FAQs and translations…
-						</p>
-					</CardContent>
-				</Card>
-			)}
-
-			{step === "complete" && (
-				<Card>
-					<CardHeader>
-						<CardTitle>FAQs added</CardTitle>
-						<CardDescription>
-							Added {created} knowledge {created === 1 ? "entry" : "entries"}{" "}
-							with translations into every supported language.
-						</CardDescription>
-					</CardHeader>
-					<CardContent className="flex items-center gap-3">
-						<Button asChild>
-							<Link href="/files">View knowledge base</Link>
-						</Button>
-						<Button variant="outline" onClick={handleReset}>
-							Upload another circular
-						</Button>
-					</CardContent>
-				</Card>
-			)}
 		</div>
 	);
 };

@@ -92,7 +92,7 @@ export const RuleCardForm = ({
 
 	return (
 		<form
-			className="space-y-4"
+			className="space-y-5"
 			onSubmit={async (event) => {
 				event.preventDefault();
 				const submittedRevision = editRevision.current;
@@ -108,34 +108,44 @@ export const RuleCardForm = ({
 				<div className="space-y-1.5">
 					<Label htmlFor="rule-card-key">Card key</Label>
 					<Input
-						id="rule-card-key"
-						value={values.cardKey}
+						aria-describedby="rule-card-key-hint"
 						disabled={cardKeyLocked}
-						required
-						pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+						id="rule-card-key"
 						onChange={(event) => set("cardKey", event.target.value)}
+						pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+						required
+						value={values.cardKey}
 					/>
+					<p className="text-xs text-ink-subtle" id="rule-card-key-hint">
+						Lowercase letters, numbers, and hyphens.
+					</p>
 				</div>
 				<div className="space-y-1.5">
 					<Label htmlFor="rule-card-title">Title</Label>
 					<Input
 						id="rule-card-title"
-						value={values.title}
-						required
 						onChange={(event) => set("title", event.target.value)}
+						required
+						value={values.title}
 					/>
 				</div>
 			</div>
 
-			<fieldset className="space-y-3 rounded-lg border p-4">
-				<legend className="px-1 text-sm font-medium">Matching</legend>
+			<fieldset className="space-y-4 rounded-lg border border-hairline bg-surface-2 p-4">
+				<legend className="px-1 text-sm font-medium text-foreground">
+					Matching
+				</legend>
 				<div className="space-y-1.5">
 					<Label htmlFor="rule-card-phrases">Phrases (one per line)</Label>
 					<Textarea
+						aria-describedby="rule-card-phrases-hint"
 						id="rule-card-phrases"
-						value={values.phrases}
 						onChange={(event) => set("phrases", event.target.value)}
+						value={values.phrases}
 					/>
+					<p className="text-xs text-ink-subtle" id="rule-card-phrases-hint">
+						One phrase per line. Commas also separate entries.
+					</p>
 				</div>
 				<div className="grid gap-4 md:grid-cols-2">
 					<div className="space-y-1.5">
@@ -144,32 +154,38 @@ export const RuleCardForm = ({
 						</Label>
 						<Input
 							id="rule-card-keywords-all"
-							value={values.keywordsAll}
 							onChange={(event) => set("keywordsAll", event.target.value)}
+							value={values.keywordsAll}
 						/>
 					</div>
 					<div className="space-y-1.5">
 						<Label htmlFor="rule-card-keywords-none">Excluded keywords</Label>
 						<Input
 							id="rule-card-keywords-none"
-							value={values.keywordsNone}
 							onChange={(event) => set("keywordsNone", event.target.value)}
+							value={values.keywordsNone}
 						/>
 					</div>
 				</div>
 			</fieldset>
 
-			<fieldset className="space-y-3 rounded-lg border p-4">
-				<legend className="px-1 text-sm font-medium">Action</legend>
+			<fieldset className="space-y-4 rounded-lg border border-hairline bg-surface-2 p-4">
+				<legend className="px-1 text-sm font-medium text-foreground">
+					Action
+				</legend>
 				<div className="space-y-1.5">
 					<Label htmlFor="rule-card-action">Action type</Label>
 					<Select
-						value={values.actionType}
 						onValueChange={(value) =>
 							set("actionType", value === "escalate" ? "escalate" : "answer")
 						}
+						value={values.actionType}
 					>
-						<SelectTrigger id="rule-card-action" aria-label="Action type">
+						<SelectTrigger
+							aria-label="Action type"
+							className="w-full sm:w-56"
+							id="rule-card-action"
+						>
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
@@ -183,9 +199,9 @@ export const RuleCardForm = ({
 						<Label htmlFor="rule-card-answer">Answer</Label>
 						<Textarea
 							id="rule-card-answer"
-							value={values.answer}
-							required
 							onChange={(event) => set("answer", event.target.value)}
+							required
+							value={values.answer}
 						/>
 					</div>
 				) : (
@@ -194,18 +210,18 @@ export const RuleCardForm = ({
 							<Label htmlFor="rule-card-reason">Reason</Label>
 							<Input
 								id="rule-card-reason"
-								value={values.reason}
 								onChange={(event) => set("reason", event.target.value)}
+								value={values.reason}
 							/>
 						</div>
 						<div className="space-y-1.5">
 							<Label htmlFor="rule-card-escalate-department">Department</Label>
 							<Input
 								id="rule-card-escalate-department"
-								value={values.escalateDepartment}
 								onChange={(event) =>
 									set("escalateDepartment", event.target.value)
 								}
+								value={values.escalateDepartment}
 							/>
 						</div>
 					</div>
@@ -216,26 +232,28 @@ export const RuleCardForm = ({
 				<div className="space-y-1.5">
 					<Label htmlFor="rule-card-priority">Priority</Label>
 					<Input
+						className="tabular-nums"
 						id="rule-card-priority"
+						inputMode="numeric"
+						onChange={(event) => set("priority", event.target.value)}
 						type="number"
 						value={values.priority}
-						onChange={(event) => set("priority", event.target.value)}
 					/>
 				</div>
 				<div className="space-y-1.5">
 					<Label htmlFor="rule-card-department">Department scope</Label>
 					<Input
 						id="rule-card-department"
-						value={values.department}
 						onChange={(event) => set("department", event.target.value)}
+						value={values.department}
 					/>
 				</div>
 				<div className="space-y-1.5">
 					<Label htmlFor="rule-card-source">Source</Label>
 					<Input
 						id="rule-card-source"
-						value={values.source}
 						onChange={(event) => set("source", event.target.value)}
+						value={values.source}
 					/>
 				</div>
 			</div>
@@ -244,22 +262,30 @@ export const RuleCardForm = ({
 				<Label htmlFor="rule-card-source-url">Source URL</Label>
 				<Input
 					id="rule-card-source-url"
-					value={values.sourceUrl}
 					onChange={(event) => set("sourceUrl", event.target.value)}
+					value={values.sourceUrl}
 				/>
 			</div>
 
 			{conflict ? (
-				<p className="text-sm text-destructive" role="alert">
+				<p
+					className="rounded-lg border border-destructive/25 bg-destructive/10 p-3 text-sm text-destructive"
+					role="alert"
+				>
 					A newer version arrived. Review your edits before saving.
 				</p>
 			) : null}
-			<div className="flex gap-2">
-				<Button type="submit" disabled={saving}>
+			<div className="flex flex-wrap gap-2">
+				<Button disabled={saving} type="submit">
 					{saving ? "Saving…" : submitLabel}
 				</Button>
 				{onCancel ? (
-					<Button type="button" variant="outline" onClick={onCancel}>
+					<Button
+						className="active:bg-surface-3"
+						onClick={onCancel}
+						type="button"
+						variant="outline"
+					>
 						Cancel
 					</Button>
 				) : null}
