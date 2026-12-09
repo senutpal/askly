@@ -37,6 +37,15 @@ export const SiteFooter = ({
 				/>
 				<nav aria-label={copy.ariaLabel}>
 					<Link href={LANDING_LINKS.docs}>{copy.docs}</Link>
+					<Link href="/privacy" lang="en">
+						Privacy
+					</Link>
+					<Link href="/terms" lang="en">
+						Terms
+					</Link>
+					<Link href="/changelog" lang="en">
+						Changelog
+					</Link>
 					<a href={LANDING_LINKS.github} lang="en">
 						GitHub
 					</a>

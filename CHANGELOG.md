@@ -10,6 +10,8 @@ under `[Unreleased]`. Entries are grouped by the phase that landed them.
 
 ### Added
 
+- **Phase 6** — Public privacy notice, terms of use, and changelog pages
+  rendered from this file, plus consent links on the auth screens (P6-07).
 - **Phase 6** — Root contributor docs: `CONTRIBUTING.md`, `ARCHITECTURE.md`,
   `TESTING.md` (states no tests by policy), `CODE_OF_CONDUCT.md`, alongside
   existing `SECURITY.md` and this changelog (P6-01).

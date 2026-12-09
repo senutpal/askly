@@ -18,6 +18,9 @@ const PUBLIC_ROUTES = [
 	{ path: "/docs/api-reference", priority: 0.6 },
 	{ path: "/docs/troubleshooting", priority: 0.5 },
 	{ path: "/docs/contributing", priority: 0.5 },
+	{ path: "/privacy", priority: 0.4 },
+	{ path: "/terms", priority: 0.4 },
+	{ path: "/changelog", priority: 0.5 },
 ] as const;
 
 const HELP_LOCALE_ROUTES = getLanguageCodes().map((locale) => ({
