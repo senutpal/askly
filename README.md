@@ -4,7 +4,7 @@
 [![license: gpl v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![ask deepwiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/senutpal/askly)
 
-Languages: **English** · [हिन्दी](README.hi.md)
+Languages: **English** · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md)
 
 Askly is an AI support agent for organizations, grounded in their own documents.
 
