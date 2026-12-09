@@ -15,8 +15,8 @@ By participating you agree to follow the
 - Fix bugs or improve documentation with a pull request.
 - Contribute along a
   [community contribution path](#community-contribution-paths): a language
-  pack, an eval golden set, or a knowledge/channel connector. Each path links
-  a starter issue with the exact files and acceptance criteria.
+  pack, an eval golden set, or a knowledge/channel connector. Open starter
+  issues link the exact files and acceptance criteria.
 - Report security vulnerabilities privately; see [SECURITY.md](SECURITY.md).
   Never open a public issue for an unfixed vulnerability.
 
@@ -79,14 +79,19 @@ Key policy docs:
 
 ## Community contribution paths
 
-Three paths are deliberately sized for a first contribution. Each links to a
-starter issue with the exact files and acceptance criteria. The issue is the
-scope, not a claim system; pick it up like any other issue. If none fit, open
-an issue or comment on the starter issue before writing code.
+Three paths are deliberately sized for a first contribution. An open starter
+issue links the exact files and acceptance criteria; the issue is the scope,
+not a claim system, and closed issues are not advertised as starter work. Pick
+an open issue like any other, or propose your own. If none fit, open an issue
+before writing code.
 
 All paths follow the same [hard rules](#hard-rules-for-every-change): no new
 dependencies, no test files, no hand-written comments, and one small pull
 request.
+
+README and eval coverage focuses on English (`en`), Hindi (`hi`), and Bengali
+(`bn`); the language-pack and golden-set sections below explain how to extend
+it.
 
 ### Language packs
 
@@ -128,9 +133,6 @@ Verify with `pnpm check` and `pnpm check:evals`, then run `pnpm dev` and open
 `/help/<code>`. Confirm `lang` and `dir` are correct, the switcher lists the
 language, and an answer is requested in it.
 
-Starter issue: [add Urdu (`ur`) as a full language
-pack](https://github.com/senutpal/askly/issues/192).
-
 ### Eval golden sets
 
 Golden sets are recorded questions with expected signals. They are not tests
@@ -156,8 +158,7 @@ organization documents plus at least one out-of-scope refusal. Static checks
 cannot judge whether a question is useful, so explain the domain in the pull
 request.
 
-Starter issue: [add a Tamil (`ta`) eval golden set for
-refunds](https://github.com/senutpal/askly/issues/193).
+Existing golden sets cover English (`en`), Hindi (`hi`), and Bengali (`bn`).
 
 ### Knowledge and channel connectors
 
