@@ -20,6 +20,12 @@ import { WidgetFooter } from "../widget-footer";
 import { WidgetHeader } from "../widget-header";
 import { WidgetPrivacyControls } from "../widget-privacy-controls";
 
+const optionClassName =
+	"group flex h-auto w-full items-start gap-3 rounded-3xl border border-hairline bg-surface-1 p-5 text-left shadow-sm transition-[transform,opacity,background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-hairline-strong hover:bg-surface-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+
+const optionIconClassName =
+	"flex h-10 w-10 items-center justify-center rounded-2xl bg-surface-2 text-ink-muted transition-[background-color,border-color] duration-200 group-hover:bg-surface-3 group-hover:text-foreground";
+
 export const WidgetSelectionScreen = () => {
 	const setScreen = useSetAtom(screenAtom);
 	const setErrorMessage = useSetAtom(errorMessageAtom);
@@ -38,7 +44,7 @@ export const WidgetSelectionScreen = () => {
 	const handleNewConversation = async () => {
 		if (!organizationId) {
 			setScreen("error");
-			setErrorMessage("Missing organization Id");
+			setErrorMessage("Missing organization ID");
 			return;
 		}
 		if (!contactSessionId) {
@@ -78,31 +84,27 @@ export const WidgetSelectionScreen = () => {
 
 	return (
 		<>
-			<WidgetHeader
-				title="Hi there"
-				subtitle="Let’s get you started"
-				className="px-5"
-			/>
-			<div className="flex flex-1 flex-col gap-8 pt-5 px-6 overflow-y-auto bg-gray-50/50">
+			<WidgetHeader title="Hi there" subtitle="Let's get you started" />
+			<div className="flex flex-1 flex-col gap-5 overflow-y-auto bg-canvas px-6 pt-5">
 				<Button
 					onClick={handleNewConversation}
 					disabled={isPending}
-					className="group relative flex h-auto w-full items-start gap-3 rounded-3xl border border-white bg-white p-5 shadow-sm transition-all hover:scale-[1.02] hover:shadow-md hover:shadow-black/5 active:scale-[0.98]"
+					className={optionClassName}
 					variant="ghost"
 				>
-					<div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 transition-colors group-hover:bg-blue-100">
+					<div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
 						<MessageSquareText className="size-5" strokeWidth={2.5} />
 					</div>
 					<div className="flex w-full items-center justify-between">
 						<div className="flex flex-col items-start gap-0.5">
-							<span className="text-base font-semibold text-gray-900">
-								Start Chat
+							<span className="text-base font-semibold text-foreground">
+								Start chat
 							</span>
-							<span className="text-xs font-medium text-gray-400">
+							<span className="text-xs font-medium text-ink-subtle">
 								Chat with our AI assistant
 							</span>
 						</div>
-						<ChevronRightIcon className="size-5 text-gray-300 transition-transform group-hover:translate-x-1 group-hover:text-gray-400" />
+						<ChevronRightIcon className="size-5 text-ink-tertiary transition-[transform,opacity,background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1 group-hover:text-ink-muted" />
 					</div>
 				</Button>
 
@@ -112,22 +114,22 @@ export const WidgetSelectionScreen = () => {
 							setScreen("voice");
 						}}
 						disabled={isPending}
-						className="group relative flex h-auto w-full  items-start gap-3 rounded-3xl border border-white bg-white p-5 shadow-sm transition-all hover:scale-[1.02] hover:shadow-md hover:shadow-black/5 active:scale-[0.98]"
+						className={optionClassName}
 						variant="ghost"
 					>
-						<div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-purple-50 text-purple-600 transition-colors group-hover:bg-purple-100">
+						<div className={optionIconClassName}>
 							<Mic className="size-5" strokeWidth={2.5} />
 						</div>
 						<div className="flex w-full items-center justify-between">
 							<div className="flex flex-col items-start gap-0.5">
-								<span className="text-base font-semibold text-gray-900">
-									Voice Call
+								<span className="text-base font-semibold text-foreground">
+									Voice call
 								</span>
-								<span className="text-xs font-medium text-gray-400">
+								<span className="text-xs font-medium text-ink-subtle">
 									Talk to us directly
 								</span>
 							</div>
-							<ChevronRightIcon className="size-5 text-gray-300 transition-transform group-hover:translate-x-1 group-hover:text-gray-400" />
+							<ChevronRightIcon className="size-5 text-ink-tertiary transition-[transform,opacity,background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1 group-hover:text-ink-muted" />
 						</div>
 					</Button>
 				)}
@@ -137,22 +139,22 @@ export const WidgetSelectionScreen = () => {
 							setScreen("contact");
 						}}
 						disabled={isPending}
-						className="group relative flex h-auto w-full items-start gap-3 rounded-3xl border border-white bg-white p-5 shadow-sm transition-all hover:scale-[1.02] hover:shadow-md hover:shadow-black/5 active:scale-[0.98]"
+						className={optionClassName}
 						variant="ghost"
 					>
-						<div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-green-50 text-green-600 transition-colors group-hover:bg-green-100">
+						<div className={optionIconClassName}>
 							<Phone className="size-5" strokeWidth={2.5} />
 						</div>
 						<div className="flex w-full items-center justify-between">
 							<div className="flex flex-col items-start gap-0.5">
-								<span className="text-base font-semibold text-gray-900">
-									Call Us
+								<span className="text-base font-semibold text-foreground">
+									Call us
 								</span>
-								<span className="text-xs font-medium text-gray-400">
+								<span className="text-xs font-medium text-ink-subtle">
 									Reach our support team
 								</span>
 							</div>
-							<ChevronRightIcon className="size-5 text-gray-300 transition-transform group-hover:translate-x-1 group-hover:text-gray-400" />
+							<ChevronRightIcon className="size-5 text-ink-tertiary transition-[transform,opacity,background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1 group-hover:text-ink-muted" />
 						</div>
 					</Button>
 				)}

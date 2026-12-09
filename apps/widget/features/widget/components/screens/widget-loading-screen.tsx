@@ -42,14 +42,14 @@ export const WidgetLoadingScreen = ({
 			return;
 		}
 
-		setLoadingMessage("Finding organization ID...");
+		setLoadingMessage("Checking organization");
 
 		if (!organizationId) {
-			setErrorMessage("Organization Id Required");
+			setErrorMessage("Organization ID is required");
 			setScreen("error");
 			return;
 		}
-		setLoadingMessage("Verifying organization...");
+		setLoadingMessage("Verifying organization");
 		validateOrganization({ organizationId })
 			.then((result) => {
 				if (result.valid) {
@@ -83,13 +83,13 @@ export const WidgetLoadingScreen = ({
 			return;
 		}
 
-		setLoadingMessage("Finding contact Session Id");
+		setLoadingMessage("Checking session");
 		if (!contactSessionId) {
 			setSessionValid(false);
 			setStep("settings");
 			return;
 		}
-		setLoadingMessage("Validating Session");
+		setLoadingMessage("Validating session");
 		validateContactSession({
 			contactSessionId,
 		})
@@ -117,7 +117,7 @@ export const WidgetLoadingScreen = ({
 			return;
 		}
 
-		setLoadingMessage("Loading Widget Settings");
+		setLoadingMessage("Loading settings");
 
 		if (widgetSettings !== undefined) {
 			setWidgetSettings(widgetSettings);
@@ -138,7 +138,7 @@ export const WidgetLoadingScreen = ({
 			return;
 		}
 
-		setLoadingMessage("Loading Voice Features");
+		setLoadingMessage("Loading voice");
 		getVapiSecrets({ contactSessionId })
 			.then((secrets) => {
 				setVapiSecrets(secrets);
@@ -165,17 +165,23 @@ export const WidgetLoadingScreen = ({
 		setScreen(hasValidSession ? "selection" : "auth");
 	}, [step, contactSessionId, sessionValid, setScreen]);
 	return (
-		<div className="flex h-full w-full flex-col items-center justify-center gap-y-6 bg-white p-6 text-center animate-in fade-in duration-700">
-			<div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-black/[0.03] shadow-sm ring-1 ring-black/[0.05]">
+		<div
+			aria-busy="true"
+			className="flex h-full w-full flex-col items-center justify-center gap-y-6 bg-surface-1 p-6 text-center"
+		>
+			<div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-2 shadow-sm ring-1 ring-hairline">
 				<LoaderIcon
-					className="h-6 w-6 animate-spin text-black/70"
+					className="h-6 w-6 animate-spin text-primary"
 					strokeWidth={2}
 				/>
 			</div>
 			<div className="space-y-2">
-				<p className="text-sm font-medium text-black/50 animate-pulse tracking-wide">
-					{loadingMessage || "Initializing..."}
-				</p>
+				<output
+					aria-live="polite"
+					className="block text-sm font-medium tracking-wide text-ink-subtle"
+				>
+					{loadingMessage || "Initializing"}
+				</output>
 			</div>
 		</div>
 	);

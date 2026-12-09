@@ -26,8 +26,8 @@ import { WidgetBranding } from "../widget-branding";
 import { WidgetProactivePrompt } from "../widget-proactive-prompt";
 
 const WidgetScreenFallback = () => (
-	<div className="flex flex-1 items-center justify-center bg-white">
-		<span className="text-sm text-gray-400">Loading...</span>
+	<div className="flex flex-1 items-center justify-center bg-surface-1">
+		<span className="text-sm text-ink-subtle">Loading</span>
 	</div>
 );
 
@@ -75,11 +75,16 @@ export const WidgetView = ({ organizationId }: Props) => {
 	const widgetSettings = useAtomValue(widgetSettingsAtom);
 	const isOnline = useNetworkStatus();
 	const voiceMerge = useVoiceTranscriptMerge();
-	const containerRef = useRef<HTMLElement>(null);
+	const containerRef = useRef<HTMLDivElement>(null);
 	const [retryCount, setRetryCount] = useState(0);
+	const [hasMounted, setHasMounted] = useState(false);
 	useAsklyParentMessages();
 	useWidgetKeyboard(containerRef);
 	useProactiveTriggers();
+
+	useEffect(() => {
+		setHasMounted(true);
+	}, []);
 
 	const retry = useCallback(() => {
 		setRetryCount((count) => count + 1);
@@ -107,8 +112,13 @@ export const WidgetView = ({ organizationId }: Props) => {
 		trust: <WidgetTrustScreen />,
 	};
 
+	const activeScreen = hasMounted
+		? screenComponents[screen]
+		: screenComponents.loading;
+	const showOffline = hasMounted && !isOnline;
+
 	return (
-		<main
+		<div
 			ref={containerRef}
 			role="dialog"
 			aria-modal="true"
@@ -116,15 +126,11 @@ export const WidgetView = ({ organizationId }: Props) => {
 			tabIndex={-1}
 			data-position={position}
 			style={widgetThemingStyles(theming)}
-			className="flex h-full w-full flex-col overflow-hidden rounded-[2rem] border border-black/5 bg-white shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] font-sans antialiased"
+			className="flex h-full w-full flex-col overflow-hidden rounded-[2rem] border border-hairline bg-surface-1 font-sans text-foreground antialiased shadow-lg transition-[transform,opacity,background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
 		>
 			<WidgetProactivePrompt />
-			{isOnline ? (
-				screenComponents[screen]
-			) : (
-				<WidgetOfflineScreen onRetry={retry} />
-			)}
+			{showOffline ? <WidgetOfflineScreen onRetry={retry} /> : activeScreen}
 			<WidgetBranding />
-		</main>
+		</div>
 	);
 };

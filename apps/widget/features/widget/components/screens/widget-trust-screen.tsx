@@ -36,11 +36,11 @@ const TrustList = ({
 		{items.map((item) => (
 			<li className="flex items-start gap-2" key={item}>
 				{tone === "can" ? (
-					<Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+					<Check className="mt-0.5 size-4 shrink-0 text-success" />
 				) : (
-					<X className="mt-0.5 size-4 shrink-0 text-rose-500" />
+					<X className="mt-0.5 size-4 shrink-0 text-destructive" />
 				)}
-				<span className="text-sm leading-relaxed text-gray-600">{item}</span>
+				<span className="text-sm leading-relaxed text-ink-muted">{item}</span>
 			</li>
 		))}
 	</ul>
@@ -55,27 +55,27 @@ export const WidgetTrustScreen = () => {
 	);
 
 	return (
-		<div className="flex h-full flex-col bg-white">
+		<div className="flex h-full flex-col bg-surface-1">
 			<WidgetHeader className="px-4 py-4">
 				<div className="flex items-center gap-x-3">
 					<Button
 						aria-label="Back"
-						className="h-8 w-8 rounded-full hover:bg-black/5"
+						className="size-10 rounded-full text-ink-muted hover:bg-surface-2 hover:text-foreground"
 						onClick={() => setScreen(returnScreen)}
 						size="icon"
 						type="button"
 						variant="ghost"
 					>
-						<ArrowLeft className="size-4 text-gray-600" />
+						<ArrowLeft className="size-4" />
 					</Button>
-					<ShieldCheck className="size-5 text-gray-700" />
-					<span className="text-base font-semibold text-gray-900">
+					<ShieldCheck className="size-5 text-ink-muted" />
+					<h1 className="text-base font-semibold text-foreground">
 						How Askly answers
-					</span>
+					</h1>
 				</div>
 			</WidgetHeader>
 			<div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
-				<p className="text-sm leading-relaxed text-gray-600">
+				<p className="text-sm leading-relaxed text-ink-muted">
 					Askly is a support assistant for this organization. It answers from
 					the knowledge you publish and is honest about what it does not know.
 				</p>
@@ -84,7 +84,7 @@ export const WidgetTrustScreen = () => {
 					className="flex flex-col gap-2"
 				>
 					<h2
-						className="text-sm font-semibold text-gray-900"
+						className="text-sm font-semibold text-foreground"
 						id="trust-can-heading"
 					>
 						What Askly can answer
@@ -96,7 +96,7 @@ export const WidgetTrustScreen = () => {
 					className="flex flex-col gap-2"
 				>
 					<h2
-						className="text-sm font-semibold text-gray-900"
+						className="text-sm font-semibold text-foreground"
 						id="trust-cannot-heading"
 					>
 						What Askly can't answer
@@ -108,13 +108,13 @@ export const WidgetTrustScreen = () => {
 					className="flex flex-col gap-2"
 				>
 					<h2
-						className="flex items-center gap-2 text-sm font-semibold text-gray-900"
+						className="flex items-center gap-2 text-sm font-semibold text-foreground"
 						id="trust-handoff-heading"
 					>
-						<Users className="size-4 text-gray-500" />
+						<Users className="size-4 text-ink-subtle" />
 						Human handoff
 					</h2>
-					<p className="text-sm leading-relaxed text-gray-600">
+					<p className="text-sm leading-relaxed text-ink-muted">
 						When Askly is unsure or a question falls outside its sources, it
 						offers a handoff to a human agent. The conversation carries over, so
 						you do not have to repeat yourself.
@@ -125,19 +125,19 @@ export const WidgetTrustScreen = () => {
 					className="flex flex-col gap-2"
 				>
 					<h2
-						className="flex items-center gap-2 text-sm font-semibold text-gray-900"
+						className="flex items-center gap-2 text-sm font-semibold text-foreground"
 						id="trust-privacy-heading"
 					>
-						<Lock className="size-4 text-gray-500" />
+						<Lock className="size-4 text-ink-subtle" />
 						Your privacy
 					</h2>
-					<p className="text-sm leading-relaxed text-gray-600">
+					<p className="text-sm leading-relaxed text-ink-muted">
 						You can export or delete your chat data with the privacy controls
 						below. These control your conversation data, not the published
 						knowledge Askly answers from.
 					</p>
 					{!contactSessionId && (
-						<p className="text-xs text-gray-500">
+						<p className="text-xs text-ink-subtle">
 							Privacy controls appear once you start a conversation.
 						</p>
 					)}

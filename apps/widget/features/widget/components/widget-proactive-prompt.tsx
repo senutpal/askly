@@ -12,15 +12,15 @@ export const WidgetProactivePrompt = () => {
 	if (!prompt) return null;
 
 	return (
-		<output className="mx-3 mt-3 flex items-start gap-2 rounded-2xl border border-black/5 bg-gray-50 p-3 text-sm">
-			<p className="flex-1 font-medium text-gray-900">{prompt.message}</p>
+		<output className="mx-3 mt-3 flex items-start gap-2 rounded-2xl border border-hairline bg-surface-2 p-3 text-sm text-foreground">
+			<p className="flex-1 font-medium">{prompt.message}</p>
 			<Button
 				type="button"
 				variant="ghost"
 				size="icon"
 				aria-label="Dismiss proactive message"
 				onClick={() => setPrompt(null)}
-				className="size-7 shrink-0 rounded-lg"
+				className="size-10 shrink-0 rounded-lg text-ink-subtle hover:bg-surface-3 hover:text-foreground"
 			>
 				<X className="size-4" />
 			</Button>

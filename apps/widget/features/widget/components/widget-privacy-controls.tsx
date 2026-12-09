@@ -68,8 +68,8 @@ export const WidgetPrivacyControls = ({
 	};
 
 	return (
-		<div className="flex flex-col gap-2 border-t border-gray-100 px-6 py-4">
-			<p className="text-xs font-medium text-gray-500">Your privacy</p>
+		<div className="flex flex-col gap-2 border-t border-hairline px-6 py-4">
+			<p className="text-xs font-medium text-ink-subtle">Your privacy</p>
 			<div className="flex gap-2">
 				<Button
 					type="button"
@@ -77,7 +77,7 @@ export const WidgetPrivacyControls = ({
 					size="sm"
 					disabled={busy}
 					onClick={handleExport}
-					className="h-8 rounded-xl bg-gray-100 px-3 text-xs text-gray-700"
+					className="h-10 rounded-xl bg-surface-2 px-3 text-xs text-ink-muted hover:bg-surface-3 hover:text-foreground"
 				>
 					Export my data
 				</Button>
@@ -87,13 +87,13 @@ export const WidgetPrivacyControls = ({
 					size="sm"
 					disabled={busy}
 					onClick={handleErasure}
-					className="h-8 rounded-xl bg-gray-100 px-3 text-xs text-gray-700"
+					className="h-10 rounded-xl bg-surface-2 px-3 text-xs text-ink-muted hover:bg-surface-3 hover:text-foreground"
 				>
 					Delete my data
 				</Button>
 			</div>
 			{status && (
-				<output aria-live="polite" className="text-xs text-gray-500">
+				<output aria-live="polite" className="text-xs text-ink-subtle">
 					{status}
 				</output>
 			)}

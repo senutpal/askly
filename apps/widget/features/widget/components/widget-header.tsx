@@ -19,7 +19,7 @@ export const WidgetHeader: React.FC<WidgetHeaderProps> = ({
 	return (
 		<header
 			className={cn(
-				"relative z-10 flex flex-col border-b border-black/5 bg-white/80 px-6 py-5 backdrop-blur-xl transition-all",
+				"relative z-10 flex flex-col border-b border-hairline bg-surface-1/80 px-6 py-5 backdrop-blur-xl",
 				className,
 				"pr-14",
 			)}
@@ -30,7 +30,7 @@ export const WidgetHeader: React.FC<WidgetHeaderProps> = ({
 				size="icon"
 				aria-label="Close chat"
 				onClick={() => postToParent("askly:close")}
-				className="absolute right-3 top-3 h-8 w-8 rounded-full text-gray-500 hover:bg-black/5 hover:text-gray-700"
+				className="absolute right-2 top-2 size-10 rounded-full text-ink-subtle hover:bg-surface-2 hover:text-foreground"
 			>
 				<XIcon className="size-4" />
 			</Button>
@@ -39,12 +39,12 @@ export const WidgetHeader: React.FC<WidgetHeaderProps> = ({
 			) : (
 				<div className="flex flex-col gap-0.5">
 					{title && (
-						<h1 className="text-lg font-semibold tracking-tight text-gray-900">
+						<h1 className="text-lg font-semibold tracking-tight text-foreground">
 							{title}
 						</h1>
 					)}
 					{subtitle && (
-						<p className="text-xs font-medium text-gray-500">{subtitle}</p>
+						<p className="text-xs font-medium text-ink-subtle">{subtitle}</p>
 					)}
 				</div>
 			)}

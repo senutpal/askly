@@ -21,13 +21,13 @@ export const WidgetBranding = () => {
 	const url = branding?.url?.trim();
 
 	return (
-		<div className="shrink-0 border-t border-black/5 bg-white/80 px-3 py-1.5 text-center text-[10px] font-medium text-gray-400 backdrop-blur-xl">
+		<div className="flex min-h-10 shrink-0 items-center justify-center border-t border-hairline bg-surface-1/80 px-3 text-center text-xs font-medium text-ink-subtle backdrop-blur-xl">
 			{url ? (
 				<a
 					href={url}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="hover:text-gray-600"
+					className="inline-flex min-h-10 items-center justify-center px-2 text-ink-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1"
 				>
 					{label}
 				</a>
