@@ -6,7 +6,7 @@ import {
 	isLanguageSupported,
 } from "@workspace/shared/config/languages";
 import type { SupportedLanguage } from "@workspace/shared/types";
-import { Globe } from "lucide-react";
+import { ChevronDown, Globe } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { LOCALE_PARAM } from "@/features/i18n/config";
 import styles from "../styles/landing.module.css";
@@ -54,6 +54,7 @@ export const LocaleSwitcher = ({
 					</option>
 				))}
 			</select>
+			<ChevronDown aria-hidden className={styles.localeChevron} />
 		</label>
 	);
 };

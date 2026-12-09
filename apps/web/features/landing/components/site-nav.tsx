@@ -1,6 +1,6 @@
 "use client";
 
-import { SignInButton } from "@clerk/nextjs";
+import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
 import { getLanguageDirection } from "@workspace/shared/config/languages";
 import type { SupportedLanguage } from "@workspace/shared/types";
@@ -52,7 +52,7 @@ export const SiteNav = ({
 	}, []);
 
 	useEffect(() => {
-		const media = window.matchMedia("(max-width: 660px)");
+		const media = window.matchMedia("(max-width: 760px)");
 		const handleBreakpointChange = (event: MediaQueryListEvent) => {
 			const activeElement = document.activeElement;
 			const candidate =
@@ -153,7 +153,7 @@ export const SiteNav = ({
 					aria-label={copy.brandHome}
 					onClick={closeMenu}
 				>
-					<Logo size={20} />
+					<Logo size={22} />
 					<span lang="en">Askly</span>
 				</a>
 				<div className={styles.navLinks}>
@@ -163,12 +163,21 @@ export const SiteNav = ({
 					</a>
 				</div>
 				<div className={styles.navActions}>
-					<LocaleSwitcher label={copy.language} locale={locale} />
+					<LocaleSwitcher
+						className={styles.navLocale}
+						label={copy.language}
+						locale={locale}
+					/>
 					<SignInButton mode="modal" appearance={{ baseTheme: dark }}>
 						<button type="button" className={styles.signIn}>
-							{copy.signIn} <Arrow />
+							{copy.signIn}
 						</button>
 					</SignInButton>
+					<SignUpButton mode="modal" appearance={{ baseTheme: dark }}>
+						<button type="button" className={styles.navCta} lang="en">
+							Get started
+						</button>
+					</SignUpButton>
 				</div>
 				<button
 					ref={toggleRef}
@@ -221,10 +230,24 @@ export const SiteNav = ({
 						locale={locale}
 					/>
 					<SignInButton mode="modal" appearance={{ baseTheme: dark }}>
-						<button type="button" onClick={closeMenu}>
-							{copy.signIn} <Arrow />
+						<button
+							type="button"
+							className={styles.mobileSignIn}
+							onClick={closeMenu}
+						>
+							{copy.signIn}
 						</button>
 					</SignInButton>
+					<SignUpButton mode="modal" appearance={{ baseTheme: dark }}>
+						<button
+							type="button"
+							className={styles.mobileCta}
+							lang="en"
+							onClick={closeMenu}
+						>
+							Get started <Arrow />
+						</button>
+					</SignUpButton>
 				</div>
 			</nav>
 		</header>
