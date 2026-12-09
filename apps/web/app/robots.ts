@@ -3,18 +3,22 @@ import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
 	return {
-		rules: {
-			userAgent: "*",
-			allow: ["/", "/help"],
-			disallow: [
-				"/conversations/",
-				"/customization",
-				"/files",
-				"/integrations",
-				"/org-selection/",
-				"/plugins/",
-			],
-		},
+		rules: [
+			{
+				userAgent: "*",
+				allow: ["/", "/docs/", "/help/", "/privacy", "/terms", "/changelog"],
+				disallow: [
+					"/api/",
+					"/conversations/",
+					"/customization",
+					"/files",
+					"/integrations",
+					"/org-selection/",
+					"/plugins/",
+				],
+			},
+		],
+		host: PUBLIC_APP_ORIGIN,
 		sitemap: `${PUBLIC_APP_ORIGIN}/sitemap.xml`,
 	};
 }

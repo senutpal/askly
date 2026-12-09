@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, normalize, posix } from "node:path";
 import { parseMarkdown } from "./blocks";
+import { normalizeDocumentHeadings } from "./headings";
 import type { ParsedDocument } from "./types";
 
 export interface DocSource {
@@ -76,9 +77,11 @@ export const readDocument = (
 	const markdown = sources.map(readSource).join("\n\n");
 	const document = parseMarkdown(markdown);
 	const first = document.blocks[0];
-	if (first?.type !== "heading" || first.level !== 1) return document;
-	return {
-		blocks: document.blocks.slice(1),
-		headings: document.headings.filter((heading) => heading.id !== first.id),
-	};
+	if (first?.type !== "heading" || first.level !== 1) {
+		return normalizeDocumentHeadings(document.blocks, document.headings);
+	}
+	return normalizeDocumentHeadings(
+		document.blocks.slice(1),
+		document.headings.filter((heading) => heading.id !== first.id),
+	);
 };

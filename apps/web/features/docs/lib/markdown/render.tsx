@@ -1,5 +1,6 @@
 import type React from "react";
 import { CodeBlock } from "../../components/cards/code-block";
+import { normalizeHeadingBlocks } from "./headings";
 import { resolveDocHref } from "./links";
 import type {
 	Block,
@@ -11,22 +12,19 @@ import type {
 
 const headingClasses: Record<number, string> = {
 	1: "mt-12 text-4xl font-extrabold tracking-tight text-foreground first:mt-0",
-	2: "mt-12 border-b border-border pb-2 text-3xl font-bold tracking-tight text-foreground first:mt-0",
-	3: "mt-10 text-2xl font-semibold tracking-tight text-foreground",
-	4: "mt-8 text-xl font-semibold text-foreground",
-	5: "mt-6 text-lg font-semibold text-foreground",
-	6: "mt-6 text-sm font-semibold uppercase tracking-wide text-muted-foreground",
+	2: "mt-12 border-b border-hairline pb-2 text-2xl font-bold tracking-tight text-foreground first:mt-0",
+	3: "mt-8 text-xl font-semibold tracking-tight text-foreground",
+	4: "mt-6 text-lg font-semibold text-foreground",
+	5: "mt-6 text-base font-semibold text-foreground",
+	6: "mt-6 text-sm font-semibold uppercase tracking-wide text-ink-subtle",
 };
 
 const toneClasses: Record<CalloutTone, string> = {
-	note: "border-sky-200 bg-sky-50/70 text-sky-950 dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-sky-100",
-	tip: "border-emerald-200 bg-emerald-50/70 text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100",
-	warning:
-		"border-amber-200 bg-amber-50/70 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100",
-	important:
-		"border-rose-200 bg-rose-50/70 text-rose-950 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-100",
-	quote:
-		"border-border bg-muted/50 text-muted-foreground dark:border-border dark:bg-muted/30",
+	note: "border-l-link-accent bg-surface-2 text-ink-muted",
+	tip: "border-l-emerald-500 bg-surface-2 text-ink-muted",
+	warning: "border-l-amber-500 bg-surface-2 text-ink-muted",
+	important: "border-l-rose-500 bg-surface-2 text-ink-muted",
+	quote: "border-l-hairline-strong bg-surface-2 text-ink-muted",
 };
 
 const toneTitles: Record<CalloutTone, string> = {
@@ -45,7 +43,7 @@ const renderInline = (node: InlineNode, key: string): React.ReactNode => {
 			return (
 				<code
 					key={key}
-					className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-sm font-medium text-foreground"
+					className="rounded-md border border-hairline bg-surface-2 px-1.5 py-0.5 font-mono text-sm font-medium text-foreground"
 				>
 					{node.value}
 				</code>
@@ -75,7 +73,7 @@ const renderInline = (node: InlineNode, key: string): React.ReactNode => {
 					href={href}
 					target={external ? "_blank" : undefined}
 					rel={external ? "noopener noreferrer" : undefined}
-					className="font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:text-primary/80"
+					className="font-medium text-link-accent underline decoration-hairline-strong underline-offset-4 transition-colors hover:decoration-link-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 				>
 					{node.children.map((child, index) =>
 						renderInline(child, `${key}-${index}`),
@@ -89,8 +87,8 @@ const renderInline = (node: InlineNode, key: string): React.ReactNode => {
 const renderList = (block: ListBlock, key: string): React.ReactNode => {
 	const ListTag = block.ordered ? "ol" : "ul";
 	const listClass = block.ordered
-		? "mt-4 list-decimal space-y-2 pl-6 text-muted-foreground"
-		: "mt-4 list-disc space-y-2 pl-6 text-muted-foreground";
+		? "mt-4 list-decimal space-y-2 pl-6 text-ink-muted marker:text-ink-subtle"
+		: "mt-4 list-disc space-y-2 pl-6 text-ink-muted marker:text-ink-subtle";
 	const items = block.items.map((item, index) => ({
 		item,
 		itemKey: `${key}-item-${index}`,
@@ -116,12 +114,13 @@ const renderQuote = (
 ): React.ReactNode => {
 	const showTitle = block.tone !== "quote" || Boolean(block.title);
 	return (
-		<aside
+		<div
 			key={key}
+			role="note"
 			className={`my-6 rounded-xl border-l-4 px-5 py-4 ${toneClasses[block.tone]}`}
 		>
 			{showTitle ? (
-				<p className="mb-2 text-sm font-semibold">
+				<p className="mb-2 text-sm font-semibold text-foreground">
 					{block.title ?? toneTitles[block.tone]}
 				</p>
 			) : null}
@@ -130,7 +129,7 @@ const renderQuote = (
 					renderBlock(child, `${key}-${index}`, slots),
 				)}
 			</div>
-		</aside>
+		</div>
 	);
 };
 
@@ -162,7 +161,7 @@ const renderBlock = (
 		}
 		case "paragraph":
 			return (
-				<p key={key} className="mt-4 leading-7 text-muted-foreground">
+				<p key={key} className="mt-4 leading-7 text-ink-muted">
 					{block.children.map((child, index) =>
 						renderInline(child, `${key}-${index}`),
 					)}
@@ -196,15 +195,17 @@ const renderBlock = (
 			return (
 				<div
 					key={key}
-					className="my-6 overflow-x-auto rounded-xl border border-border"
+					className="my-6 overflow-x-auto rounded-xl border border-hairline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+					// biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable table needs keyboard access
+					tabIndex={0}
 				>
 					<table className="w-full border-collapse text-left text-sm">
-						<thead className="bg-muted/60">
+						<thead className="bg-surface-2">
 							<tr>
 								{head.map(({ cell, cellKey }) => (
 									<th
 										key={cellKey}
-										className="border-b border-border px-4 py-3 font-semibold text-foreground"
+										className="border-b border-hairline px-4 py-3 font-semibold text-foreground"
 									>
 										{cell.map((child, childIndex) =>
 											renderInline(child, `${cellKey}-${childIndex}`),
@@ -217,12 +218,12 @@ const renderBlock = (
 							{rows.map(({ cells, rowKey }) => (
 								<tr
 									key={rowKey}
-									className="border-b border-border/70 last:border-0"
+									className="border-b border-hairline last:border-0"
 								>
 									{cells.map(({ cell, cellKey }) => (
 										<td
 											key={cellKey}
-											className="px-4 py-3 align-top text-muted-foreground"
+											className="px-4 py-3 align-top text-ink-muted"
 										>
 											{cell.map((child, childIndex) =>
 												renderInline(child, `${cellKey}-${childIndex}`),
@@ -237,7 +238,7 @@ const renderBlock = (
 			);
 		}
 		case "divider":
-			return <hr key={key} className="my-10 border-border" />;
+			return <hr key={key} className="my-10 border-hairline" />;
 		case "slot":
 			return <div key={key}>{slots?.[block.name]}</div>;
 	}
@@ -249,8 +250,13 @@ export const Markdown = ({
 }: {
 	blocks: Block[];
 	slots?: Record<string, React.ReactNode>;
-}) => (
-	<>
-		{blocks.map((block, index) => renderBlock(block, `block-${index}`, slots))}
-	</>
-);
+}) => {
+	const normalized = normalizeHeadingBlocks(blocks);
+	return (
+		<>
+			{normalized.map((block, index) =>
+				renderBlock(block, `block-${index}`, slots),
+			)}
+		</>
+	);
+};
