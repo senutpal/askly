@@ -14,6 +14,20 @@ const TRANSCRIPT_GRACE_MS = 60_000;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
 
+const assistantUpdatedAfterCall = (
+	saved: Record<string, unknown>,
+	call: VoiceProviderCall,
+): boolean => {
+	const updatedAt =
+		typeof saved.updatedAt === "string" ? Date.parse(saved.updatedAt) : NaN;
+	const createdAt = call.createdAt ? Date.parse(call.createdAt) : NaN;
+	return (
+		Number.isFinite(updatedAt) &&
+		Number.isFinite(createdAt) &&
+		updatedAt > createdAt
+	);
+};
+
 const assistantMatchesSaved = async (
 	client: VapiClient,
 	call: VoiceProviderCall,
@@ -36,6 +50,7 @@ const assistantMatchesSaved = async (
 	if (!isRecord(call.assistant)) {
 		return "invalid";
 	}
+	if (assistantUpdatedAfterCall(saved, call)) return "match";
 	return callAssistantMatchesSaved(call.assistant, saved) ? "match" : "invalid";
 };
 

@@ -38,8 +38,12 @@ where the feature stops.
   missing private/public Vapi credentials, a saved assistant that cannot be
   loaded or has no recognized behavior fields, or an inline assistant that does
   not match the saved assistant is rejected; unverifiable assistant state is
-  treated as unavailable, never as a match. The widget does not start a call
-  without a configured public key and assistant id.
+  treated as unavailable, never as a match. When the saved assistant was updated
+  after the call started, the current configuration cannot prove what the call
+  used, so behavior comparison is skipped; the call must still bind the ticket's
+  assistant id, ticket metadata, web-call type, and time window, and any
+  non-metadata client override is rejected before that point. The widget does
+  not start a call without a configured public key and assistant id.
 - After a transcript is snapshotted, chunk hashes are stored with the merge
   record. Retries resume from the stored snapshot instead of re-reading a
   changing provider transcript.

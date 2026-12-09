@@ -4,13 +4,13 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { internalMutation } from "../_generated/server";
 import { UNANSWERED_ERASE_BATCH } from "../lib/faqGaps";
+import { recomputeUnansweredAggregate } from "../lib/unansweredContributorStore";
+import { writeErasedContributorTombstone } from "../lib/unansweredContributorTombs";
 import {
 	matchesContributorTarget,
 	matchesLegacyTarget,
-	recomputeUnansweredAggregate,
 	type UnansweredContributor,
-	writeErasedContributorTombstone,
-} from "../lib/unansweredContributors";
+} from "../lib/unansweredContributorTypes";
 import { supportAgent } from "./ai/agents/supportAgent";
 import { completeErasureStage, touchErasureJob } from "./erasureJobs";
 
@@ -30,14 +30,14 @@ const eraseHandoffPage = async (ctx: MutationCtx, target: ExtrasTarget) => {
 			q.eq("conversationId", target.conversationId),
 		)
 		.take(HANDOFF_ERASE_BATCH);
-	for (const packet of byConversation) {
-		await ctx.db.delete(packet._id);
-	}
 	const byThread = await ctx.db
 		.query("handoffPackets")
 		.withIndex("by_thread_id", (q) => q.eq("threadId", target.threadId))
 		.take(HANDOFF_ERASE_BATCH);
-	for (const packet of byThread) {
+	const packets = new Map(
+		[...byConversation, ...byThread].map((packet) => [packet._id, packet]),
+	);
+	for (const packet of packets.values()) {
 		await ctx.db.delete(packet._id);
 	}
 	const remainingConversation = await ctx.db
