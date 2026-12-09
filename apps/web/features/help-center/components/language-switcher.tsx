@@ -52,13 +52,12 @@ export const LanguageSwitcher = ({
 		>
 			<SelectTrigger
 				aria-label={label}
-				className="h-9 w-[9.5rem] gap-2 rounded-xl border-border/60 bg-background/60"
-				size="sm"
+				className="min-h-10 w-[8.5rem] gap-2 rounded-lg px-3 sm:w-[9.5rem]"
 			>
-				<Globe className="h-4 w-4 shrink-0 text-muted-foreground" />
+				<Globe aria-hidden="true" className="size-4 shrink-0 text-ink-subtle" />
 				<SelectValue />
 			</SelectTrigger>
-			<SelectContent align="end" className="rounded-xl">
+			<SelectContent align="end" className="rounded-lg">
 				{getAllLanguages().map((language) => (
 					<SelectItem
 						key={language.code}

@@ -13,42 +13,56 @@ export const HelpCenterHub = ({
 	copy: HelpCenterCopy;
 }) => {
 	return (
-		<div className="space-y-14">
-			<section className="max-w-2xl space-y-4">
-				<p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+		<div className="space-y-12">
+			<section className="max-w-2xl space-y-3 text-start">
+				<p
+					className="text-xs font-medium uppercase tracking-[0.14em] text-ink-subtle"
+					lang="en"
+				>
 					Askly
 				</p>
-				<h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+				<h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
 					{copy.helpCenter}
 				</h1>
-				<p className="text-lg leading-relaxed text-muted-foreground">
-					{copy.tagline}
-				</p>
+				<p className="text-lg leading-relaxed text-ink-muted">{copy.tagline}</p>
 			</section>
 
-			<section className="max-w-2xl rounded-3xl border border-border/60 bg-muted/20 p-6 md:p-8">
+			<section className="max-w-2xl rounded-2xl border border-hairline bg-surface-1 p-6 sm:p-8">
 				<OrganizationLookup copy={copy} locale={locale} />
 			</section>
 
-			<section className="space-y-5">
+			<section className="space-y-4">
 				<div className="flex items-center gap-2">
-					<Languages className="h-5 w-5 text-muted-foreground" />
-					<h2 className="text-xl font-semibold">{copy.hubLanguages}</h2>
+					<Languages aria-hidden="true" className="size-5 text-ink-subtle" />
+					<h2 className="text-lg font-semibold tracking-tight">
+						{copy.hubLanguages}
+					</h2>
 				</div>
 				<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{getAllLanguages().map((language) => (
 						<Link
 							href={`/help/${language.code}`}
 							key={language.code}
-							className="group flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-background/60 px-4 py-3 transition-colors hover:border-primary/40 hover:bg-muted/40"
+							className="group flex min-h-12 items-center justify-between gap-3 rounded-xl border border-hairline bg-surface-1 px-4 py-3 transition-[color,background-color,border-color,transform] duration-150 hover:border-hairline-strong hover:bg-surface-2 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 						>
-							<span>
-								<span className="block font-medium">{language.nativeName}</span>
-								<span className="block text-xs text-muted-foreground">
+							<span className="min-w-0 text-start">
+								<span
+									className="block truncate font-medium"
+									lang={language.code}
+								>
+									{language.nativeName}
+								</span>
+								<span
+									className="block truncate text-xs text-ink-subtle"
+									lang="en"
+								>
 									{language.name}
 								</span>
 							</span>
-							<ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+							<ArrowUpRight
+								aria-hidden="true"
+								className="size-4 shrink-0 text-ink-subtle transition-[color,transform] duration-150 group-hover:-translate-y-0.5 group-hover:text-foreground rtl:-scale-x-100"
+							/>
 						</Link>
 					))}
 				</div>

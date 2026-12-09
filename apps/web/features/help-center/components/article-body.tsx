@@ -10,13 +10,13 @@ export const ArticleBody = ({
 	const paragraphs = toArticleParagraphs(content);
 
 	if (paragraphs.length === 0) {
-		return <p className="text-sm text-muted-foreground">{emptyLabel}</p>;
+		return <p className="text-sm text-ink-subtle">{emptyLabel}</p>;
 	}
 
 	return (
-		<div className="space-y-5 text-base leading-8 text-foreground/90" lang="">
+		<div className="space-y-5 text-[15px] leading-7 text-ink-muted" lang="">
 			{paragraphs.map((paragraph) => (
-				<p key={paragraph.id} className="whitespace-pre-wrap">
+				<p className="whitespace-pre-wrap text-pretty" key={paragraph.id}>
 					{paragraph.text}
 				</p>
 			))}

@@ -8,6 +8,9 @@ import { type FormEvent, useState } from "react";
 import type { HelpCenterCopy } from "../config/copy.types";
 import { isValidHelpCenterId } from "../config/paths";
 
+const HINT_ID = "help-center-organization-hint";
+const ERROR_ID = "help-center-organization-error";
+
 export const OrganizationLookup = ({
 	locale,
 	copy,
@@ -33,29 +36,38 @@ export const OrganizationLookup = ({
 	};
 
 	return (
-		<form className="space-y-3" onSubmit={handleSubmit}>
-			<Label htmlFor="help-center-organization-id">
-				{copy.organizationIdLabel}
-			</Label>
-			<div className="flex flex-col gap-3 sm:flex-row">
-				<Input
-					aria-invalid={error ? true : undefined}
-					autoComplete="off"
-					className="h-11 rounded-xl bg-background"
-					id="help-center-organization-id"
-					onChange={(event) => setOrganizationId(event.target.value)}
-					placeholder={copy.organizationIdPlaceholder}
-					spellCheck={false}
-					value={organizationId}
-				/>
-				<Button className="h-11 shrink-0 rounded-xl" type="submit">
-					<Search className="h-4 w-4" />
-					{copy.openHelpCenter}
-				</Button>
+		<form className="space-y-4" onSubmit={handleSubmit}>
+			<div className="space-y-2">
+				<Label htmlFor="help-center-organization-id">
+					{copy.organizationIdLabel}
+				</Label>
+				<div className="flex flex-col gap-3 sm:flex-row">
+					<Input
+						aria-describedby={error ? ERROR_ID : HINT_ID}
+						aria-invalid={error ? true : undefined}
+						autoComplete="off"
+						className="h-11 rounded-lg"
+						id="help-center-organization-id"
+						onChange={(event) => setOrganizationId(event.target.value)}
+						placeholder={copy.organizationIdPlaceholder}
+						spellCheck={false}
+						value={organizationId}
+					/>
+					<Button className="h-11 shrink-0 rounded-lg px-5" type="submit">
+						<Search aria-hidden="true" className="size-4" />
+						{copy.openHelpCenter}
+					</Button>
+				</div>
 			</div>
-			<p className="text-sm text-muted-foreground">{copy.organizationIdHint}</p>
+			<p className="text-sm leading-6 text-ink-subtle" id={HINT_ID}>
+				{copy.organizationIdHint}
+			</p>
 			{error ? (
-				<p className="text-sm text-destructive" role="alert">
+				<p
+					className="text-sm font-medium text-destructive"
+					id={ERROR_ID}
+					role="alert"
+				>
 					{error}
 				</p>
 			) : null}

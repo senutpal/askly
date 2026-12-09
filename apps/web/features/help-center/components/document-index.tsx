@@ -30,36 +30,39 @@ const DocumentRow = ({
 				organizationId,
 				entryId: document.id,
 			})}
-			className="group flex items-center justify-between gap-4 px-5 py-5 transition-colors hover:bg-muted/40 sm:px-6"
+			className="group flex min-h-16 items-center justify-between gap-4 px-5 py-5 transition-[color,background-color] duration-150 hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-surface-3 sm:px-6"
 		>
-			<div className="min-w-0 space-y-1.5">
+			<div className="min-w-0 space-y-1.5 text-start">
 				<h2
-					className="truncate text-lg font-semibold tracking-tight group-hover:text-primary"
+					className="truncate text-base font-semibold tracking-tight transition-colors duration-150 group-hover:text-link-accent"
 					lang=""
 				>
 					{document.title}
 				</h2>
-				<div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+				<div className="flex flex-wrap items-center gap-2 text-sm text-ink-subtle">
 					{document.category ? (
 						<Badge
-							variant="secondary"
 							className="rounded-md font-normal"
 							lang=""
+							variant="secondary"
 						>
 							{document.category}
 						</Badge>
 					) : null}
 					{document.revisedAt ? (
-						<span>
+						<span className="tabular-nums">
 							{copy.updatedLabel}{" "}
 							{formatHelpCenterDate(document.revisedAt, locale)}
 						</span>
 					) : null}
 				</div>
 			</div>
-			<span className="hidden shrink-0 items-center gap-1 text-sm font-medium text-muted-foreground group-hover:text-primary sm:flex">
+			<span className="hidden shrink-0 items-center gap-1.5 text-sm font-medium text-link-accent sm:flex">
 				{copy.readArticle}
-				<ArrowRight className="h-4 w-4" />
+				<ArrowRight
+					aria-hidden="true"
+					className="size-4 transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100"
+				/>
 			</span>
 		</Link>
 	</li>
@@ -68,13 +71,13 @@ const DocumentRow = ({
 const DocumentIndexSkeleton = ({ copy }: { copy: HelpCenterCopy }) => (
 	<div aria-busy="true" className="space-y-8">
 		<div className="space-y-3">
-			<div className="h-9 w-56 animate-pulse rounded-lg bg-muted" />
-			<div className="h-4 w-80 max-w-full animate-pulse rounded bg-muted" />
+			<div className="h-9 w-56 animate-pulse rounded-lg bg-surface-2" />
+			<div className="h-4 w-80 max-w-full animate-pulse rounded bg-surface-2" />
 		</div>
-		<div className="overflow-hidden rounded-3xl border border-border/60">
-			<div className="h-24 animate-pulse border-b border-border/60 bg-muted/40" />
-			<div className="h-24 animate-pulse border-b border-border/60 bg-muted/30" />
-			<div className="h-24 animate-pulse bg-muted/20" />
+		<div className="overflow-hidden rounded-2xl border border-hairline bg-surface-1">
+			<div className="h-24 animate-pulse border-b border-hairline bg-surface-2" />
+			<div className="h-24 animate-pulse border-b border-hairline bg-surface-2/70" />
+			<div className="h-24 animate-pulse bg-surface-2/40" />
 		</div>
 		<span className="sr-only">{copy.loading}</span>
 	</div>
@@ -105,7 +108,7 @@ export const DocumentIndex = ({
 				icon={SearchX}
 				title={copy.unavailableTitle}
 			>
-				<Button asChild variant="outline">
+				<Button asChild className="h-10" variant="outline">
 					<Link href={helpCenterPath({ locale })}>{copy.helpCenter}</Link>
 				</Button>
 			</HelpCenterMessage>
@@ -119,7 +122,7 @@ export const DocumentIndex = ({
 				icon={FileText}
 				title={copy.noArticlesTitle}
 			>
-				<Button asChild variant="outline">
+				<Button asChild className="h-10" variant="outline">
 					<Link href={helpCenterPath({ locale })}>{copy.helpCenter}</Link>
 				</Button>
 			</HelpCenterMessage>
@@ -128,17 +131,17 @@ export const DocumentIndex = ({
 
 	return (
 		<div className="space-y-8">
-			<header className="space-y-3">
-				<h1 className="text-3xl font-bold tracking-tight md:text-4xl">
+			<header className="space-y-3 text-start">
+				<h1 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">
 					{copy.articlesTitle}
 				</h1>
-				<p className="text-muted-foreground">{copy.articlesDescription}</p>
-				<p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+				<p className="max-w-2xl text-ink-muted">{copy.articlesDescription}</p>
+				<p className="text-xs font-medium uppercase tracking-[0.14em] text-ink-subtle tabular-nums">
 					{result.documents.length} {copy.articlesLabel}
 				</p>
 			</header>
 
-			<ol className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border/60 bg-background/60">
+			<ol className="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface-1">
 				{result.documents.map((document) => (
 					<DocumentRow
 						copy={copy}
@@ -151,9 +154,7 @@ export const DocumentIndex = ({
 			</ol>
 
 			{result.hasMore ? (
-				<p className="text-sm text-muted-foreground">
-					{copy.moreArticlesNotice}
-				</p>
+				<p className="text-sm text-ink-subtle">{copy.moreArticlesNotice}</p>
 			) : null}
 		</div>
 	);

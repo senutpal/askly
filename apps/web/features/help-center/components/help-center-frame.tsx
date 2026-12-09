@@ -6,6 +6,9 @@ import { ModeToggle } from "@/components/mode-toggle";
 import type { HelpCenterCopy } from "../config/copy.types";
 import { LanguageSwitcher } from "./language-switcher";
 
+const FOCUS_RING =
+	"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
+
 export const HelpCenterFrame = ({
 	locale,
 	copy,
@@ -15,30 +18,27 @@ export const HelpCenterFrame = ({
 	copy: HelpCenterCopy;
 	children: ReactNode;
 }) => (
-	<div className="flex min-h-screen flex-col bg-background text-foreground">
-		<header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
-			<div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
-				<div className="flex min-w-0 items-center gap-5">
-					<Link href="/" className="flex shrink-0 items-center gap-2">
-						<Image
-							alt="Askly"
-							height={25}
-							lang="en"
-							src="/logo.svg"
-							width={25}
-						/>
-						<span className="text-lg font-bold tracking-tight" lang="en">
+	<div className="flex min-h-dvh flex-col bg-canvas text-foreground">
+		<header className="sticky top-0 z-50 border-b border-hairline bg-canvas/90 backdrop-blur-md">
+			<div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-5 sm:px-6">
+				<div className="flex min-w-0 items-center gap-3 sm:gap-4">
+					<Link
+						className={`flex min-h-10 shrink-0 items-center gap-2 rounded-md ${FOCUS_RING}`}
+						href="/"
+					>
+						<Image alt="" height={25} src="/logo.svg" width={25} />
+						<span className="text-lg font-semibold tracking-tight" lang="en">
 							Askly
 						</span>
 					</Link>
-					<span className="hidden truncate text-sm font-medium text-muted-foreground sm:inline">
+					<span className="hidden truncate border-s border-hairline ps-4 text-sm text-ink-subtle sm:inline">
 						{copy.helpCenter}
 					</span>
 				</div>
 				<div className="flex items-center gap-2 sm:gap-3">
 					<Link
+						className={`hidden min-h-10 items-center text-sm font-medium text-ink-subtle transition-colors duration-150 hover:text-foreground sm:inline-flex ${FOCUS_RING}`}
 						href="/docs"
-						className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline"
 					>
 						{copy.documentation}
 					</Link>
@@ -48,16 +48,16 @@ export const HelpCenterFrame = ({
 			</div>
 		</header>
 
-		<main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 md:px-6 md:py-14">
+		<main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 sm:px-6 md:py-14">
 			{children}
 		</main>
 
-		<footer className="border-t border-border/60 bg-muted/20">
-			<div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-6">
-				<p>{copy.footerNote}</p>
+		<footer className="border-t border-hairline bg-surface-1">
+			<div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-5 py-8 text-sm text-ink-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6">
+				<p className="text-start">{copy.footerNote}</p>
 				<Link
+					className={`inline-flex min-h-10 items-center font-medium text-ink-subtle transition-colors duration-150 hover:text-foreground ${FOCUS_RING}`}
 					href="/docs"
-					className="font-medium transition-colors hover:text-foreground"
 				>
 					{copy.documentation}
 				</Link>

@@ -21,13 +21,18 @@ export const HelpCenterMessage = ({
 	children?: ReactNode;
 }) => {
 	return (
-		<Empty className="rounded-3xl border border-border/60 bg-muted/20">
+		<Empty className="rounded-2xl border border-solid border-hairline bg-surface-1">
 			<EmptyHeader>
-				<EmptyMedia variant="icon">
-					<Icon />
+				<EmptyMedia
+					className="border border-hairline bg-surface-2 text-ink-muted"
+					variant="icon"
+				>
+					<Icon aria-hidden="true" />
 				</EmptyMedia>
-				<EmptyTitle>{title}</EmptyTitle>
-				<EmptyDescription>{description}</EmptyDescription>
+				<EmptyTitle className="text-foreground">{title}</EmptyTitle>
+				<EmptyDescription className="text-ink-muted">
+					{description}
+				</EmptyDescription>
 			</EmptyHeader>
 			{children ? <EmptyContent>{children}</EmptyContent> : null}
 		</Empty>
