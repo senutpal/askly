@@ -42,10 +42,11 @@ export const CrawlInputStep = ({
 	onSubmit,
 }: CrawlInputStepProps) => {
 	return (
-		<div className="space-y-4">
+		<div className="space-y-5">
 			<div className="space-y-2">
 				<Label htmlFor="url">Website URL</Label>
 				<Input
+					className="h-10"
 					id="url"
 					placeholder="https://example.com"
 					type="url"
@@ -57,16 +58,16 @@ export const CrawlInputStep = ({
 						}
 					}}
 				/>
-				<div className="rounded-xl border border-border/60 bg-muted/30 p-3 text-xs text-muted-foreground">
+				<p className="rounded-lg border border-hairline bg-surface-2 px-3 py-2.5 text-xs leading-relaxed text-ink-subtle">
 					The crawler extracts static HTML. Client-rendered single-page apps
-					(React/Vue/Angular without SSR) may yield minimal content.
-				</div>
+					(React, Vue, Angular without SSR) may yield minimal content.
+				</p>
 			</div>
 
 			<div className="space-y-2">
-				<Label htmlFor="maxDepth">Crawl Depth</Label>
+				<Label htmlFor="maxDepth">Crawl depth</Label>
 				<Select value={maxDepth} onValueChange={onMaxDepthChange}>
-					<SelectTrigger id="maxDepth">
+					<SelectTrigger className="h-10" id="maxDepth">
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
@@ -76,15 +77,15 @@ export const CrawlInputStep = ({
 						<SelectItem value="3">3 levels deep</SelectItem>
 					</SelectContent>
 				</Select>
-				<p className="text-muted-foreground text-xs">
-					How many levels of links to follow from the starting page
+				<p className="text-xs text-ink-subtle">
+					How many levels of links to follow from the starting page.
 				</p>
 			</div>
 
-			<div className="space-y-3">
-				<Label>Resources to Extract</Label>
-				<div className="flex flex-col gap-3">
-					<div className="flex items-center gap-2">
+			<div className="space-y-2">
+				<Label>Resources to extract</Label>
+				<div className="divide-y divide-hairline rounded-lg border border-hairline bg-surface-1">
+					<div className="flex items-center gap-3 px-3 py-2.5">
 						<Checkbox
 							id="includeText"
 							checked={includeText}
@@ -94,12 +95,12 @@ export const CrawlInputStep = ({
 						/>
 						<label
 							htmlFor="includeText"
-							className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+							className="flex-1 cursor-pointer text-sm text-foreground"
 						>
-							Page Content (Text)
+							Page content (text)
 						</label>
 					</div>
-					<div className="flex items-center gap-2">
+					<div className="flex items-center gap-3 px-3 py-2.5">
 						<Checkbox
 							id="includeImages"
 							checked={includeImages}
@@ -109,12 +110,12 @@ export const CrawlInputStep = ({
 						/>
 						<label
 							htmlFor="includeImages"
-							className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+							className="flex-1 cursor-pointer text-sm text-foreground"
 						>
 							Images
 						</label>
 					</div>
-					<div className="flex items-center gap-2">
+					<div className="flex items-center gap-3 px-3 py-2.5">
 						<Checkbox
 							id="includePdfs"
 							checked={includePdfs}
@@ -124,18 +125,18 @@ export const CrawlInputStep = ({
 						/>
 						<label
 							htmlFor="includePdfs"
-							className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+							className="flex-1 cursor-pointer text-sm text-foreground"
 						>
-							PDF Documents
+							PDF documents
 						</label>
 					</div>
 				</div>
 			</div>
 
 			{crawlError && (
-				<div className="rounded-lg border border-destructive bg-destructive/10 p-3 flex items-start gap-2">
-					<AlertCircleIcon className="size-5 text-destructive mt-0.5 flex-shrink-0" />
-					<p className="text-destructive text-sm">{crawlError}</p>
+				<div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-destructive">
+					<AlertCircleIcon className="mt-0.5 size-4 shrink-0" />
+					<p className="text-sm">{crawlError}</p>
 				</div>
 			)}
 		</div>

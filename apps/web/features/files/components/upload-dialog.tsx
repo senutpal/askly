@@ -96,25 +96,26 @@ export const UploadDialog = ({
 
 	return (
 		<Dialog onOpenChange={onOpenChange} open={open}>
-			<DialogContent className="border-border/50 bg-background/80 dark:bg-zinc-800 backdrop-blur-xl sm:max-w-lg sm:rounded-3xl">
+			<DialogContent className="sm:max-w-lg">
 				<DialogHeader>
-					<DialogTitle className="flex items-center gap-2 text-2xl">
-						<CloudUpload className="h-6 w-6 text-primary" />
-						Upload Files
+					<DialogTitle className="flex items-center gap-2 text-lg">
+						<span className="flex size-8 items-center justify-center rounded-md border border-hairline bg-surface-2 text-ink-muted">
+							<CloudUpload className="size-4" />
+						</span>
+						Upload files
 					</DialogTitle>
 					<DialogDescription>
-						Upload documents to your knowledge base for AI-Powered search and
-						retrieval
+						Add documents to your knowledge base for search and retrieval.
 					</DialogDescription>
 				</DialogHeader>
-				<div className="space-y-6 py-4">
+				<div className="space-y-5 py-2">
 					<div className="space-y-2">
-						<Label htmlFor="category" className="flex items-center gap-2">
-							<Tag className="h-4 w-4 text-muted-foreground" />
+						<Label className="flex items-center gap-2" htmlFor="category">
+							<Tag className="size-4 text-ink-subtle" />
 							Category
 						</Label>
 						<Input
-							className="h-12 rounded-xl bg-muted/50"
+							className="h-10"
 							id="category"
 							onChange={(e) =>
 								setUploadForm((prev) => ({
@@ -128,13 +129,15 @@ export const UploadDialog = ({
 						/>
 					</div>
 					<div className="space-y-2">
-						<Label htmlFor="filename" className="flex items-center gap-2">
-							<FileText className="h-4 w-4 text-muted-foreground" />
-							Filename{" "}
-							<span className="text-xs text-muted-foreground">(optional)</span>
+						<Label className="flex items-center gap-2" htmlFor="filename">
+							<FileText className="size-4 text-ink-subtle" />
+							Filename
+							<span className="text-xs font-normal text-ink-subtle">
+								Optional
+							</span>
 						</Label>
 						<Input
-							className="h-12 rounded-xl bg-muted/50"
+							className="h-10"
 							id="filename"
 							onChange={(e) =>
 								setUploadForm((prev) => ({
@@ -147,11 +150,11 @@ export const UploadDialog = ({
 							value={uploadForm.filename}
 						/>
 					</div>
-					<div className="flex items-center justify-between gap-4 rounded-2xl bg-muted/30 p-4">
+					<div className="flex items-center justify-between gap-4 rounded-lg border border-hairline bg-surface-2 p-4">
 						<div className="space-y-1">
 							<Label htmlFor="is-public">Publicly searchable</Label>
-							<p className="text-xs text-muted-foreground">
-								Allow the public widget to search this document
+							<p className="text-xs text-ink-subtle">
+								Allow the public widget to search this document.
 							</p>
 						</div>
 						<Switch
@@ -162,7 +165,7 @@ export const UploadDialog = ({
 							}
 						/>
 					</div>
-					<div className="overflow-hidden rounded-2xl border border-dashed border-border/50 bg-muted/30">
+					<div className="overflow-hidden rounded-lg border border-dashed border-hairline-strong bg-surface-1">
 						<Dropzone
 							accept={{
 								"application/pdf": [".pdf"],
@@ -175,11 +178,11 @@ export const UploadDialog = ({
 								"image/webp": [".webp"],
 								"image/gif": [".gif"],
 							}}
+							className="border-0 bg-transparent hover:bg-surface-2"
 							disabled={isUploading}
 							maxFiles={1}
 							onDrop={handleFileDrop}
 							src={uploadedFiles}
-							className="transition-colors hover:bg-muted/50"
 						>
 							<DropzoneEmptyState />
 							<DropzoneContent />
@@ -187,25 +190,27 @@ export const UploadDialog = ({
 					</div>
 				</div>
 				{uploadError && (
-					<p className="text-right text-sm text-destructive">{uploadError}</p>
+					<p className="text-right text-sm text-destructive" role="alert">
+						{uploadError}
+					</p>
 				)}
 				<DialogFooter className="gap-2">
 					<Button
+						className="h-10"
 						disabled={isUploading}
 						onClick={handleCancel}
 						variant="outline"
-						className="h-11 rounded-xl"
 					>
 						Cancel
 					</Button>
 					<Button
-						onClick={handleUpload}
+						className="h-10"
 						disabled={
 							uploadedFiles.length === 0 || isUploading || !uploadForm.category
 						}
-						className="h-11 rounded-xl shadow-lg shadow-primary/20"
+						onClick={handleUpload}
 					>
-						{isUploading ? "Uploading..." : "Upload File"}
+						{isUploading ? "Uploading" : "Upload file"}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

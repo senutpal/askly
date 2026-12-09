@@ -52,32 +52,33 @@ export const DeleteFileDialog = ({
 
 	return (
 		<Dialog onOpenChange={onOpenChange} open={open}>
-			<DialogContent className="border-border/50 bg-background/80 dark:bg-zinc-800 backdrop-blur-xl sm:max-w-md sm:rounded-3xl">
+			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
-					<div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-						<Trash2 className="h-6 w-6" />
+					<div className="mb-2 flex size-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+						<Trash2 className="size-5" />
 					</div>
-					<DialogTitle className="text-2xl">Delete File</DialogTitle>
-					<DialogDescription className="text-base">
-						Are you sure you want to delete this file? This action cannot be
-						undone.
+					<DialogTitle className="text-lg">Delete file</DialogTitle>
+					<DialogDescription>
+						This permanently removes the file and its indexed content.
 					</DialogDescription>
 				</DialogHeader>
 				{file && (
-					<div className="py-4">
-						<div className="flex items-center gap-4 rounded-xl border border-border/50 bg-muted/30 p-4">
-							<div className="flex h-10 w-10 items-center justify-center rounded-lg bg-background shadow-sm">
-								<FileIcon className="h-5 w-5 text-muted-foreground" />
+					<div className="space-y-3 py-2">
+						<div className="flex items-center gap-3 rounded-lg border border-hairline bg-surface-2 p-3">
+							<div className="flex size-9 items-center justify-center rounded-md border border-hairline bg-surface-1 text-ink-subtle">
+								<FileIcon className="size-4" />
 							</div>
-							<div className="flex-1 overflow-hidden">
-								<p className="truncate font-medium">{file.name}</p>
-								<p className="text-xs text-muted-foreground">
-									{file.type.toUpperCase()} • {file.size}
+							<div className="min-w-0 flex-1">
+								<p className="truncate text-sm font-medium text-foreground">
+									{file.name}
+								</p>
+								<p className="font-mono text-xs tabular-nums text-ink-subtle">
+									{file.type.toUpperCase()} · {file.size}
 								</p>
 							</div>
 						</div>
-						<div className="mt-4 flex items-start gap-3 rounded-xl bg-destructive/5 p-3 text-destructive">
-							<AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+						<div className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-destructive">
+							<AlertTriangle className="mt-0.5 size-4 shrink-0" />
 							<p className="text-sm font-medium">
 								This file will be permanently removed from your knowledge base.
 							</p>
@@ -87,20 +88,20 @@ export const DeleteFileDialog = ({
 
 				<DialogFooter className="gap-2">
 					<Button
+						className="h-10"
 						disabled={isDeleting}
 						onClick={() => onOpenChange(false)}
 						variant="outline"
-						className="h-11 rounded-xl"
 					>
 						Cancel
 					</Button>
 					<Button
+						className="h-10"
 						disabled={isDeleting || !file}
 						onClick={handleDelete}
 						variant="destructive"
-						className="h-11 rounded-xl shadow-lg shadow-destructive/20"
 					>
-						{isDeleting ? "Deleting..." : "Delete File"}
+						{isDeleting ? "Deleting" : "Delete file"}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

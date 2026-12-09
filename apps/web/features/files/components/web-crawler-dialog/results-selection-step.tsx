@@ -88,23 +88,23 @@ export const ResultsSelectionStep = ({
 		<div className="space-y-4">
 			<div className="flex items-center gap-2">
 				<div className="relative flex-1">
-					<SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+					<SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-subtle" />
 					<Input
-						placeholder="Search resources..."
+						className="h-10 pl-9"
+						placeholder="Search resources"
 						value={searchQuery}
 						onChange={(e) => setSearchQuery(e.target.value)}
-						className="pl-9"
 					/>
 				</div>
 				<Select
 					value={typeFilter}
 					onValueChange={(value) => setTypeFilter(value as ResourceType)}
 				>
-					<SelectTrigger className="w-[140px]">
+					<SelectTrigger className="h-10 w-[140px]">
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
-						<SelectItem value="all">All Types</SelectItem>
+						<SelectItem value="all">All types</SelectItem>
 						<SelectItem value="text">Text ({typeCounts.text})</SelectItem>
 						<SelectItem value="image">Images ({typeCounts.image})</SelectItem>
 						<SelectItem value="pdf">PDFs ({typeCounts.pdf})</SelectItem>
@@ -112,30 +112,30 @@ export const ResultsSelectionStep = ({
 				</Select>
 			</div>
 
-			<div className="flex items-center justify-between border-b pb-3">
-				<p className="text-sm font-medium">
+			<div className="flex items-center justify-between border-b border-hairline pb-3">
+				<p className="text-sm font-medium tabular-nums text-foreground">
 					Found {totalCount ?? results.length} resource
 					{(totalCount ?? results.length) !== 1 && "s"}
 					{searchQuery && ` (${filteredResults.length} matching)`}
 				</p>
 				<Button
-					variant="ghost"
-					size="sm"
-					onClick={() => onToggleSelectAll(filteredResults)}
 					disabled={filteredResults.length === 0}
+					onClick={() => onToggleSelectAll(filteredResults)}
+					size="sm"
+					variant="ghost"
 				>
 					{filteredResults.every((r) => selectedResourceIds.has(r._id))
-						? "Deselect All"
-						: "Select All"}
+						? "Deselect all"
+						: "Select all"}
 				</Button>
 			</div>
 
-			<ScrollArea className="max-w-[720px] rounded-lg border max-h-64 overflow-y-auto">
-				<div className="space-y-2 p-4">
+			<ScrollArea className="max-h-64 max-w-[720px] overflow-y-auto rounded-lg border border-hairline bg-surface-1">
+				<div className="space-y-2 p-3">
 					{filteredResults.length === 0 ? (
-						<div className="text-center py-8 text-muted-foreground">
+						<div className="py-8 text-center text-sm text-ink-subtle">
 							{isLoading
-								? "Loading resources..."
+								? "Loading resources"
 								: searchQuery
 									? "No matching resources found"
 									: "No resources found"}
@@ -161,36 +161,36 @@ export const ResultsSelectionStep = ({
 						onClick={onLoadMore}
 						disabled={isLoading}
 					>
-						{isLoading ? "Loading..." : "Load more resources"}
+						{isLoading ? "Loading" : "Load more resources"}
 					</Button>
 				</div>
 			)}
 
-			<p className="text-muted-foreground text-xs">
+			<p className="text-xs tabular-nums text-ink-subtle">
 				{selectedResourceIds.size} of {filteredResults.length} loaded selected
 			</p>
 
 			{importLimit !== undefined && selectedResourceIds.size > importLimit && (
-				<p className="text-destructive text-xs">
+				<p className="text-xs text-destructive">
 					Select at most {importLimit} resources per import.
 				</p>
 			)}
 
-			<div className="flex items-center gap-2 pt-2 border-t">
-				<span className="text-sm text-muted-foreground">Quick select:</span>
+			<div className="flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
+				<span className="text-xs text-ink-subtle">Quick select</span>
 				<Button
 					variant="outline"
 					size="sm"
 					onClick={() => onSelectByType("text")}
 				>
-					All Text
+					All text
 				</Button>
 				<Button
 					variant="outline"
 					size="sm"
 					onClick={() => onSelectByType("image")}
 				>
-					All Images
+					All images
 				</Button>
 				<Button
 					variant="outline"

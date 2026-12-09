@@ -12,7 +12,6 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 	InfiniteScrollTrigger,
-	Separator,
 	Table,
 	TableBody,
 	TableCell,
@@ -30,6 +29,8 @@ import { DeleteFileDialog } from "../delete-file-dialog";
 import { FileRow } from "../file-row";
 import { UploadDialog } from "../upload-dialog";
 import { WebCrawlerDialog } from "../web-crawler-dialog";
+
+const headClass = "h-10 px-6 text-xs font-medium text-ink-subtle";
 
 export const FilesView = () => {
 	const { orgId } = useAuth();
@@ -70,9 +71,56 @@ export const FilesView = () => {
 		setSelectedFile(null);
 	};
 
+	const renderRows = () => {
+		if (isLoadingFirstPage) {
+			return (
+				<TableRow className="hover:bg-transparent">
+					<TableCell className="h-32 text-center" colSpan={5}>
+						<output className="flex items-center justify-center gap-2 text-sm text-ink-subtle">
+							<div className="size-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+							Loading files
+						</output>
+					</TableCell>
+				</TableRow>
+			);
+		}
+
+		if (files.results.length === 0) {
+			return (
+				<TableRow className="hover:bg-transparent">
+					<TableCell className="h-64 text-center" colSpan={5}>
+						<Empty className="border-0">
+							<EmptyHeader>
+								<EmptyMedia
+									className="border border-hairline bg-surface-2 text-ink-muted"
+									variant="icon"
+								>
+									<FileText />
+								</EmptyMedia>
+								<EmptyTitle>No documents yet</EmptyTitle>
+								<EmptyDescription>
+									Upload a file or crawl a website to build your knowledge base.
+								</EmptyDescription>
+							</EmptyHeader>
+							<EmptyContent>
+								<Button onClick={() => setUploadDialogOpen(true)}>
+									Add your first document
+								</Button>
+							</EmptyContent>
+						</Empty>
+					</TableCell>
+				</TableRow>
+			);
+		}
+
+		return files.results.map((file) => (
+			<FileRow file={file} key={file.id} onDelete={handleDeleteClick} />
+		));
+	};
+
 	return (
-		<div className="h-full w-full bg-background dark:bg-neutral-900">
-			<div className="max-w-6xl mx-auto">
+		<div className="h-full w-full bg-canvas text-foreground">
+			<div className="mx-auto max-w-6xl">
 				<DeleteFileDialog
 					onOpenChange={setDeleteDialogOpen}
 					open={deleteDialogOpen}
@@ -88,143 +136,65 @@ export const FilesView = () => {
 					open={crawlerDialogOpen}
 				/>
 				<div className="min-h-screen p-6 md:p-12">
-					<div className="space-y-12">
-						<div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-							<div className="space-y-4">
-								<h1 className="text-4xl font-bold tracking-tight md:text-6xl">
-									Manage your <br />
-									<span className="bg-gradient-to-r from-primary to-primary/50 bg-clip-text text-transparent">
-										documents
-									</span>
+					<div className="space-y-8">
+						<div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+							<div className="space-y-1">
+								<h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+									Knowledge base
 								</h1>
-								<p className="max-w-md text-lg text-muted-foreground">
-									Upload and organize files to train your AI assistant
-									effectively.
+								<p className="max-w-xl text-sm text-ink-subtle">
+									Upload, crawl, and organize the documents your assistant
+									searches.
 								</p>
 							</div>
 
-							<div className="flex flex-wrap items-center gap-3">
-								<Button
-									asChild
-									variant="outline"
-									size="lg"
-									className="h-12 rounded-xl border-border/50 bg-background/50 hover:bg-background"
-								>
+							<div className="flex flex-wrap items-center gap-2">
+								<Button asChild size="lg" variant="outline">
 									<Link href={helpCenterHref}>
-										<BookOpenIcon className="mr-2 h-4 w-4" />
-										View public help center
+										<BookOpenIcon />
+										Help center
 									</Link>
 								</Button>
 								<Button
-									variant="outline"
-									size="lg"
-									className="h-12 rounded-xl border-border/50 bg-background/50 hover:bg-background"
 									onClick={() => setCrawlerDialogOpen(true)}
-								>
-									<GlobeIcon className="mr-2 h-4 w-4" />
-									Crawl Website
-								</Button>
-								<Button
-									asChild
-									variant="outline"
 									size="lg"
-									className="h-12 rounded-xl border-border/50 bg-background/50 hover:bg-background"
+									variant="outline"
 								>
+									<GlobeIcon />
+									Crawl website
+								</Button>
+								<Button asChild size="lg" variant="outline">
 									<Link href="/circular-assistant">
-										<FileText className="mr-2 h-4 w-4" />
-										Circular Assistant
+										<FileText />
+										Circular assistant
 									</Link>
 								</Button>
-								<Button
-									size="lg"
-									className="h-12 rounded-xl shadow-lg shadow-primary/20"
-									onClick={() => setUploadDialogOpen(true)}
-								>
-									<PlusIcon className="mr-2 h-4 w-4" />
-									Add New File
+								<Button onClick={() => setUploadDialogOpen(true)} size="lg">
+									<PlusIcon />
+									Upload file
 								</Button>
 							</div>
 						</div>
 
-						<Separator className="bg-border/50" />
-
-						<div className="overflow-hidden rounded-3xl border border-white/10 bg-white/5 dark:bg-black/20">
-							<div className="bg-background/50">
-								<Table>
-									<TableHeader>
-										<TableRow className="hover:bg-transparent border-border/50">
-											<TableHead className="px-6 py-4 font-medium">
-												Name
-											</TableHead>
-											<TableHead className="px-6 py-4 font-medium">
-												Type
-											</TableHead>
-											<TableHead className="px-6 py-4 font-medium">
-												Size
-											</TableHead>
-											<TableHead className="px-6 py-4 font-medium">
-												Status
-											</TableHead>
-											<TableHead className="px-6 py-4 font-medium text-right">
-												Actions
-											</TableHead>
-										</TableRow>
-									</TableHeader>
-									<TableBody>
-										{(() => {
-											if (isLoadingFirstPage) {
-												return (
-													<TableRow>
-														<TableCell className="h-32 text-center" colSpan={5}>
-															<div className="flex items-center justify-center gap-2 text-muted-foreground">
-																<div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-																Loading Files...
-															</div>
-														</TableCell>
-													</TableRow>
-												);
-											}
-											if (files.results.length === 0) {
-												return (
-													<TableRow>
-														<TableCell className="h-64 text-center" colSpan={5}>
-															<Empty className="border-0">
-																<EmptyHeader>
-																	<EmptyMedia variant="icon">
-																		<FileText />
-																	</EmptyMedia>
-																	<EmptyTitle>No documents yet</EmptyTitle>
-																	<EmptyDescription>
-																		Upload a file or crawl a website to build
-																		your knowledge base.
-																	</EmptyDescription>
-																</EmptyHeader>
-																<EmptyContent>
-																	<Button
-																		onClick={() => setUploadDialogOpen(true)}
-																	>
-																		Add your first document
-																	</Button>
-																</EmptyContent>
-															</Empty>
-														</TableCell>
-													</TableRow>
-												);
-											}
-
-											return files.results.map((file) => (
-												<FileRow
-													file={file}
-													key={file.id}
-													onDelete={handleDeleteClick}
-												/>
-											));
-										})()}
-									</TableBody>
-								</Table>
-							</div>
+						<div className="overflow-hidden rounded-lg border border-hairline bg-surface-1">
+							<Table>
+								<TableHeader className="bg-surface-2">
+									<TableRow className="border-hairline hover:bg-transparent">
+										<TableHead className={headClass}>Name</TableHead>
+										<TableHead className={`${headClass} w-28`}>Type</TableHead>
+										<TableHead className={`${headClass} w-28`}>Size</TableHead>
+										<TableHead className={`${headClass} w-36`}>
+											Status
+										</TableHead>
+										<TableHead className={`${headClass} w-20 text-right`}>
+											Actions
+										</TableHead>
+									</TableRow>
+								</TableHeader>
+								<TableBody>{renderRows()}</TableBody>
+							</Table>
 							{!isLoadingFirstPage && files.results.length > 0 && (
-								<div className="border-t border-border/50 bg-background/30 p-4">
+								<div className="border-t border-hairline bg-surface-1 p-4">
 									<InfiniteScrollTrigger
 										canLoadMore={canLoadMore}
 										isLoadingMore={isLoadingMore}

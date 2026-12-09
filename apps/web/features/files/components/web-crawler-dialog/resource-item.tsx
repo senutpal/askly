@@ -59,8 +59,10 @@ export const ResourceItem = ({
 			aria-pressed={isSelected}
 			tabIndex={0}
 			className={cn(
-				"flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition-colors",
-				isSelected ? "bg-muted/50 border-primary" : "hover:bg-muted/30",
+				"flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
+				isSelected
+					? "border-primary bg-primary/5"
+					: "border-hairline bg-surface-1 hover:bg-surface-2",
 			)}
 			onClick={onToggle}
 			onKeyDown={(e) => {
@@ -76,13 +78,17 @@ export const ResourceItem = ({
 				onClick={(e) => e.stopPropagation()}
 				className="mt-1"
 			/>
-			<div className="flex-1 min-w-0">
-				<div className="flex items-start gap-2 mb-1">
-					{getResourceIcon(resource.type)}
-					<div className="flex-1 min-w-0">
-						<p className="font-medium text-sm truncate">{resource.title}</p>
+			<div className="min-w-0 flex-1">
+				<div className="mb-1 flex items-start gap-2">
+					<span className="mt-0.5 text-ink-subtle">
+						{getResourceIcon(resource.type)}
+					</span>
+					<div className="min-w-0 flex-1">
+						<p className="truncate text-sm font-medium text-foreground">
+							{resource.title}
+						</p>
 						{resource.description && (
-							<p className="text-muted-foreground text-xs line-clamp-1 mt-0.5">
+							<p className="mt-0.5 line-clamp-1 text-xs text-ink-subtle">
 								{resource.description}
 							</p>
 						)}
@@ -91,18 +97,18 @@ export const ResourceItem = ({
 						{resource.type}
 					</Badge>
 				</div>
-				<p className="text-muted-foreground text-xs truncate">{resource.url}</p>
+				<p className="truncate font-mono text-xs text-ink-subtle">
+					{resource.url}
+				</p>
 				{resource.size && (
-					<p className="text-muted-foreground text-xs mt-1">
+					<p className="mt-1 text-xs tabular-nums text-ink-subtle">
 						Size: {formatFileSize(resource.size)}
 					</p>
 				)}
 				{resource.addedToKnowledgeBase && (
-					<div className="flex items-center gap-1 mt-2">
-						<CheckCircleIcon className="size-3 text-green-600" />
-						<span className="text-xs text-green-600">
-							Already in knowledge base
-						</span>
+					<div className="mt-2 flex items-center gap-1 text-success">
+						<CheckCircleIcon className="size-3" />
+						<span className="text-xs">Already in knowledge base</span>
 					</div>
 				)}
 			</div>

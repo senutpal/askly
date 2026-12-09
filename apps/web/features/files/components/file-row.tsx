@@ -14,6 +14,9 @@ import {
 import { FileIcon, MoreHorizontalIcon, TrashIcon } from "lucide-react";
 import { formatRevisionDate } from "@/lib/format-revision-date";
 
+const statusBadgeClass =
+	"rounded-md border font-mono text-[11px] font-normal uppercase";
+
 export const FileRow = ({
 	file,
 	onDelete,
@@ -21,16 +24,18 @@ export const FileRow = ({
 	file: PublicFile;
 	onDelete: (file: PublicFile) => void;
 }) => (
-	<TableRow className="group border-border/50 transition-colors hover:bg-muted/50">
-		<TableCell className="px-6 py-4 font-semibold">
-			<div className="flex items-center gap-4">
-				<div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-					<FileIcon className="h-5 w-5" />
+	<TableRow className="group border-hairline transition-colors hover:bg-surface-2">
+		<TableCell className="px-6 py-4">
+			<div className="flex items-center gap-3">
+				<div className="flex size-9 items-center justify-center rounded-md border border-hairline bg-surface-2 text-ink-muted transition-colors group-hover:border-hairline-strong group-hover:text-foreground">
+					<FileIcon className="size-4" />
 				</div>
 				<div className="min-w-0">
-					<p className="truncate text-base">{file.name}</p>
+					<p className="truncate text-sm font-medium text-foreground">
+						{file.name}
+					</p>
 					{file.revisedAt ? (
-						<p className="text-xs text-muted-foreground">
+						<p className="text-xs tabular-nums text-ink-subtle">
 							Revised {formatRevisionDate(file.revisedAt)}
 						</p>
 					) : null}
@@ -39,37 +44,37 @@ export const FileRow = ({
 		</TableCell>
 		<TableCell className="px-6 py-4">
 			<Badge
-				className="rounded-md bg-muted px-2 py-1 font-mono text-xs font-normal text-muted-foreground hover:bg-muted"
+				className="rounded-md font-mono text-[11px] font-normal"
 				variant="secondary"
 			>
 				{file.type.toUpperCase()}
 			</Badge>
 		</TableCell>
-		<TableCell className="px-6 py-4 text-muted-foreground font-mono text-sm">
+		<TableCell className="px-6 py-4 font-mono text-xs tabular-nums text-ink-subtle">
 			{file.size}
 		</TableCell>
 		<TableCell className="px-6 py-4">
 			{file.status === "processing" ? (
 				<Badge
-					className="rounded-md border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono text-xs font-normal"
+					className={`${statusBadgeClass} border-hairline bg-surface-2 text-warning`}
 					variant="outline"
 				>
-					<span className="mr-1.5 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />
-					PROCESSING
+					<span className="mr-1 inline-block size-1.5 animate-pulse rounded-full bg-warning" />
+					Processing
 				</Badge>
 			) : file.status === "error" ? (
 				<Badge
-					className="rounded-md border-destructive/20 bg-destructive/10 text-destructive font-mono text-xs font-normal"
+					className={`${statusBadgeClass} border-destructive/20 bg-destructive/10 text-destructive`}
 					variant="outline"
 				>
-					ERROR
+					Error
 				</Badge>
 			) : (
 				<Badge
-					className="rounded-md border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-normal"
+					className={`${statusBadgeClass} border-hairline bg-surface-2 text-success`}
 					variant="outline"
 				>
-					READY
+					Ready
 				</Badge>
 			)}
 		</TableCell>
@@ -77,19 +82,20 @@ export const FileRow = ({
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<Button
-						className="h-8 w-8 p-0 opacity-0 transition-opacity group-hover:opacity-100 data-[state=open]:opacity-100"
-						size="sm"
+						aria-label={`Actions for ${file.name}`}
+						className="opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
+						size="icon-sm"
 						variant="ghost"
 					>
-						<MoreHorizontalIcon className="h-4 w-4" />
+						<MoreHorizontalIcon />
 					</Button>
 				</DropdownMenuTrigger>
-				<DropdownMenuContent align="end" className="w-40 rounded-xl">
+				<DropdownMenuContent align="end" className="w-40">
 					<DropdownMenuItem
 						className="text-destructive focus:text-destructive"
 						onClick={() => onDelete(file)}
 					>
-						<TrashIcon className="mr-2 h-4 w-4" />
+						<TrashIcon />
 						Delete
 					</DropdownMenuItem>
 				</DropdownMenuContent>
