@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { api } from "@workspace/backend/api";
 import type { Doc, Id } from "@workspace/backend/types";
+import { PUBLIC_APP_ORIGIN } from "@workspace/shared/config/urls";
 import {
 	Button,
 	Form,
@@ -184,8 +185,25 @@ export default function WidgetAuthScreen() {
 
 						<p className="text-xs leading-relaxed text-gray-500">
 							By continuing, you agree that we store your name, email and basic
-							browser details to answer your questions. You can export or delete
-							your data from the chat menu.
+							browser details to answer your questions. See our{" "}
+							<a
+								className="underline underline-offset-2"
+								href={`${PUBLIC_APP_ORIGIN}/privacy`}
+								rel="noreferrer"
+								target="_blank"
+							>
+								privacy notice
+							</a>{" "}
+							and{" "}
+							<a
+								className="underline underline-offset-2"
+								href={`${PUBLIC_APP_ORIGIN}/terms`}
+								rel="noreferrer"
+								target="_blank"
+							>
+								terms
+							</a>
+							. You can export or delete your data from the chat menu.
 						</p>
 
 						<Button

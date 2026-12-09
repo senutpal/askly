@@ -808,6 +808,7 @@ a:hover > .arrow {
 
 .footerRow nav {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 20px;
 	margin-left: auto;
 }
