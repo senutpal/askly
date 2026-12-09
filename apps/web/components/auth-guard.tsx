@@ -37,13 +37,9 @@ const UnauthenticatedFallback = () => {
 export const AuthGuard = ({ children }: { children: React.ReactNode }) => {
 	return (
 		<>
-			<AuthLoading>
-				<AuthLayout>{children}</AuthLayout>
-			</AuthLoading>
+			<AuthLoading>{children}</AuthLoading>
 
-			<Authenticated>
-				<AuthLayout>{children}</AuthLayout>
-			</Authenticated>
+			<Authenticated>{children}</Authenticated>
 
 			<Unauthenticated>
 				<UnauthenticatedFallback />
