@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -12,6 +13,10 @@ export function GET() {
 		clerkSecretKey: isConfigured("CLERK_SECRET_KEY"),
 	};
 	const ready = Object.values(config).every(Boolean);
+
+	if (!ready) {
+		logger.warn("health check degraded", config);
+	}
 
 	return NextResponse.json(
 		{
