@@ -11,14 +11,26 @@ export const ConversationsLayout = ({
 	children: React.ReactNode;
 }) => {
 	return (
-		<ResizablePanelGroup className="h-full flex-1" direction="horizontal">
-			<ResizablePanel defaultSize={30} minSize={20} maxSize={40}>
+		<ResizablePanelGroup
+			className="h-full flex-1 bg-canvas"
+			direction="horizontal"
+		>
+			<ResizablePanel
+				className="min-w-0"
+				defaultSize={30}
+				maxSize={40}
+				minSize={20}
+			>
 				<ConversationsPanel />
 			</ResizablePanel>
 
-			<ResizableHandle />
+			<ResizableHandle className="bg-hairline" />
 
-			<ResizablePanel className="h-full " defaultSize={70}>
+			<ResizablePanel
+				className="min-w-0 bg-canvas"
+				defaultSize={70}
+				minSize={30}
+			>
 				{children}
 			</ResizablePanel>
 		</ResizablePanelGroup>

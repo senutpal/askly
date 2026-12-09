@@ -27,7 +27,8 @@ const MessageRowSkeleton = ({ index }: { index: number }) => {
 		>
 			<Skeleton
 				className={cn(
-					"h-9 rounded-lg bg-neutral-200 dark:bg-gray-600",
+					"h-9 rounded-lg",
+					isFromCustomer ? "bg-surface-2" : "bg-surface-3",
 					skeletonWidths[index % skeletonWidths.length],
 				)}
 			/>

@@ -19,80 +19,71 @@ export type ConversationRowData = {
 	lastMessage?: { text: string; role: string; at: number } | null;
 };
 
-export const ConversationRow = ({ data }: { data: ConversationRowData }) => {
-	const statusConfig = {
-		unresolved: {
-			badge:
-				"bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
-			dot: "bg-amber-500",
-			label: "Active",
-		},
-		escalated: {
-			badge:
-				"bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
-			dot: "bg-rose-500",
-			label: "Escalated",
-		},
-		resolved: {
-			badge:
-				"bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-			dot: "bg-emerald-500",
-			label: "Resolved",
-		},
-	};
+const statusConfig = {
+	unresolved: {
+		dot: "bg-warning",
+		label: "Active",
+	},
+	escalated: {
+		dot: "bg-error",
+		label: "Escalated",
+	},
+	resolved: {
+		dot: "bg-success",
+		label: "Resolved",
+	},
+} as const;
 
-	const currentStatus = statusConfig[data.status] || statusConfig.unresolved;
+export const ConversationRow = ({ data }: { data: ConversationRowData }) => {
+	const currentStatus = statusConfig[data.status];
 
 	return (
 		<Link
+			className="group flex items-center justify-between gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
 			href={`/conversations/${data._id}`}
-			className="group flex items-center justify-between gap-4 rounded-2xl p-4 transition-all hover:bg-muted/50"
 		>
-			<div className="flex items-center gap-4 min-w-0">
-				<div className="relative">
-					<DiceBearAvatar seed={data.contactSession._id} size={40} />
-					<div
+			<div className="flex min-w-0 items-center gap-3">
+				<div className="relative shrink-0">
+					<DiceBearAvatar seed={data.contactSession._id} size={36} />
+					<span
+						aria-hidden="true"
 						className={cn(
-							"absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background",
+							"absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-surface-1",
 							currentStatus.dot,
 						)}
 					/>
 				</div>
 				<div className="min-w-0">
-					<div className="flex items-center gap-2">
-						<span className="font-semibold text-sm truncate text-foreground group-hover:text-primary transition-colors">
+					<div className="flex min-w-0 items-center gap-2">
+						<span className="truncate text-sm font-medium text-foreground">
 							{data.contactSession.name}
 						</span>
-						<span className="text-xs text-muted-foreground/60 hidden sm:inline">
-							•
-						</span>
-						<span className="text-xs text-muted-foreground truncate hidden sm:inline">
+						<span className="hidden truncate text-[11px] text-ink-subtle sm:inline">
 							{data.contactSession.email}
 						</span>
 					</div>
-					<p className="truncate text-xs text-muted-foreground mt-0.5">
+					<p className="mt-0.5 truncate text-xs text-ink-subtle">
 						{data.lastMessage?.text || "No messages yet"}
 					</p>
 				</div>
 			</div>
 
-			<div className="flex items-center gap-4 shrink-0">
-				<div className="flex items-center gap-1.5 text-xs text-muted-foreground hidden md:flex">
-					<Clock className="h-3.5 w-3.5" />
+			<div className="flex shrink-0 items-center gap-3">
+				<div className="hidden items-center gap-1.5 text-[11px] tabular-nums text-ink-subtle md:flex">
+					<Clock aria-hidden="true" className="size-3.5" />
 					<span>
 						{formatDistanceToNow(data.lastMessage?.at || data._creationTime, {
 							addSuffix: true,
 						})}
 					</span>
 				</div>
-				<div
-					className={cn(
-						"flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium border",
-						currentStatus.badge,
-					)}
-				>
+				<span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-ink-muted">
+					<span
+						aria-hidden="true"
+						className={cn("size-1.5 rounded-full", currentStatus.dot)}
+					/>
 					{currentStatus.label}
-				</div>
+				</span>
 			</div>
 		</Link>
 	);

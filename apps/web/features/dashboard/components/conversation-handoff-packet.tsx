@@ -42,12 +42,11 @@ export const ConversationHandoffPacket = ({
 	const [isSending, setIsSending] = useState(false);
 	const [isRegenerating, setIsRegenerating] = useState(false);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: apply packet draft only when not dirty
 	useEffect(() => {
 		if (packet && !dirtyRef.current) {
 			setDraft(packet.draftReply);
 		}
-	}, [packet?._id, packet?.updatedAt]);
+	}, [packet]);
 
 	if (!packet) return null;
 
@@ -92,35 +91,39 @@ export const ConversationHandoffPacket = ({
 	};
 
 	return (
-		<Card className="mx-2 my-2 border-dashed">
+		<Card className="mx-3 my-3 gap-4 border-hairline bg-surface-1 py-4 shadow-none">
 			<CardHeader className="gap-2">
 				<div className="flex flex-wrap items-center gap-2">
-					<CardTitle className="text-sm">Warm handoff packet</CardTitle>
-					<Badge variant="outline">Transcript carried over</Badge>
+					<CardTitle className="text-sm font-medium text-foreground">
+						Warm handoff packet
+					</CardTitle>
+					<Badge className="border-hairline" variant="outline">
+						Transcript carried over
+					</Badge>
 					<Badge variant="secondary">{packet.intentLabel}</Badge>
 				</div>
-				<CardDescription className="text-xs">
+				<CardDescription className="text-xs text-ink-subtle">
 					Full visitor transcript and context are included for the operator.
 					Edit the draft reply before sending.
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-3">
 				{packet.citations.length > 0 && (
-					<div className="space-y-1">
-						<p className="text-xs font-medium text-muted-foreground">
+					<div className="space-y-1.5">
+						<p className="text-[11px] font-medium text-ink-subtle">
 							Cited sources
 						</p>
-						<ul className="space-y-1 text-xs">
+						<ul className="space-y-1.5 text-xs">
 							{packet.citations.map((citation) => (
 								<li
-									className="rounded-md border bg-muted/40 p-2"
+									className="rounded-md border border-hairline bg-surface-2 p-2.5"
 									key={citation.id}
 								>
-									<div className="font-medium">
+									<div className="font-medium text-foreground">
 										{citation.title}
 										{citation.page ? ` (p. ${citation.page})` : ""}
 									</div>
-									<div className="text-muted-foreground">
+									<div className="mt-0.5 text-ink-subtle">
 										{citation.snippet}
 									</div>
 								</li>
@@ -137,7 +140,7 @@ export const ConversationHandoffPacket = ({
 						</Button>
 					</CollapsibleTrigger>
 					<CollapsibleContent>
-						<pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-md border bg-muted/40 p-2 text-xs">
+						<pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-md border border-hairline bg-surface-2 p-2.5 text-xs text-ink-muted">
 							{packet.transcript}
 						</pre>
 					</CollapsibleContent>
@@ -145,12 +148,13 @@ export const ConversationHandoffPacket = ({
 
 				<div className="space-y-2">
 					<label
-						className="text-xs font-medium text-muted-foreground"
+						className="text-[11px] font-medium text-ink-subtle"
 						htmlFor="handoff-draft-reply"
 					>
 						Draft reply
 					</label>
 					<Textarea
+						className="border-hairline bg-surface-1"
 						id="handoff-draft-reply"
 						onChange={(event) => {
 							setDraft(event.target.value);

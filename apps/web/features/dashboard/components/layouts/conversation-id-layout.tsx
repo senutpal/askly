@@ -27,12 +27,22 @@ export const ConversationIdLayout = ({
 	);
 
 	return (
-		<ResizablePanelGroup className="h-full flex-1" direction="horizontal">
-			<ResizablePanel className="h-full" defaultSize={60}>
-				<div className="flex h-full flex-1 flex-col">{children}</div>
+		<ResizablePanelGroup
+			className="h-full flex-1 bg-canvas"
+			direction="horizontal"
+		>
+			<ResizablePanel className="min-w-0" defaultSize={60}>
+				<div className="flex h-full min-w-0 flex-1 flex-col bg-canvas">
+					{children}
+				</div>
 			</ResizablePanel>
-			<ResizableHandle className="hidden lg:block" />
-			<ResizablePanel defaultSize={40} maxSize={40} minSize={20}>
+			<ResizableHandle className="hidden bg-hairline lg:block" />
+			<ResizablePanel
+				className="min-w-0"
+				defaultSize={40}
+				maxSize={40}
+				minSize={20}
+			>
 				<ContactPanel contactSession={conversation?.contactSession} />
 			</ResizablePanel>
 		</ResizablePanelGroup>

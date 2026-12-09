@@ -17,21 +17,21 @@ export const StatusRail = ({
 	return (
 		<div
 			aria-label={`Conversation status: ${status}`}
-			className="hidden items-center gap-2 sm:flex"
+			className="hidden items-center gap-2.5 sm:flex"
 			role="img"
 		>
 			{steps.map((step, index) => (
-				<div className="flex items-center gap-1" key={step.status}>
+				<div className="flex items-center gap-1.5" key={step.status}>
 					<span
 						className={cn(
-							"h-1.5 w-4 rounded-full bg-muted",
+							"h-1 w-5 rounded-full bg-surface-3",
 							index <= currentIndex && "bg-primary",
 						)}
 					/>
 					<span
 						className={cn(
-							"text-[10px] uppercase tracking-wide text-muted-foreground",
-							index === currentIndex && "font-semibold text-foreground",
+							"text-[11px] text-ink-subtle",
+							index === currentIndex && "font-medium text-foreground",
 						)}
 					>
 						{step.label}

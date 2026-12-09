@@ -22,19 +22,28 @@ export const ConversationCsatBadge = ({
 	}
 
 	return (
-		<div className="flex flex-wrap items-center gap-4 border-b bg-background px-3 py-1.5 text-xs text-muted-foreground">
-			<span className="flex items-center gap-1">
+		<div className="flex flex-wrap items-center gap-4 border-b border-hairline bg-surface-1 px-4 py-2 text-[11px] text-ink-subtle">
+			<span className="flex items-center gap-1.5">
 				<ThumbsUp aria-hidden="true" className="size-3.5" />
-				{csat.answerUp} helpful
+				<span className="font-medium tabular-nums text-ink-muted">
+					{csat.answerUp}
+				</span>
+				helpful
 			</span>
-			<span className="flex items-center gap-1">
+			<span className="flex items-center gap-1.5">
 				<ThumbsDown aria-hidden="true" className="size-3.5" />
-				{csat.answerDown} not helpful
+				<span className="font-medium tabular-nums text-ink-muted">
+					{csat.answerDown}
+				</span>
+				not helpful
 			</span>
 			{csat.handoff !== null && (
-				<span className="flex items-center gap-1">
+				<span className="flex items-center gap-1.5">
 					<Star aria-hidden="true" className="size-3.5" />
-					Handoff {csat.handoff}/5
+					Handoff
+					<span className="font-medium tabular-nums text-ink-muted">
+						{csat.handoff}/5
+					</span>
 				</span>
 			)}
 		</div>

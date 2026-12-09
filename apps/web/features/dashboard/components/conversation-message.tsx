@@ -27,19 +27,25 @@ export const ConversationMessage = ({
 		<AIMessage from={message.role === "user" ? "assistant" : "user"}>
 			<div
 				className={cn(
-					"flex max-w-[80%] flex-col gap-1",
+					"flex max-w-[82%] flex-col gap-1.5",
 					isAssistant && "items-end",
 				)}
 			>
-				<div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-					<Badge className="px-1.5 py-0 text-[10px]" variant="secondary">
+				<div className="flex items-center gap-2 text-[10px] text-ink-subtle">
+					<Badge
+						className="border-hairline px-1.5 py-0 text-[10px]"
+						variant="secondary"
+					>
 						{getAuthorLabel(message)}
 					</Badge>
-					<time dateTime={new Date(message._creationTime).toISOString()}>
+					<time
+						className="tabular-nums"
+						dateTime={new Date(message._creationTime).toISOString()}
+					>
 						{formatMessageTime(message._creationTime)}
 					</time>
 				</div>
-				<AIMessageContent>
+				<AIMessageContent className="shadow-none">
 					<GroundedAnswer
 						citations={isAssistant ? getAnswerCitations(message.parts) : []}
 						consistency={

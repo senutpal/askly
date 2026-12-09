@@ -87,14 +87,14 @@ export const ConversationIdView = ({
 
 	if (conversation === null) {
 		return (
-			<div className="flex h-full items-center justify-center text-muted-foreground">
+			<div className="flex h-full items-center justify-center bg-canvas text-sm text-ink-subtle">
 				Conversation not found
 			</div>
 		);
 	}
 
 	return (
-		<div className="flex h-full flex-col bg-muted">
+		<div className="flex h-full flex-col bg-canvas text-foreground">
 			<ConversationHeader
 				isUpdatingStatus={isUpdatingStatus}
 				language={conversation?.contactSession.metadata?.language}
@@ -111,8 +111,8 @@ export const ConversationIdView = ({
 				status={conversation?.status}
 			/>
 
-			<AIConversation className="min-h-[calc(100vh-180px)] max-h-[calc(100vh-180px)]">
-				<AIConversationContent>
+			<AIConversation className="max-h-[calc(100vh-180px)] min-h-[calc(100vh-180px)]">
+				<AIConversationContent className="mx-auto w-full max-w-4xl px-4 py-5">
 					{messages.status === "LoadingFirstPage" ? (
 						<MessageSkeletons />
 					) : (
@@ -149,7 +149,7 @@ export const ConversationIdView = ({
 								))}
 							{pendingMessage && (
 								<AIMessage className="opacity-60" from="user">
-									<AIMessageContent>
+									<AIMessageContent className="shadow-none">
 										<GroundedAnswer citations={[]} text={pendingMessage} />
 									</AIMessageContent>
 								</AIMessage>
@@ -164,64 +164,66 @@ export const ConversationIdView = ({
 				<p className="px-4 pt-2 text-xs text-destructive">{messageError}</p>
 			)}
 
-			<div className="p-2">
-				<Form {...form}>
-					<AIInput onSubmit={form.handleSubmit(onSubmit)}>
-						<FormField
-							control={form.control}
-							disabled={conversation?.status === "resolved"}
-							name="message"
-							render={({ field }) => (
-								<AIInputTextarea
+			<div className="shrink-0 border-t border-hairline bg-surface-1 p-3">
+				<div className="mx-auto w-full max-w-3xl">
+					<Form {...form}>
+						<AIInput onSubmit={form.handleSubmit(onSubmit)}>
+							<FormField
+								control={form.control}
+								disabled={conversation?.status === "resolved"}
+								name="message"
+								render={({ field }) => (
+									<AIInputTextarea
+										disabled={
+											conversation?.status === "resolved" ||
+											form.formState.isSubmitting ||
+											isEnhancing
+										}
+										onChange={field.onChange}
+										onKeyDown={(e) => {
+											if (e.key === "Enter" && !e.shiftKey) {
+												e.preventDefault();
+												form.handleSubmit(onSubmit)();
+											}
+										}}
+										placeholder={
+											conversation?.status === "resolved"
+												? "This conversation has been resolved"
+												: "Type your response as an operator"
+										}
+										value={field.value}
+									/>
+								)}
+							/>
+
+							<AIInputToolbar>
+								<AIInputTools>
+									<AIInputButton
+										disabled={
+											conversation?.status === "resolved" ||
+											isEnhancing ||
+											!form.formState.isValid
+										}
+										onClick={handleEnhanceResponse}
+									>
+										<Wand2Icon />
+										{isEnhancing ? "Enhancing..." : "Enhance"}
+									</AIInputButton>
+								</AIInputTools>
+								<AIInputSubmit
 									disabled={
 										conversation?.status === "resolved" ||
+										!form.formState.isValid ||
 										form.formState.isSubmitting ||
 										isEnhancing
 									}
-									onChange={field.onChange}
-									onKeyDown={(e) => {
-										if (e.key === "Enter" && !e.shiftKey) {
-											e.preventDefault();
-											form.handleSubmit(onSubmit)();
-										}
-									}}
-									placeholder={
-										conversation?.status === "resolved"
-											? "This conversation has been resolved"
-											: "Type your response as an operator"
-									}
-									value={field.value}
+									status="ready"
+									type="submit"
 								/>
-							)}
-						/>
-
-						<AIInputToolbar>
-							<AIInputTools>
-								<AIInputButton
-									onClick={handleEnhanceResponse}
-									disabled={
-										conversation?.status === "resolved" ||
-										isEnhancing ||
-										!form.formState.isValid
-									}
-								>
-									<Wand2Icon />
-									{isEnhancing ? "Enhancing..." : "Enhance"}
-								</AIInputButton>
-							</AIInputTools>
-							<AIInputSubmit
-								disabled={
-									conversation?.status === "resolved" ||
-									!form.formState.isValid ||
-									form.formState.isSubmitting ||
-									isEnhancing
-								}
-								status="ready"
-								type="submit"
-							/>
-						</AIInputToolbar>
-					</AIInput>
-				</Form>
+							</AIInputToolbar>
+						</AIInput>
+					</Form>
+				</div>
 			</div>
 		</div>
 	);
@@ -229,28 +231,30 @@ export const ConversationIdView = ({
 
 export const ConversationIdViewLoading = () => {
 	return (
-		<div className="flex h-full flex-col bg-muted">
-			<header className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 bg-background p-2.5">
-				<Button disabled size="sm" variant="ghost">
+		<div className="flex h-full flex-col bg-canvas text-foreground">
+			<header className="flex shrink-0 items-center justify-between border-b border-hairline bg-surface-1 px-3 py-2">
+				<Button disabled size="icon-sm" variant="ghost">
 					<MoreHorizontalIcon />
 				</Button>
 			</header>
 			<AIConversation className="max-h-[calc(100vh-180px)] min-h-[calc(100vh-180px)]">
-				<AIConversationContent>
+				<AIConversationContent className="mx-auto w-full max-w-4xl px-4 py-5">
 					<MessageSkeletons />
 				</AIConversationContent>
 			</AIConversation>
-			<div className=" p-2">
-				<AIInput>
-					<AIInputTextarea
-						disabled
-						placeholder="Type Your Response as an operator..."
-					/>
-					<AIInputToolbar>
-						<AIInputTools />
-						<AIInputSubmit disabled status="ready" />
-					</AIInputToolbar>
-				</AIInput>
+			<div className="shrink-0 border-t border-hairline bg-surface-1 p-3">
+				<div className="mx-auto w-full max-w-3xl">
+					<AIInput>
+						<AIInputTextarea
+							disabled
+							placeholder="Type Your Response as an operator..."
+						/>
+						<AIInputToolbar>
+							<AIInputTools />
+							<AIInputSubmit disabled status="ready" />
+						</AIInputToolbar>
+					</AIInput>
+				</div>
 			</div>
 		</div>
 	);

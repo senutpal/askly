@@ -1,6 +1,24 @@
 import type { Doc } from "@workspace/backend/types";
 import { Button, Hint } from "@workspace/ui";
-import { ArrowRightIcon, ArrowUpIcon, CheckIcon } from "lucide-react";
+import { cn } from "@workspace/ui/lib/utils";
+
+const statusConfig = {
+	resolved: {
+		dot: "bg-success",
+		hint: "Mark as unresolved",
+		label: "Resolved",
+	},
+	escalated: {
+		dot: "bg-error",
+		hint: "Mark as resolved",
+		label: "Escalated",
+	},
+	unresolved: {
+		dot: "bg-warning",
+		hint: "Mark as escalated",
+		label: "Unresolved",
+	},
+} as const;
 
 export const ConversationStatusButton = ({
 	status,
@@ -11,47 +29,22 @@ export const ConversationStatusButton = ({
 	onclick: () => void;
 	disabled?: boolean;
 }) => {
-	if (status === "resolved") {
-		return (
-			<Hint text="Mark as unresolved">
-				<Button
-					disabled={disabled}
-					onClick={onclick}
-					size="sm"
-					variant="tertiary"
-				>
-					<CheckIcon />
-					Resolved
-				</Button>
-			</Hint>
-		);
-	}
-	if (status === "escalated") {
-		return (
-			<Hint text="Mark as resolved">
-				<Button
-					disabled={disabled}
-					onClick={onclick}
-					size="sm"
-					variant="warning"
-				>
-					<ArrowUpIcon />
-					Escalated
-				</Button>
-			</Hint>
-		);
-	}
+	const config = statusConfig[status];
 
 	return (
-		<Hint text="Mark as escalated">
+		<Hint text={config.hint}>
 			<Button
+				className="border-hairline bg-surface-1 text-ink-muted hover:bg-surface-2 hover:text-foreground"
 				disabled={disabled}
 				onClick={onclick}
 				size="sm"
-				variant="destructive"
+				variant="outline"
 			>
-				<ArrowRightIcon />
-				Unresolved
+				<span
+					aria-hidden="true"
+					className={cn("size-1.5 shrink-0 rounded-full", config.dot)}
+				/>
+				{config.label}
 			</Button>
 		</Hint>
 	);

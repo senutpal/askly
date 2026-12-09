@@ -23,13 +23,13 @@ export const ConversationHeader = ({
 	onToggleStatus: () => void;
 	onCopyTranscript: () => void;
 }) => (
-	<header className="flex items-center justify-between border-b bg-background border-gray-200 dark:border-gray-700 p-2.5">
-		<Button size="sm" variant="ghost">
+	<header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hairline bg-surface-1 px-3 py-2">
+		<Button aria-label="Conversation options" size="icon-sm" variant="ghost">
 			<MoreHorizontalIcon />
 		</Button>
-		<div className="flex items-center gap-2">
+		<div className="flex flex-wrap items-center justify-end gap-2">
 			{waitMs !== null && (
-				<span className="hidden items-center gap-1 text-xs text-muted-foreground md:flex">
+				<span className="hidden items-center gap-1 text-[11px] tabular-nums text-ink-subtle md:flex">
 					<ClockIcon aria-hidden="true" className="size-3.5" />
 					First reply in {formatWaitTime(waitMs)}
 				</span>
@@ -46,14 +46,14 @@ export const ConversationHeader = ({
 					<Button
 						aria-label="Copy transcript"
 						onClick={onCopyTranscript}
-						size="sm"
+						size="icon-sm"
 						variant="ghost"
 					>
 						<CopyIcon />
 					</Button>
 				</>
 			) : (
-				<Skeleton className="h-8 w-24 rounded-full" />
+				<Skeleton className="h-6 w-24 rounded-md" />
 			)}
 		</div>
 	</header>
