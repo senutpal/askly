@@ -10,26 +10,18 @@ interface AlertBadgeProps {
 export const AlertBadge = React.memo<AlertBadgeProps>(
 	({ text, icon: Icon, variant = "error" }) => {
 		const variantStyles = {
-			error: "bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400",
+			error: "bg-destructive/10 border-destructive/25 text-destructive",
 			warning:
-				"bg-yellow-500/10 border-yellow-500/20 text-yellow-600 dark:text-yellow-400",
-			info: "bg-blue-500/10 border-blue-500/20 text-blue-600 dark:text-blue-400",
-		};
-
-		const iconStyles = {
-			error: "text-red-500",
-			warning: "text-yellow-500",
-			info: "text-blue-500",
+				"bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-300",
+			info: "bg-primary/10 border-primary/25 text-link-accent",
 		};
 
 		return (
 			<div
-				className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border backdrop-blur-md ${variantStyles[variant]}`}
+				className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${variantStyles[variant]}`}
 			>
-				<Icon className={`w-3.5 h-3.5 ${iconStyles[variant]}`} />
-				<span className="text-xs font-semibold tracking-wide uppercase">
-					{text}
-				</span>
+				<Icon className="size-3.5 shrink-0" />
+				<span>{text}</span>
 			</div>
 		);
 	},

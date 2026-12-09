@@ -234,43 +234,45 @@ export const GroundedAnswer = ({
 			</AIResponse>
 			{consistency && <AnswerConsistencyLabels consistency={consistency} />}
 			{citations.length > 0 && (
-				<details className="rounded-md border border-border bg-background/60 px-2 py-1 text-xs">
-					<summary className="cursor-pointer font-medium">
+				<details className="rounded-lg border border-hairline bg-surface-1 px-2.5 py-1.5 text-xs">
+					<summary className="cursor-pointer font-medium text-ink-muted select-none hover:text-foreground">
 						Sources ({citations.length})
 					</summary>
-					<ol className="mt-2 flex flex-col gap-2">
+					<ol className="mt-2 flex flex-col gap-2 border-t border-hairline pt-2">
 						{citations.map((citation, index) => (
 							<li
 								className="flex flex-col gap-0.5"
 								id={`askly-source-${index + 1}`}
 								key={citation.id}
 							>
-								<div className="flex flex-wrap items-baseline gap-1">
-									<span className="font-medium text-primary">
+								<div className="flex flex-wrap items-baseline gap-1.5">
+									<span className="font-mono font-medium text-link-accent tabular-nums">
 										[{index + 1}]
 									</span>
-									<span className="font-medium">{citation.title}</span>
+									<span className="font-medium text-foreground">
+										{citation.title}
+									</span>
 									{citation.page && (
-										<span className="text-muted-foreground">
+										<span className="font-mono text-ink-subtle tabular-nums">
 											p. {citation.page}
 										</span>
 									)}
-									<span className="text-muted-foreground">
+									<span className="text-ink-subtle">
 										{linkHealthLabel(citation.sourceLinkHealth)}
 									</span>
 									{citation.sourceLastVerified !== undefined && (
-										<span className="text-muted-foreground">
+										<span className="text-ink-subtle">
 											last verified{" "}
 											{formatVerified(citation.sourceLastVerified)}
 										</span>
 									)}
 								</div>
-								<p className="line-clamp-3 text-muted-foreground">
+								<p className="line-clamp-3 text-ink-muted">
 									“{citation.snippet}”
 								</p>
 								{citation.url && (
 									<a
-										className="text-primary underline"
+										className="text-link-accent underline underline-offset-2"
 										href={citation.url}
 										rel="noreferrer"
 										target="_blank"

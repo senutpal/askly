@@ -23,7 +23,7 @@ const components: Options["components"] = {
 		</li>
 	),
 	ul: ({ children, className, ...props }) => (
-		<ul className={cn("ml-4 list-outside list-decimal", className)} {...props}>
+		<ul className={cn("ml-4 list-outside list-disc", className)} {...props}>
 			{children}
 		</ul>
 	),
@@ -34,7 +34,10 @@ const components: Options["components"] = {
 	),
 	a: ({ children, className, ...props }) => (
 		<a
-			className={cn("font-medium text-primary underline", className)}
+			className={cn(
+				"font-medium text-link-accent underline underline-offset-2",
+				className,
+			)}
 			rel="noreferrer"
 			target="_blank"
 			{...props}

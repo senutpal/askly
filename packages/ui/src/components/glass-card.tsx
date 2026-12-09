@@ -11,11 +11,10 @@ export const GlassCard = React.memo<GlassCardProps>(
 		return (
 			<div
 				className={cn(
-					"relative overflow-hidden rounded-2xl border border-black/5 dark:border-white/10 bg-white/60 dark:bg-black/40 backdrop-blur-xl shadow-2xl",
+					"relative overflow-hidden rounded-xl border border-hairline bg-surface-1 shadow-xs dark:shadow-[inset_0_1px_0_0_rgb(255_255_255/0.04)]",
 					className,
 				)}
 			>
-				<div className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent dark:from-white/5 dark:to-transparent pointer-events-none" />
 				{children}
 			</div>
 		);

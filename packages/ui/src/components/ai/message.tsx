@@ -9,9 +9,9 @@ export type AIMessageProps = HTMLAttributes<HTMLDivElement> & {
 export const AIMessage = ({ className, from, ...props }: AIMessageProps) => (
 	<div
 		className={cn(
-			"group flex w-full items-end justify-end gap-2 py-2",
+			"group flex w-full items-end justify-end gap-2.5 py-2",
 			from === "user" ? "is-user" : "is-assistant flex-row-reverse justify-end",
-			"[&>div]:max-w-[80%]",
+			"[&>div]:max-w-[82%]",
 			className,
 		)}
 		{...props}
@@ -28,14 +28,13 @@ export const AIMessageContent = ({
 	<div
 		className={cn(
 			"break-words",
-			"flex flex-col gap-2 rounded-lg px-3 py-2 text-sm",
-			"bg-neutral-200 dark:bg-neutral-700 text-foreground",
-			"group-[.is-user]:bg-gradient-to-b group-[.is-user]:from-blue-500 group-[.is-user]:to-blue-600 group-[.is-user]:text-white",
+			"flex flex-col gap-2 rounded-xl border border-hairline bg-surface-2 px-3.5 py-2.5 text-sm leading-relaxed text-foreground",
+			"group-[.is-user]:border-primary/40 group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground",
 			className,
 		)}
 		{...props}
 	>
-		<div className="is-user:dark">{children}</div>
+		<div>{children}</div>
 	</div>
 );
 
@@ -50,8 +49,10 @@ export const AIMessageAvatar = ({
 	className,
 	...props
 }: AIMessageAvatarProps) => (
-	<Avatar className={cn("size-8", className)} {...props}>
+	<Avatar className={cn("size-7 border border-hairline", className)} {...props}>
 		<AvatarImage alt="" className="mt-0 mb-0" src={src} />
-		<AvatarFallback>{name?.slice(0, 2) || "ME"}</AvatarFallback>
+		<AvatarFallback className="bg-surface-2 text-xs font-medium text-ink-muted">
+			{name?.slice(0, 2) || "AK"}
+		</AvatarFallback>
 	</Avatar>
 );

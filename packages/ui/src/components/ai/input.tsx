@@ -74,7 +74,7 @@ export type AIInputProps = HTMLAttributes<HTMLFormElement>;
 export const AIInput = ({ className, ...props }: AIInputProps) => (
 	<form
 		className={cn(
-			"w-full divide-y overflow-hidden rounded-md border bg-background",
+			"w-full divide-y divide-hairline overflow-hidden rounded-lg border border-hairline bg-surface-1 transition-[border-color,box-shadow] duration-150 focus-within:border-primary-focus focus-within:ring-2 focus-within:ring-primary-focus/30",
 			className,
 		)}
 		{...props}

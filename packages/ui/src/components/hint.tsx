@@ -1,11 +1,6 @@
 "use client";
 
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from "./tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 interface HintProps {
 	children: React.ReactNode;
@@ -21,13 +16,11 @@ export const Hint = ({
 	align = "center",
 }: HintProps) => {
 	return (
-		<TooltipProvider>
-			<Tooltip>
-				<TooltipTrigger asChild>{children}</TooltipTrigger>
-				<TooltipContent side={side} align={align}>
-					<p>{text}</p>
-				</TooltipContent>
-			</Tooltip>
-		</TooltipProvider>
+		<Tooltip>
+			<TooltipTrigger asChild>{children}</TooltipTrigger>
+			<TooltipContent side={side} align={align}>
+				<p>{text}</p>
+			</TooltipContent>
+		</Tooltip>
 	);
 };
