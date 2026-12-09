@@ -10,6 +10,11 @@ under `[Unreleased]`. Entries are grouped by the phase that landed them.
 
 ### Added
 
+- **Docs** — Bengali README (`README.bn.md`) and a three-language switcher
+  across the English, Hindi, and Bengali READMEs.
+- **Evals** — Bengali (`bn`) golden set with grounded and refusal cases,
+  Bengali refusal markers in `evals/config.json`, and matching sample-run
+  answers.
 - **Phase 6** — Public privacy notice, terms of use, and changelog pages
   rendered from this file, plus consent links on the auth screens (P6-07).
 - **Privacy** — Bounded, durable per-contributor tracking for
@@ -50,6 +55,9 @@ under `[Unreleased]`. Entries are grouped by the phase that landed them.
 
 ### Changed
 
+- **Docs** — Community contribution paths no longer link the closed Urdu and
+  Tamil starter issues; README and eval coverage is stated as English, Hindi,
+  and Bengali.
 - **Phase 6** — Aligned `license`/`repository`/`private` metadata on every
   workspace `package.json` to GPL-3.0 (was `PROPRIETARY` in
   `packages/typescript-config`) and recorded the open-core decision in
