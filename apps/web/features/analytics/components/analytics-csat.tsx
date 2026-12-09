@@ -1,24 +1,24 @@
 "use client";
 
-import { Star, ThumbsDown, ThumbsUp } from "lucide-react";
-import type { ReactNode } from "react";
 import type { CsatOverview } from "../types";
 
-const FeedbackStat = ({
-	icon,
+const FeedbackRow = ({
 	label,
+	context,
 	value,
 }: {
-	icon: ReactNode;
 	label: string;
+	context: string;
 	value: string;
 }) => (
-	<div className="flex items-center gap-3 rounded-xl bg-muted/40 px-3 py-2">
-		<span className="text-muted-foreground">{icon}</span>
-		<div>
-			<p className="text-xs text-muted-foreground">{label}</p>
-			<p className="text-lg font-semibold tabular-nums">{value}</p>
+	<div className="flex items-baseline justify-between gap-4 px-4 py-3">
+		<div className="min-w-0">
+			<p className="text-sm text-foreground">{label}</p>
+			<p className="mt-0.5 text-xs tabular-nums text-ink-subtle">{context}</p>
 		</div>
+		<p className="shrink-0 text-lg font-semibold tabular-nums text-foreground">
+			{value}
+		</p>
 	</div>
 );
 
@@ -28,37 +28,35 @@ export const AnalyticsCsat = ({ csat }: { csat: CsatOverview | null }) => {
 	const hasRatings = csat.answerUp + csat.answerDown + csat.handoffCount > 0;
 
 	return (
-		<section className="rounded-2xl border border-border/40 bg-card/50 p-5">
-			<div className="flex items-center justify-between">
-				<h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-					Feedback
-				</h2>
-				<span className="text-xs text-muted-foreground">
-					Visitor ratings in this range
-				</span>
+		<section className="flex h-full flex-col rounded-lg border border-hairline bg-surface-1">
+			<div className="border-b border-hairline px-4 py-3">
+				<h2 className="text-sm font-medium text-foreground">Feedback</h2>
+				<p className="mt-0.5 text-xs text-ink-subtle">
+					Visitor ratings in this range.
+				</p>
 			</div>
 			{hasRatings ? (
-				<div className="mt-3 grid gap-3 sm:grid-cols-3">
-					<FeedbackStat
-						icon={<ThumbsUp className="h-4 w-4" />}
+				<div className="flex-1 divide-y divide-hairline">
+					<FeedbackRow
 						label="Helpful answers"
+						context="Marked helpful by visitors"
 						value={String(csat.answerUp)}
 					/>
-					<FeedbackStat
-						icon={<ThumbsDown className="h-4 w-4" />}
+					<FeedbackRow
 						label="Unhelpful answers"
+						context="Marked unhelpful by visitors"
 						value={String(csat.answerDown)}
 					/>
-					<FeedbackStat
-						icon={<Star className="h-4 w-4" />}
-						label={`Handoff ratings (${csat.handoffCount})`}
+					<FeedbackRow
+						label="Handoff rating"
+						context={`${csat.handoffCount} ratings`}
 						value={
 							csat.handoffCount === 0 ? "—" : csat.handoffAverage.toFixed(1)
 						}
 					/>
 				</div>
 			) : (
-				<p className="mt-3 text-sm text-muted-foreground">
+				<p className="flex flex-1 items-center px-4 py-8 text-sm text-ink-subtle">
 					No ratings recorded in this range.
 				</p>
 			)}

@@ -17,28 +17,28 @@ export const AnalyticsHeader = ({
 	onExport: () => void;
 	canExport: boolean;
 }) => (
-	<header className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-		<div className="flex items-start gap-4">
-			<SidebarTrigger className="mt-1 h-10 w-10 rounded-xl border border-border/40 bg-background/50 transition-all hover:bg-accent hover:text-accent-foreground" />
-			<div className="space-y-1">
-				<h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+	<header className="mb-8 flex flex-col gap-4 border-b border-hairline pb-6 lg:flex-row lg:items-end lg:justify-between">
+		<div className="flex items-start gap-3">
+			<SidebarTrigger className="mt-0.5 size-8 shrink-0 rounded-md border border-hairline bg-surface-1 text-ink-muted hover:bg-surface-2 hover:text-foreground" />
+			<div className="min-w-0">
+				<h1 className="text-2xl font-semibold tracking-tight text-foreground">
 					Analytics
 				</h1>
-				<p className="max-w-xl text-sm font-medium text-muted-foreground/80">
-					Exact counts, daily trends, top intents, and the documents doing the
-					most work.
+				<p className="mt-1 max-w-xl text-sm text-ink-subtle">
+					Exact counts, daily trends, top intents, and the documents cited most
+					often.
 				</p>
 			</div>
 		</div>
 
-		<div className="flex flex-wrap items-center gap-3">
-			<div className="flex items-center gap-1 rounded-xl border border-border/40 bg-background/50 p-1">
+		<div className="flex flex-wrap items-center gap-2">
+			<div className="flex items-center gap-0.5 rounded-md border border-hairline bg-surface-1 p-0.5">
 				{ANALYTICS_RANGES.map((option) => (
 					<Button
 						key={option.days}
 						variant={days === option.days ? "default" : "ghost"}
 						size="sm"
-						className="h-8 rounded-lg px-3 text-xs font-semibold"
+						className="h-7 rounded-sm px-2.5 text-xs font-medium tabular-nums"
 						onClick={() => onDaysChange(option.days)}
 					>
 						{option.label}
@@ -47,11 +47,11 @@ export const AnalyticsHeader = ({
 			</div>
 			<Button
 				variant="outline"
-				className="h-10 rounded-xl border-border/40 bg-background/50"
+				size="sm"
 				onClick={onExport}
 				disabled={!canExport}
 			>
-				<Download className="h-4 w-4" />
+				<Download className="size-3.5" strokeWidth={1.5} />
 				Export CSV
 			</Button>
 		</div>
