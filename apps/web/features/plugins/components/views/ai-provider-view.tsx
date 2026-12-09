@@ -11,22 +11,22 @@ export const AiProviderView = () => {
 	const settings = useQuery(api.private.aiSettings.get);
 
 	return (
-		<div className="min-h-screen w-full bg-background p-6 md:p-12 dark:bg-neutral-900">
-			<div className="mx-auto w-full max-w-4xl space-y-10">
-				<header className="space-y-3">
-					<h1 className="font-bold text-4xl tracking-tight md:text-5xl">
+		<div className="min-h-screen w-full bg-canvas p-6 md:p-12">
+			<div className="mx-auto w-full max-w-4xl space-y-8">
+				<header className="space-y-2">
+					<h1 className="font-semibold text-3xl tracking-tight md:text-4xl">
 						AI Provider
 					</h1>
-					<p className="max-w-2xl text-lg text-muted-foreground">
+					<p className="max-w-2xl text-base text-ink-subtle">
 						Pick the model that answers customers, enhances replies, and powers
 						knowledge base search.
 					</p>
 				</header>
 
-				<Separator className="bg-border/50" />
+				<Separator className="bg-hairline" />
 
 				{settings === undefined ? (
-					<Skeleton className="h-[32rem] w-full rounded-3xl" />
+					<Skeleton className="h-[32rem] w-full rounded-lg" />
 				) : (
 					<div className="space-y-6">
 						{settings.reembedRequired ? (

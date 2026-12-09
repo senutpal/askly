@@ -48,8 +48,8 @@ export const VapiFormField = ({ form }: VapiFormFieldProps) => {
 									<SelectValue
 										placeholder={
 											assistantsLoading
-												? "Loading Assistants..."
-												: "Select an Assistant"
+												? "Loading assistants"
+												: "Select an assistant"
 										}
 									/>
 								</SelectTrigger>
@@ -64,9 +64,7 @@ export const VapiFormField = ({ form }: VapiFormFieldProps) => {
 								))}
 							</SelectContent>
 						</Select>
-						<FormDescription>
-							The Vapi Assistant to use for Voice Calls
-						</FormDescription>
+						<FormDescription>Assistant used for voice calls.</FormDescription>
 						<FormMessage />
 					</FormItem>
 				)}
@@ -87,8 +85,8 @@ export const VapiFormField = ({ form }: VapiFormFieldProps) => {
 									<SelectValue
 										placeholder={
 											phoneNumberLoading
-												? "Loading Phone Numbers.."
-												: "Select a Phone Number"
+												? "Loading phone numbers"
+												: "Select a phone number"
 										}
 									/>
 								</SelectTrigger>
@@ -97,13 +95,14 @@ export const VapiFormField = ({ form }: VapiFormFieldProps) => {
 								<SelectItem value="none">None</SelectItem>
 								{dialablePhoneNumbers.map((phone) => (
 									<SelectItem key={phone.id} value={phone.number}>
-										{phone.number} - {phone.name || "Unnamed"}
+										<span className="tabular-nums">{phone.number}</span>
+										{phone.name ? ` - ${phone.name}` : ""}
 									</SelectItem>
 								))}
 							</SelectContent>
 						</Select>
 						<FormDescription>
-							The Vapi Phone Number to use for Voice Calls
+							Phone number used for voice calls.
 						</FormDescription>
 						<FormMessage />
 					</FormItem>

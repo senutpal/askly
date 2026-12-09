@@ -54,9 +54,9 @@ export const IntegrationsView = () => {
 				return;
 			}
 			await navigator.clipboard.writeText(organization.id);
-			toast.success("Copied Organization ID");
+			toast.success("Copied organization ID");
 		} catch {
-			toast.error("Failed to Copy");
+			toast.error("Failed to copy");
 		}
 	};
 
@@ -75,57 +75,56 @@ export const IntegrationsView = () => {
 				/>
 			)}
 
-			<div className="min-h-screen w-full bg-background dark:bg-neutral-900 p-6 md:p-12">
-				<div className="mx-auto w-full max-w-6xl space-y-12">
+			<div className="min-h-screen w-full bg-canvas p-6 md:p-12">
+				<div className="mx-auto w-full max-w-6xl space-y-10">
 					<div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-						<div className="space-y-4">
-							<h1 className="text-4xl font-bold tracking-tight md:text-6xl">
-								Connect your <br />
-								<span className="bg-gradient-to-r from-primary to-primary/50 bg-clip-text text-transparent">
-									workflow
-								</span>
+						<div className="space-y-2">
+							<h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+								Integrations
 							</h1>
-							<p className="max-w-md text-lg text-muted-foreground">
-								Seamlessly integrate with your favorite platforms and tools.
-								Expand your capabilities in seconds.
+							<p className="max-w-md text-base text-ink-subtle">
+								Connect your agent to the platforms and tools you already use.
 							</p>
 						</div>
 
-						<div className="w-full max-w-md rounded-2xl border border-border/50 bg-card/50 p-6 backdrop-blur-sm">
-							<Label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+						<div className="w-full max-w-md rounded-xl border border-hairline bg-surface-1 p-5">
+							<Label className="mb-2 block text-xs font-medium uppercase tracking-wider text-ink-subtle">
 								Organization ID
 							</Label>
-							<div className="flex items-center gap-2 rounded-xl bg-background p-2 ring-1 ring-border transition-all focus-within:ring-2 focus-within:ring-primary">
-								<code className="flex-1 truncate bg-transparent px-2 font-mono text-sm">
+							<div className="flex items-center gap-2 rounded-lg border border-hairline bg-surface-2 p-1.5 pl-3 transition-[border-color,box-shadow] focus-within:border-hairline-strong">
+								<code className="flex-1 truncate font-mono text-sm tabular-nums">
 									{organization?.id || "Loading..."}
 								</code>
 								<Button
 									size="sm"
 									variant="ghost"
-									className="h-8 gap-2 rounded-lg hover:bg-primary/10 hover:text-primary"
+									className="h-8 gap-1.5"
 									onClick={handleCopyOrg}
 								>
-									<Copy className="size-3.5" />
+									<Copy className="size-3.5" aria-hidden="true" />
 									Copy
 								</Button>
 							</div>
 						</div>
 					</div>
 
-					<Separator className="bg-border/50" />
+					<Separator className="bg-hairline" />
 
-					<div className="space-y-8">
+					<div className="space-y-6">
 						<div className="relative max-w-md">
-							<Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+							<Search
+								aria-hidden="true"
+								className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle"
+							/>
 							<Input
-								placeholder="Search integrations..."
-								className="h-12 rounded-xl border-border/50 bg-background/50 pl-10 backdrop-blur-sm transition-all focus:border-primary focus:ring-primary/20"
+								placeholder="Search integrations"
+								className="h-11 pl-9"
 								value={searchQuery}
 								onChange={(e) => setSearchQuery(e.target.value)}
 							/>
 						</div>
 
-						<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 							{filteredIntegrations.map((integration, index) => (
 								<IntegrationCard
 									key={integration.id}
@@ -137,9 +136,9 @@ export const IntegrationsView = () => {
 						</div>
 
 						{filteredIntegrations.length === 0 && (
-							<div className="flex h-64 flex-col items-center justify-center gap-4 text-center text-muted-foreground">
-								<Search className="h-12 w-12 opacity-20" />
-								<p>No integrations found matching "{searchQuery}"</p>
+							<div className="flex h-56 flex-col items-center justify-center gap-3 text-center text-ink-subtle">
+								<Search className="size-10 opacity-30" aria-hidden="true" />
+								<p>No integrations match "{searchQuery}"</p>
 							</div>
 						)}
 					</div>
@@ -163,56 +162,57 @@ const IntegrationDialog = ({
 		try {
 			await navigator.clipboard.writeText(snippet);
 			setCopied(true);
-			toast.success("Snippet copied!");
+			toast.success("Snippet copied");
 			setTimeout(() => setCopied(false), 2000);
 		} catch {
-			toast.error("Copy failed");
+			toast.error("Failed to copy snippet");
 		}
 	};
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="min-w-2xl gap-0 overflow-hidden border-b bg-background/90 p-0 dark:bg-neutral-800 backdrop-blur-xl sm:rounded-3xl">
-				<div className="bg-muted/50 p-6">
+			<DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-2xl">
+				<div className="border-b border-hairline bg-surface-2 px-6 py-5">
 					<DialogHeader>
-						<DialogTitle className="flex items-center gap-3 text-2xl">
-							Install on{" "}
-							<span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+						<DialogTitle className="flex flex-wrap items-center gap-2">
+							Install on
+							<span className="text-link-accent">
 								{INTEGRATIONS.find((i) => i.id === integration)?.title}
 							</span>
 						</DialogTitle>
-						<DialogDescription className="text-base">
+						<DialogDescription>
 							Follow the platform-specific instructions below to get started.
 						</DialogDescription>
 					</DialogHeader>
 				</div>
 
-				<div className="space-y-6 p-6">
+				<div className="space-y-5 p-6">
 					{steps.map((step, idx) => (
 						<div key={step} className="space-y-3">
 							<div className="flex items-start gap-3">
-								<div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+								<div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-3 text-xs font-medium tabular-nums text-ink-muted">
 									{idx + 1}
 								</div>
-								<p className="text-sm text-foreground/80">{step}</p>
+								<p className="text-sm leading-relaxed text-ink-muted">{step}</p>
 							</div>
 							{idx === 0 && (
-								<div className="group relative ml-9 overflow-hidden rounded-xl border border-border/50 bg-background">
+								<div className="relative ml-9 overflow-hidden rounded-lg border border-hairline bg-surface-2">
 									<div className="absolute right-2 top-2 z-10">
 										<Button
 											size="sm"
 											variant="secondary"
-											className="h-8 gap-2 bg-background/80 backdrop-blur transition-all hover:bg-background"
+											className="h-8 gap-2"
 											onClick={copySnippet}
 										>
 											{copied ? (
-												<Check className="size-3.5 text-green-500" />
+												<Check className="size-3.5 text-success" />
 											) : (
 												<Copy className="size-3.5" />
 											)}
+											{copied ? "Copied" : "Copy"}
 										</Button>
 									</div>
-									<pre className="max-h-[300px] overflow-auto p-4 text-xs font-mono text-muted-foreground scrollbar-thin scrollbar-track-transparent scrollbar-thumb-border">
+									<pre className="max-h-[300px] overflow-auto p-4 font-mono text-xs text-ink-muted">
 										{snippet}
 									</pre>
 								</div>

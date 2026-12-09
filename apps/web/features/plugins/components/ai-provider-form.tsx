@@ -68,7 +68,7 @@ export const AiProviderForm = ({ settings }: AiProviderFormProps) => {
 
 	return (
 		<form className="space-y-6" onSubmit={onSubmit}>
-			<Card className="border-border/60">
+			<Card>
 				<CardHeader>
 					<CardTitle>Provider</CardTitle>
 					<CardDescription>
@@ -96,7 +96,7 @@ export const AiProviderForm = ({ settings }: AiProviderFormProps) => {
 							}}
 							value={model}
 						>
-							<SelectTrigger className="h-11 w-full rounded-xl" id="ai-model">
+							<SelectTrigger className="h-11 w-full" id="ai-model">
 								<SelectValue placeholder="Choose a model" />
 							</SelectTrigger>
 							<SelectContent>
@@ -108,7 +108,7 @@ export const AiProviderForm = ({ settings }: AiProviderFormProps) => {
 							</SelectContent>
 						</Select>
 						{selectedModel ? (
-							<p className="text-muted-foreground text-xs">
+							<p className="text-xs text-ink-subtle">
 								{selectedModel.description}
 							</p>
 						) : null}
@@ -142,7 +142,7 @@ export const AiProviderForm = ({ settings }: AiProviderFormProps) => {
 				<Alert
 					className={
 						testResult.ok
-							? "border-emerald-500/40 bg-emerald-50/60 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100"
+							? "border-hairline bg-surface-2 text-success"
 							: undefined
 					}
 					variant={testResult.ok ? "default" : "destructive"}
@@ -152,11 +152,7 @@ export const AiProviderForm = ({ settings }: AiProviderFormProps) => {
 						{testResult.ok ? "Connection works" : "Connection failed"}
 					</AlertTitle>
 					<AlertDescription
-						className={
-							testResult.ok
-								? "text-emerald-800 dark:text-emerald-200"
-								: undefined
-						}
+						className={testResult.ok ? "text-ink-muted" : undefined}
 					>
 						{testResult.message}
 					</AlertDescription>
@@ -165,7 +161,6 @@ export const AiProviderForm = ({ settings }: AiProviderFormProps) => {
 
 			<div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
 				<Button
-					className="rounded-xl"
 					disabled={isSaving || isTesting}
 					onClick={onTest}
 					type="button"
@@ -178,11 +173,7 @@ export const AiProviderForm = ({ settings }: AiProviderFormProps) => {
 					)}
 					Test connection
 				</Button>
-				<Button
-					className="rounded-xl"
-					disabled={isSaving || isTesting}
-					type="submit"
-				>
+				<Button disabled={isSaving || isTesting} type="submit">
 					{isSaving ? <Loader2 className="size-4 animate-spin" /> : null}
 					Save changes
 				</Button>

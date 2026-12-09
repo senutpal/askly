@@ -30,10 +30,10 @@ export const AiProviderReembedDialog = ({
 }: AiProviderReembedDialogProps) => {
 	return (
 		<Dialog onOpenChange={onOpenChange} open={open}>
-			<DialogContent className="border-border/50 bg-background/80 backdrop-blur-xl sm:rounded-3xl">
+			<DialogContent>
 				<DialogHeader>
-					<DialogTitle className="flex items-center gap-2 text-2xl">
-						<TriangleAlert className="size-5 text-amber-500" />
+					<DialogTitle className="flex items-center gap-2">
+						<TriangleAlert className="size-4 text-warning" aria-hidden="true" />
 						Re-embed your knowledge base?
 					</DialogTitle>
 					<DialogDescription>
@@ -43,24 +43,19 @@ export const AiProviderReembedDialog = ({
 						until they are re-embedded.
 					</DialogDescription>
 				</DialogHeader>
-				<div className="mt-2 rounded-xl border border-amber-500/30 bg-amber-50/60 p-4 text-amber-900 text-sm dark:bg-amber-950/30 dark:text-amber-100">
+				<div className="rounded-lg border border-hairline bg-surface-2 p-4 text-sm leading-relaxed text-ink-muted">
 					The new provider is saved first. Re-upload or re-embed your files
 					afterwards, then clear the warning on the AI Provider page.
 				</div>
-				<DialogFooter className="mt-2">
+				<DialogFooter>
 					<Button
-						className="rounded-xl"
 						disabled={isSaving}
 						onClick={() => onOpenChange(false)}
 						variant="outline"
 					>
 						Cancel
 					</Button>
-					<Button
-						className="rounded-xl"
-						disabled={isSaving}
-						onClick={onConfirm}
-					>
+					<Button disabled={isSaving} onClick={onConfirm}>
 						{isSaving ? <Loader2 className="size-4 animate-spin" /> : null}
 						Save and continue
 					</Button>

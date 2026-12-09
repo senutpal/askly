@@ -81,7 +81,7 @@ const VapiPluginForm = ({
 				},
 			});
 			setOpen(false);
-			toast.success("API keys saved successfully!");
+			toast.success("API keys saved");
 		} catch (err) {
 			logger.error("vapi secret save failed", {
 				error: describeError(err),
@@ -91,16 +91,16 @@ const VapiPluginForm = ({
 	};
 	return (
 		<Dialog onOpenChange={setOpen} open={open}>
-			<DialogContent className="border-border/50 bg-background/80 backdrop-blur-xl sm:rounded-3xl">
+			<DialogContent>
 				<DialogHeader>
-					<DialogTitle className="text-2xl">Enable Vapi</DialogTitle>
+					<DialogTitle>Enable Vapi</DialogTitle>
 					<DialogDescription>
-						Your API keys are safely encrypted and stored.
+						Your API keys are encrypted before storage.
 					</DialogDescription>
 				</DialogHeader>
 				<Form {...form}>
 					<form
-						className="flex flex-col gap-y-6 mt-4"
+						className="mt-2 flex flex-col gap-y-5"
 						onSubmit={form.handleSubmit(onSubmit)}
 					>
 						<FormField
@@ -114,7 +114,7 @@ const VapiPluginForm = ({
 											{...field}
 											placeholder="Your Public API Key"
 											type="password"
-											className="h-12 rounded-xl bg-muted/50"
+											className="h-11 bg-surface-2"
 										/>
 									</FormControl>
 								</FormItem>
@@ -131,7 +131,7 @@ const VapiPluginForm = ({
 											{...field}
 											placeholder="Your Private API Key"
 											type="password"
-											className="h-12 rounded-xl bg-muted/50"
+											className="h-11 bg-surface-2"
 										/>
 									</FormControl>
 								</FormItem>
@@ -141,8 +141,7 @@ const VapiPluginForm = ({
 							<Button
 								disabled={form.formState.isSubmitting}
 								type="submit"
-								size="lg"
-								className="w-full rounded-xl text-base"
+								className="w-full"
 							>
 								{form.formState.isSubmitting ? "Connecting..." : "Connect Vapi"}
 							</Button>
@@ -171,7 +170,7 @@ const VapiPluginRemoveForm = ({
 				service: "vapi",
 			});
 			setOpen(false);
-			toast.success("Vapi Plugin Removed");
+			toast.success("Vapi plugin removed");
 		} catch (err) {
 			logger.error("vapi plugin removal failed", {
 				error: describeError(err),
@@ -183,27 +182,21 @@ const VapiPluginRemoveForm = ({
 	};
 	return (
 		<Dialog onOpenChange={setOpen} open={open}>
-			<DialogContent className="border-border/50 bg-background/80 dark:bg-neutral-900 backdrop-blur-xl sm:rounded-3xl">
+			<DialogContent>
 				<DialogHeader>
-					<DialogTitle className="text-2xl">Disable Vapi</DialogTitle>
+					<DialogTitle>Disable Vapi</DialogTitle>
 					<DialogDescription>
-						Are you sure you want to disconnect the Vapi plugin? This will stop
-						all voice capabilities.
+						Disconnecting the Vapi plugin stops all voice capabilities.
 					</DialogDescription>
 				</DialogHeader>
-				<DialogFooter className="mt-4">
-					<Button
-						variant="outline"
-						onClick={() => setOpen(false)}
-						className="rounded-xl"
-					>
+				<DialogFooter className="mt-2">
+					<Button variant="outline" onClick={() => setOpen(false)}>
 						Cancel
 					</Button>
 					<Button
 						onClick={onSubmit}
 						variant="destructive"
 						disabled={isSubmitting}
-						className="rounded-xl"
 					>
 						{isSubmitting ? "Disconnecting..." : "Disconnect"}
 					</Button>
@@ -233,22 +226,18 @@ export const VapiView = () => {
 			<VapiPluginForm open={connectOpen} setOpen={setConnectOpen} />
 			<VapiPluginRemoveForm open={removeOpen} setOpen={setRemoveOpen} />
 
-			<div className="min-h-screen w-full bg-background dark:bg-neutral-900 p-6 md:p-12">
-				<div className="mx-auto w-full max-w-6xl space-y-12">
-					<div className="space-y-4">
-						<h1 className="text-4xl font-bold tracking-tight md:text-6xl">
-							Extend your <br />
-							<span className="bg-gradient-to-r from-primary to-primary/50 bg-clip-text text-transparent">
-								capabilities
-							</span>
+			<div className="min-h-screen w-full bg-canvas p-6 md:p-12">
+				<div className="mx-auto w-full max-w-6xl space-y-10">
+					<div className="space-y-2">
+						<h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+							Extend your capabilities
 						</h1>
-						<p className="max-w-md text-lg text-muted-foreground">
-							Connect powerful third-party services to enhance your agent's
-							functionality.
+						<p className="max-w-md text-base text-ink-subtle">
+							Connect third-party services to extend what your agent can do.
 						</p>
 					</div>
 
-					<Separator className="bg-border/50" />
+					<Separator className="bg-hairline" />
 
 					<div>
 						{vapiPlugin ? (

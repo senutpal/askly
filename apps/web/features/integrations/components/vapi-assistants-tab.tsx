@@ -15,65 +15,70 @@ export const VapiAssistantsTab = () => {
 	const { data: assistants, isLoading } = useVapiAssistants();
 
 	return (
-		<div className="border-t bg-background ">
+		<div className="border-t border-hairline bg-surface-1">
 			<Table>
 				<TableHeader>
-					<TableRow>
-						<TableHead className="px-8 py-4">Assistant</TableHead>
-						<TableHead className="px-6 py-4">Model</TableHead>
-						<TableHead className="px-9 py-4">First Message</TableHead>
+					<TableRow className="border-hairline hover:bg-transparent">
+						<TableHead className="px-5 py-3 text-xs font-medium uppercase tracking-wider text-ink-subtle">
+							Assistant
+						</TableHead>
+						<TableHead className="px-5 py-3 text-xs font-medium uppercase tracking-wider text-ink-subtle">
+							Model
+						</TableHead>
+						<TableHead className="px-5 py-3 text-xs font-medium uppercase tracking-wider text-ink-subtle">
+							First Message
+						</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
-					{(() => {
-						if (isLoading) {
-							return (
-								<TableRow>
-									<TableCell
-										colSpan={3}
-										className="px-6 py-4 text-center text-muted-foreground"
-									>
-										Loading Assistants...
-									</TableCell>
-								</TableRow>
-							);
-						}
-						if (assistants.length === 0) {
-							return (
-								<TableRow>
-									<TableCell
-										colSpan={3}
-										className="px-6 py-4 text-center text-muted-foreground"
-									>
-										No Assistants Configured
-									</TableCell>
-								</TableRow>
-							);
-						}
-
-						return assistants.map((assistant) => (
-							<TableRow className="hover:bg-muted/50" key={assistant.id}>
-								<TableCell className="px-6 py-4">
+					{isLoading ? (
+						<TableRow className="hover:bg-transparent">
+							<TableCell
+								colSpan={3}
+								className="px-5 py-10 text-center text-ink-subtle"
+							>
+								Loading assistants
+							</TableCell>
+						</TableRow>
+					) : assistants.length === 0 ? (
+						<TableRow className="hover:bg-transparent">
+							<TableCell
+								colSpan={3}
+								className="px-5 py-10 text-center text-ink-subtle"
+							>
+								No assistants configured
+							</TableCell>
+						</TableRow>
+					) : (
+						assistants.map((assistant) => (
+							<TableRow
+								key={assistant.id}
+								className="border-hairline transition-colors hover:bg-surface-2"
+							>
+								<TableCell className="px-5 py-4">
 									<div className="flex items-center gap-3">
-										<Bot className="size-4 text-muted-foreground" />
-										<span className="font-mono">
-											{assistant.name || "Unnamed Assistant"}
+										<Bot
+											className="size-4 text-ink-subtle"
+											aria-hidden="true"
+										/>
+										<span className="font-mono text-sm">
+											{assistant.name || "Unnamed assistant"}
 										</span>
 									</div>
 								</TableCell>
-								<TableCell className="px-6 py-4">
-									<span className="text-sm">
-										{assistant.model || "Not Configured"}
+								<TableCell className="px-5 py-4">
+									<span className="text-sm text-ink-muted">
+										{assistant.model || "Not configured"}
 									</span>
 								</TableCell>
-								<TableCell className="max-w-xs px-6 py-4 ">
-									<p className="truncate text-muted-foreground text-sm px-3.5 ">
-										{assistant.firstMessage || "No Greeting Configured"}
+								<TableCell className="max-w-xs px-5 py-4">
+									<p className="truncate text-sm text-ink-subtle">
+										{assistant.firstMessage || "No greeting configured"}
 									</p>
 								</TableCell>
 							</TableRow>
-						));
-					})()}
+						))
+					)}
 				</TableBody>
 			</Table>
 		</div>

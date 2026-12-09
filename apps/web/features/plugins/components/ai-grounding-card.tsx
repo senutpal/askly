@@ -27,7 +27,7 @@ export const AiGroundingCard = () => {
 	const [isSaving, setIsSaving] = useState(false);
 
 	if (settings === undefined) {
-		return <Skeleton className="h-72 w-full rounded-3xl" />;
+		return <Skeleton className="h-72 w-full rounded-lg" />;
 	}
 
 	const isStrict = strictGrounded ?? settings.strictGrounded;
@@ -56,7 +56,7 @@ export const AiGroundingCard = () => {
 	};
 
 	return (
-		<Card className="border-border/60">
+		<Card>
 			<CardHeader>
 				<CardTitle>Strict grounded mode</CardTitle>
 				<CardDescription>
@@ -69,7 +69,7 @@ export const AiGroundingCard = () => {
 				<div className="flex items-center justify-between gap-4">
 					<div className="space-y-1">
 						<Label htmlFor="strict-grounded">Require grounded answers</Label>
-						<p className="text-muted-foreground text-xs">
+						<p className="text-xs text-ink-subtle">
 							Off keeps the current answer style.
 						</p>
 					</div>
@@ -84,7 +84,7 @@ export const AiGroundingCard = () => {
 				<div className="space-y-2">
 					<Label htmlFor="retrieval-threshold">Retrieval threshold</Label>
 					<Input
-						className="h-11 rounded-xl bg-muted/40"
+						className="h-11 bg-surface-2 tabular-nums"
 						disabled={isSaving || !isStrict}
 						id="retrieval-threshold"
 						max="1"
@@ -94,7 +94,7 @@ export const AiGroundingCard = () => {
 						type="number"
 						value={thresholdValue}
 					/>
-					<p className="text-muted-foreground text-xs">
+					<p className="text-xs text-ink-subtle">
 						Between 0 and 1. Higher values require closer matches before the
 						agent answers.
 					</p>
@@ -102,7 +102,6 @@ export const AiGroundingCard = () => {
 
 				<div className="flex justify-end">
 					<Button
-						className="rounded-xl"
 						disabled={isSaving}
 						onClick={() => void onSave()}
 						type="button"

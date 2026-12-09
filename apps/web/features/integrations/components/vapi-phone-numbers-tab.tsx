@@ -18,27 +18,21 @@ const StatusBadge = ({ status }: { status: string }) => {
 	const isActive = status === "active";
 
 	return (
-		<div
+		<span
 			className={cn(
-				"inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
-				isActive
-					? "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400"
-					: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
+				"inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface-2 px-2.5 py-1 text-xs font-medium",
+				isActive ? "text-success" : "text-ink-subtle",
 			)}
 		>
-			<span className="relative flex h-2 w-2">
-				{isActive && (
-					<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75 duration-1000"></span>
+			<span
+				aria-hidden="true"
+				className={cn(
+					"size-1.5 rounded-full",
+					isActive ? "bg-success" : "bg-ink-tertiary",
 				)}
-				<span
-					className={cn(
-						"relative inline-flex h-2 w-2 rounded-full",
-						isActive ? "bg-emerald-500" : "bg-zinc-400",
-					)}
-				></span>
-			</span>
-			<span className="capitalize tracking-wide">{status || "Unknown"}</span>
-		</div>
+			/>
+			<span className="capitalize">{status || "Unknown"}</span>
+		</span>
 	);
 };
 
@@ -60,25 +54,21 @@ const CopyButton = ({ text }: { text: string }) => {
 		<button
 			type="button"
 			onClick={handleCopy}
-			className="group relative ml-2 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-all hover:bg-foreground/5 hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring/50"
+			className="relative ml-1 flex size-6 items-center justify-center rounded-md text-ink-subtle transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 			aria-label="Copy phone number"
 		>
-			<div
+			<Copy
 				className={cn(
-					"absolute transition-all duration-300 ease-out",
+					"absolute size-3.5 transition-[opacity,transform] duration-150",
 					copied ? "scale-0 opacity-0" : "scale-100 opacity-100",
 				)}
-			>
-				<Copy className="size-3.5" />
-			</div>
-			<div
+			/>
+			<Check
 				className={cn(
-					"absolute transition-all duration-300 ease-out",
+					"absolute size-3.5 text-success transition-[opacity,transform] duration-150",
 					copied ? "scale-100 opacity-100" : "scale-0 opacity-0",
 				)}
-			>
-				<Check className="size-3.5 text-emerald-500" />
-			</div>
+			/>
 		</button>
 	);
 };
@@ -87,41 +77,41 @@ export const VapiPhoneNumbersTab = () => {
 	const { data: phoneNumbers, isLoading } = useVapiPhoneNumbers();
 
 	return (
-		<div className="w-full space-y-4">
-			<div className="overflow-hidden  border border-border/50 bg-background/50 shadow-sm backdrop-blur-xl transition-all hover:shadow-md">
+		<div className="w-full">
+			<div className="overflow-hidden rounded-lg border border-hairline bg-surface-1">
 				<Table className="w-full">
 					<TableHeader>
-						<TableRow className="border-b border-border/50 hover:bg-transparent">
-							<TableHead className="h-12 px-6 text-xs font-medium uppercase tracking-wider text-muted-foreground/70">
+						<TableRow className="border-hairline hover:bg-transparent">
+							<TableHead className="h-10 px-5 text-xs font-medium uppercase tracking-wider text-ink-subtle">
 								Phone Number
 							</TableHead>
-							<TableHead className="h-12 px-6 text-xs font-medium uppercase tracking-wider text-muted-foreground/70">
+							<TableHead className="h-10 px-5 text-xs font-medium uppercase tracking-wider text-ink-subtle">
 								Label
 							</TableHead>
-							<TableHead className="h-12 px-6 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground/70">
+							<TableHead className="h-10 px-5 text-right text-xs font-medium uppercase tracking-wider text-ink-subtle">
 								Status
 							</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
 						{isLoading ? (
-							<TableRow className="border-b border-border/40 hover:bg-transparent">
-								<TableCell className="px-6 py-4">
-									<div className="h-4 w-32 animate-pulse  bg-muted/50" />
+							<TableRow className="border-hairline hover:bg-transparent">
+								<TableCell className="px-5 py-4">
+									<div className="h-4 w-32 animate-pulse rounded bg-surface-3" />
 								</TableCell>
-								<TableCell className="px-6 py-4">
-									<div className="h-4 w-24 animate-pulse bg-muted/50" />
+								<TableCell className="px-5 py-4">
+									<div className="h-4 w-24 animate-pulse rounded bg-surface-3" />
 								</TableCell>
-								<TableCell className="px-6 py-4 text-right">
-									<div className="ml-auto h-6 w-20 animate-pulse bg-muted/50" />
+								<TableCell className="px-5 py-4 text-right">
+									<div className="ml-auto h-6 w-20 animate-pulse rounded-full bg-surface-3" />
 								</TableCell>
 							</TableRow>
 						) : phoneNumbers.length === 0 ? (
 							<TableRow className="hover:bg-transparent">
-								<TableCell colSpan={3} className="h-48 text-center">
-									<div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
-										<div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted/30">
-											<AlertCircle className="size-6 text-muted-foreground/50" />
+								<TableCell colSpan={3} className="h-40 text-center">
+									<div className="flex flex-col items-center justify-center gap-2 text-ink-subtle">
+										<div className="flex size-10 items-center justify-center rounded-full bg-surface-2">
+											<AlertCircle className="size-5" aria-hidden="true" />
 										</div>
 										<p className="text-sm font-medium">No numbers configured</p>
 									</div>
@@ -131,27 +121,27 @@ export const VapiPhoneNumbersTab = () => {
 							phoneNumbers.map((phone) => (
 								<TableRow
 									key={phone.id}
-									className="group border-b border-border/40 transition-colors hover:bg-muted/30"
+									className="border-hairline transition-colors hover:bg-surface-2"
 								>
-									<TableCell className="px-6 py-4">
+									<TableCell className="px-5 py-4">
 										<div className="flex items-center gap-3">
-											<div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted/40 text-muted-foreground transition-colors group-hover:bg-background group-hover:text-primary group-hover:shadow-sm">
-												<Smartphone className="size-4" />
+											<div className="flex size-8 items-center justify-center rounded-md border border-hairline bg-surface-2 text-ink-subtle">
+												<Smartphone className="size-4" aria-hidden="true" />
 											</div>
-											<div className="flex items-center gap-1">
-												<span className="font-mono text-sm font-medium tracking-tight text-foreground">
+											<div className="flex items-center">
+												<span className="font-mono text-sm font-medium tabular-nums text-foreground">
 													{phone.number || "—"}
 												</span>
 												{phone.number && <CopyButton text={phone.number} />}
 											</div>
 										</div>
 									</TableCell>
-									<TableCell className="px-6 py-4">
-										<span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">
+									<TableCell className="px-5 py-4">
+										<span className="text-sm text-ink-muted">
 											{phone.name || "Unnamed"}
 										</span>
 									</TableCell>
-									<TableCell className="px-6 py-4 text-right">
+									<TableCell className="px-5 py-4 text-right">
 										<div className="flex justify-end">
 											<StatusBadge status={phone.status || "unknown"} />
 										</div>

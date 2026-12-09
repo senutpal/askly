@@ -38,7 +38,7 @@ export const AiProviderCredentialsCard = ({
 	setBaseUrl,
 	resetTestResult,
 }: CredentialsCardProps) => (
-	<Card className="border-border/60">
+	<Card>
 		<CardHeader>
 			<CardTitle>Credentials</CardTitle>
 			<CardDescription>
@@ -49,13 +49,20 @@ export const AiProviderCredentialsCard = ({
 			<div className="space-y-2">
 				<div className="flex items-center justify-between gap-2">
 					<Label htmlFor="ai-api-key">{definition.keyLabel}</Label>
-					<Badge variant={hasStoredKey ? "secondary" : "outline"}>
-						{hasStoredKey ? "Stored" : "Not set"}
+					<Badge
+						className={
+							hasStoredKey
+								? "border-hairline bg-surface-2 text-success"
+								: "border-hairline bg-surface-2 text-ink-subtle"
+						}
+						variant="outline"
+					>
+						{hasStoredKey ? "Stored" : "Not configured"}
 					</Badge>
 				</div>
 				<Input
 					autoComplete="off"
-					className="h-11 rounded-xl bg-muted/40"
+					className="h-11 bg-surface-2"
 					id="ai-api-key"
 					onChange={(event) => {
 						setApiKey(event.target.value);
@@ -69,10 +76,10 @@ export const AiProviderCredentialsCard = ({
 					type="password"
 					value={apiKey}
 				/>
-				<p className="text-muted-foreground text-xs">
+				<p className="text-xs text-ink-subtle">
 					Leave blank to keep using the stored key.{" "}
 					<a
-						className="text-primary underline-offset-4 hover:underline"
+						className="text-link-accent underline-offset-4 hover:underline"
 						href={definition.keyUrl}
 						rel="noreferrer"
 						target="_blank"
@@ -85,7 +92,7 @@ export const AiProviderCredentialsCard = ({
 			<div className="space-y-2">
 				<Label htmlFor="ai-base-url">Base URL (optional)</Label>
 				<Input
-					className="h-11 rounded-xl bg-muted/40"
+					className="h-11 bg-surface-2"
 					id="ai-base-url"
 					onChange={(event) => {
 						setBaseUrl(event.target.value);
@@ -94,7 +101,7 @@ export const AiProviderCredentialsCard = ({
 					placeholder={`${definition.name} default endpoint`}
 					value={baseUrl}
 				/>
-				<p className="text-muted-foreground text-xs">
+				<p className="text-xs text-ink-subtle">
 					Only needed for proxies or compatible gateways.
 				</p>
 			</div>

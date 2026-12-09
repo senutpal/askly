@@ -42,7 +42,7 @@ export const AiProviderEmbeddingsCard = ({
 	embeddingChanges,
 	setEmbeddingApiKey,
 }: EmbeddingsCardProps) => (
-	<Card className="border-border/60">
+	<Card>
 		<CardHeader>
 			<CardTitle>Knowledge base embeddings</CardTitle>
 			<CardDescription>
@@ -50,18 +50,20 @@ export const AiProviderEmbeddingsCard = ({
 			</CardDescription>
 		</CardHeader>
 		<CardContent className="space-y-5">
-			<div className="grid gap-4 rounded-2xl border border-border/60 bg-muted/20 p-4 sm:grid-cols-3">
+			<div className="grid gap-4 rounded-lg border border-hairline bg-surface-2 p-4 sm:grid-cols-3">
 				<div className="space-y-1">
-					<p className="text-muted-foreground text-xs">Provider</p>
-					<p className="font-medium text-sm">{embeddingDefinition.name}</p>
+					<p className="text-xs text-ink-subtle">Provider</p>
+					<p className="text-sm font-medium">{embeddingDefinition.name}</p>
 				</div>
 				<div className="space-y-1">
-					<p className="text-muted-foreground text-xs">Model</p>
-					<p className="font-medium text-sm">{embeddingModel}</p>
+					<p className="text-xs text-ink-subtle">Model</p>
+					<p className="text-sm font-medium">{embeddingModel}</p>
 				</div>
 				<div className="space-y-1">
-					<p className="text-muted-foreground text-xs">Dimensions</p>
-					<p className="font-medium text-sm">{embeddingDimension}</p>
+					<p className="text-xs text-ink-subtle">Dimensions</p>
+					<p className="text-sm font-medium tabular-nums">
+						{embeddingDimension}
+					</p>
 				</div>
 			</div>
 
@@ -71,13 +73,20 @@ export const AiProviderEmbeddingsCard = ({
 						<Label htmlFor="ai-embedding-key">
 							{embeddingDefinition.keyLabel} for embeddings
 						</Label>
-						<Badge variant={hasStoredEmbeddingKey ? "secondary" : "outline"}>
-							{hasStoredEmbeddingKey ? "Stored" : "Not set"}
+						<Badge
+							className={
+								hasStoredEmbeddingKey
+									? "border-hairline bg-surface-2 text-success"
+									: "border-hairline bg-surface-2 text-ink-subtle"
+							}
+							variant="outline"
+						>
+							{hasStoredEmbeddingKey ? "Stored" : "Not configured"}
 						</Badge>
 					</div>
 					<Input
 						autoComplete="off"
-						className="h-11 rounded-xl bg-muted/40"
+						className="h-11 bg-surface-2"
 						id="ai-embedding-key"
 						onChange={(event) => setEmbeddingApiKey(event.target.value)}
 						placeholder={
@@ -88,7 +97,7 @@ export const AiProviderEmbeddingsCard = ({
 						type="password"
 						value={embeddingApiKey}
 					/>
-					<p className="text-muted-foreground text-xs">
+					<p className="text-xs text-ink-subtle">
 						{definition.name} does not provide embeddings, so search keeps using{" "}
 						{embeddingDefinition.name}.
 					</p>
@@ -96,8 +105,11 @@ export const AiProviderEmbeddingsCard = ({
 			) : null}
 
 			{embeddingChanges ? (
-				<div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-50/60 p-4 text-amber-900 text-sm dark:bg-amber-950/30 dark:text-amber-100">
-					<TriangleAlert className="mt-0.5 size-4 shrink-0" />
+				<div className="flex items-start gap-3 rounded-lg border border-hairline bg-surface-2 p-4 text-sm text-ink-muted">
+					<TriangleAlert
+						className="mt-0.5 size-4 shrink-0 text-warning"
+						aria-hidden="true"
+					/>
 					<p>
 						Switching to {embeddingDefinition.name} changes how vectors are
 						created. You will be asked to confirm before saving, and the
