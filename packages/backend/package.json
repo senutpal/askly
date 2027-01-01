@@ -52,7 +52,7 @@
 		"convex": "^1.26.2",
 		"convex-helpers": "^0.1.104",
 		"crypto-js": "^4.2.0",
-		"linkedom": "^0.18.12",
+		"linkedom": "^0.18.15",
 		"zod": "^4.6.7"
 	}
 }
