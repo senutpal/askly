@@ -33,7 +33,7 @@
 	},
 	"devDependencies": {
 		"@types/crypto-js": "^4.2.2",
-		"@types/node": "^22.14.0",
+		"@types/node": "^26.6.12",
 		"@workspace/typescript-config": "workspace:*",
 		"convex-test": "^0.0.40",
 		"typescript": "5.9.3",
